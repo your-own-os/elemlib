@@ -29,19 +29,14 @@ class Provider:
 
     DEFAULT_PRIORITY = 5000
 
-    class FileType(enum.Enum):
-        GAME_FILE = enum.auto()
-        THUMBNAIL_FILE = enum.auto()
-        AUXILLARY_FILE = enum.auto()
-
-    class CommonParameters:
-
-        def __init__(self):
-            self.cache_dir = None
-
     @abc.abstractmethod
     @property
     def name(self):
+        pass
+
+    @abc.abstractmethod
+    @property
+    def homepage(self):
         pass
 
     @abc.abstractmethod
@@ -65,6 +60,12 @@ class Provider:
     @abc.abstractmethod
     def query_sources(self, common, query):
         pass
+
+
+class ProviderCommonParameters:
+
+    def __init__(self):
+        self.cache_dir = None
 
 
 class ProviderError(Exception):
