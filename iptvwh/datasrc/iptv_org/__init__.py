@@ -24,6 +24,7 @@
 import os
 import glob
 import json
+import mrget
 import shutil
 import subprocess
 from datetime import datetime
@@ -35,7 +36,11 @@ class ProviderImpl(Provider):
 
     @property
     def name(self):
-        return "wolfanoz-3tb"
+        return "iptv-org"
+
+    @property
+    def homepage(self):
+        return "https://iptv-org.github.io"
 
     @property
     def priority(self):
@@ -46,7 +51,16 @@ class ProviderImpl(Provider):
         return datetime.min
 
     def sync(self, common):
-        pass
+        url = mrget.target_urls("https://iptv-org.github.io/api/channels.json")
+        url = mrget.target_urls("https://iptv-org.github.io/api/streams.json")
+        url = mrget.target_urls("https://iptv-org.github.io/api/guides.json")
+        url = mrget.target_urls("https://iptv-org.github.io/api/categories.json")
+        url = mrget.target_urls("https://iptv-org.github.io/api/categories.json")
+        url = mrget.target_urls("https://iptv-org.github.io/api/languages.json")
+        url = mrget.target_urls("https://iptv-org.github.io/api/countries.json")
+        url = mrget.target_urls("https://iptv-org.github.io/api/subdivisions.json")
+        url = mrget.target_urls("https://iptv-org.github.io/api/regions.json")
+        url = mrget.target_urls("https://iptv-org.github.io/api/blocklist.json")
 
     def has_game(self, common, game_platform, game_name):
         data = self._parseGamesJson(common.cache_dir)

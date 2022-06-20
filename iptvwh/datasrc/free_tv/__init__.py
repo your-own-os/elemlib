@@ -23,6 +23,7 @@
 
 import os
 import json
+import mrget
 from datetime import datetime
 from iptvwh import GameInfo, GameFileInfo
 from iptvwh import Provider, ProviderNotSynchronized, BadProviderContent, SourceNotInProvider
@@ -32,7 +33,11 @@ class ProviderImpl(Provider):
 
     @property
     def name(self):
-        return "chinese-dos-games"
+        return "Free-TV"
+
+    @property
+    def homepage(self):
+        return "https://github.com/Free-TV/IPTV"
 
     @property
     def priority(self):
@@ -43,6 +48,11 @@ class ProviderImpl(Provider):
         return datetime.min
 
     def sync(self, common):
+        url = mrget.target_urls("mirror://github-usercontent/Free-TV/IPTV/master/playlist.m3u8")
+
+
+
+
         repoDir = os.path.join(common.cache_dir, "repo")
         os.makedirs(repoDir, exist_ok=True)
         robust_layer.simple_git.pull(repoDir, reclone_on_failure=True, url="https://github.com/rwv/chinese-dos-games")
