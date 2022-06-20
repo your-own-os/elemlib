@@ -28,10 +28,10 @@ import shutil
 import subprocess
 from datetime import datetime
 from iptvwh import GameId, GameInfo
-from iptvwh import DataSource, DataSourceNotSynchronized, BadDataSourceContent, GameNotInDataSource
+from iptvwh import Provider, ProviderNotSynchronized, BadProviderContent, SourceNotInProvider
 
 
-class DataSourceImpl(DataSource):
+class ProviderImpl(Provider):
 
     @property
     def name(self):
@@ -50,19 +50,19 @@ class DataSourceImpl(DataSource):
 
     def list_games(self, common):
         if not self._isGamesJsonExist(common.cache_dir):
-            raise DataSourceNotSynchronized(self.name)
+            raise ProviderNotSynchronized(self.name)
 
         ret = []
         for k, v in self._parseGamesJson(common.cache_dir).items():
             if k != v["identifier"]:
-                raise BadDataSourceContent(self.name, "Bad data for game \"%s\" in data source \"%s\"" % (k, self.name))
+                raise BadProviderContent(self.name, "Bad data for game \"%s\" in data source \"%s\"" % (k, self.name))
             ret.append(GameId("dos", k))
         return ret
 
     def get_game_info(self, common, game_platform, game_name):
         ret = self._parseGamesJson(common.cache_dir).get(game_platform, game_name)
         if ret is None:
-            raise GameNotInDataSource(self.name, game_platform, game_name)
+            raise SourceNotInProvider(self.name, game_platform, game_name)
         else:
             return GameInfo(
                 default_language="zh_CN",

@@ -23,8 +23,7 @@
 
 import os
 from ._config import ConfigBase
-from ._datasrc import GameNotInDataSource
-from ._exception import InstallError, UninstallError
+from ._provider import SourceNotInProvider
 from .etcdir_cfg import Config
 
 
@@ -38,9 +37,9 @@ class WareHouse:
         self._cfg = cfg
 
         self._objDict = {}
-        for modname in _getDataSourceModNameList():
+        for modname in _getProviderModNameList():
             exec("from . import %s" % (modname))
-            obj = eval("%s.DataSourceImpl" % (modname))
+            obj = eval("%s.ProviderImpl" % (modname))
             self._objDict[obj.name] = obj
         # FIXME: should sort by priority
 
@@ -52,7 +51,7 @@ class WareHouse:
         for obj in self._objDict:
             obj.sync()
 
-    def list_games(self):
+    def query_sources(self, query):
         ret = set()
         for obj in self._objDict.values():
             ret |= set(obj.list_games())
@@ -60,69 +59,14 @@ class WareHouse:
         ret.sort()
         return ret
 
-    def get_game_metdata(self, platform_name, game_name):
-        # FIXME: should merge info
-        for obj in self._objDict:
-            try:
-                return obj.get_game_info(platform_name, game_name)
-            except GameNotInDataSource:
-                pass
-        return None
-
-    def install_game(self, platform_name, game_name, install_mode=0):
-        '''
-        Install a specific game
-
-        Parameters
-        ----------
-        game_id: str
-            game id
-        install_mode: int
-            install mode:
-            0: install links for game files, info files, auxillary files (as few as possible)
-            1: download thumbnail files, install all other files as links
-            2: download thumbnail files and game files, install all other files as links
-            3: download all files (as more as possible)
-        '''
-
-        targetFullfn = os.path.join(self.data_dir, platform_name.value, game_name)
-
-        for obj in self._objDict.values():
-            if obj.has_game(platform_name, game_name):
-                os.makedirs(targetFullfn, exist_ok=True)
-                info = obj.get_game_info(platform_name, game_name)
-
-
-
-
-
-    def uninstall_game(self, platform_name, game_name):
-        fullfn = os.path.join(self.data_dir, platform_name.value, game_name)
-        if not os.path.exists(fullfn):
-            raise UninstallError("game \"%s\" of platform \"%s\" does not exist" % (game_name, platform_name.value))
-
-    def get_installed_games(self):
-        ret = []
-        for fn in os.listdir(self._cfg.data_dir):
-            fullfn = os.path.join(self._cfg.data_dir, fn)
-            for fn2 in os.listdir(fullfn):
-                ret.append((fn, fn2))
-        return ret
-
-    def update_installed_games(self):
+    def test_source(self, source):
         pass
 
     def clean_cache(self, pretend=False):
         pass
 
-    def check_config(self, autofix=False, error_callback=None):
-        pass
 
-    def check_data(self, autofix=False, error_callback=None):
-        pass
-
-
-def _getDataSourceModNameList(self):
+def _getProviderModNameList(self):
     selfDir = os.path.dirname(os.path.realpath(__file__))
     ret = []
     for fn in os.listdir(os.path.join(selfDir, "datasrc")):

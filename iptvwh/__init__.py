@@ -34,7 +34,7 @@ __version__ = "0.0.1"
 
 from ._main import WareHouse
 
-from ._datasrc import DataSource
-from ._datasrc import DataSourceError, DataSourceNotSynchronized, BadDataSourceContent, GameNotInDataSource
+from ._provider import Provider
+from ._provider import ProviderError, ProviderNotSynchronized, BadProviderContent, SourceNotInProvider
 
 from ._po import GameInfo, GameFileInfo

@@ -25,10 +25,10 @@ import os
 import json
 from datetime import datetime
 from iptvwh import GameInfo, GameFileInfo
-from iptvwh import DataSource, DataSourceNotSynchronized, BadDataSourceContent, GameNotInDataSource
+from iptvwh import Provider, ProviderNotSynchronized, BadProviderContent, SourceNotInProvider
 
 
-class DataSourceImpl(DataSource):
+class ProviderImpl(Provider):
 
     @property
     def name(self):
@@ -50,7 +50,7 @@ class DataSourceImpl(DataSource):
     def has_game(self, common, platform_name, game_name):
         data = self._parseGamesJson(common.cache_dir)
         if data is None:
-            raise DataSourceNotSynchronized(self.name)
+            raise ProviderNotSynchronized(self.name)
 
         if platform_name != 'MS-DOS':
             return False
@@ -61,26 +61,26 @@ class DataSourceImpl(DataSource):
     def list_games(self, common):
         data = self._parseGamesJson(common.cache_dir)
         if data is None:
-            raise DataSourceNotSynchronized(self.name)
+            raise ProviderNotSynchronized(self.name)
 
         ret = []
         for k, v in data.items():
             if k != v["identifier"]:
-                raise BadDataSourceContent(self.name, "Bad data for game \"%s\" in data source \"%s\"" % (k, self.name))
+                raise BadProviderContent(self.name, "Bad data for game \"%s\" in data source \"%s\"" % (k, self.name))
             ret.append(('MS-DOS', k))
         return ret
 
     def get_game_info(self, common, platform_name, game_name):
         data = self._parseGamesJson(common.cache_dir)
         if data is None:
-            raise DataSourceNotSynchronized(self.name)
+            raise ProviderNotSynchronized(self.name)
 
         if platform_name == 'MS-DOS':
-            raise GameNotInDataSource(self.name, platform_name, game_name)
+            raise SourceNotInProvider(self.name, platform_name, game_name)
 
         data = data.get(game_name)
         if data is None:
-            raise GameNotInDataSource(self.name, platform_name, game_name)
+            raise SourceNotInProvider(self.name, platform_name, game_name)
 
         ret = GameInfo.from_parameters(
             default_language="zh_CN",

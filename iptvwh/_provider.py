@@ -25,7 +25,7 @@ import abc
 import enum
 
 
-class DataSource:
+class Provider:
 
     DEFAULT_PRIORITY = 5000
 
@@ -59,37 +59,33 @@ class DataSource:
         pass
 
     @abc.abstractmethod
-    def list_games(self, common):
+    def has_source(self, common, source_name):
         pass
 
     @abc.abstractmethod
-    def has_game(self, common, game_platform, game_name):
-        pass
-
-    @abc.abstractmethod
-    def get_game_info(self, common, game_platform, game_name):
+    def query_sources(self, common, query):
         pass
 
 
-class DataSourceError(Exception):
+class ProviderError(Exception):
     pass
 
 
-class DataSourceNotSynchronized(DataSourceError):
+class ProviderNotSynchronized(ProviderError):
     
     def __init__(self, data_source_name):
         self.data_source_name = data_source_name
         super().__init__("data source \"%s\" not synchronized" % (data_source_name))
 
 
-class BadDataSourceContent(DataSourceError):
+class BadProviderContent(ProviderError):
 
     def __init__(self, data_source_name, msg):
         self.data_source_name = data_source_name
         super().__init__(msg)
 
 
-class GameNotInDataSource(DataSourceError):
+class SourceNotInProvider(ProviderError):
 
     def __init__(self, data_source_name, game_platform, game_name):
         self.data_source_name = data_source_name

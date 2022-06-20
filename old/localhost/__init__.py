@@ -25,10 +25,10 @@ import os
 import abc
 from datetime import datetime
 from iptvwh import GameInfo
-from iptvwh import DataSource
+from iptvwh import Provider
 
 
-class RepoImpl(DataSource):
+class RepoImpl(Provider):
 
     @property
     def name(self):
