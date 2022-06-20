@@ -27,7 +27,7 @@ import json
 import shutil
 import subprocess
 from datetime import datetime
-from iptvwh import GameId, GameInfo
+from iptvwh import GameId, Source
 from iptvwh import Provider, ProviderNotSynchronized, BadProviderContent, SourceNotInProvider
 
 
@@ -64,12 +64,12 @@ class ProviderImpl(Provider):
         if ret is None:
             raise SourceNotInProvider(self.name, game_platform, game_name)
         else:
-            return GameInfo(
+            return Source(
                 default_language="zh_CN",
                 names=self._toNames(ret),
                 release_year=ret.get("releaseYear"),
                 files={
-                    GameInfo.StdFileType.COVER
+                    Source.StdFileType.COVER
                 }
             )
 
@@ -108,7 +108,7 @@ class ProviderImpl(Provider):
     def _toFiles(self, oneGameData):
         ret = {}
         if "coverFilename" in oneGameData:
-            ret[GameInfo.StdFileType.COVER] = oneGameData["coverFilename"]
+            ret[Source.StdFileType.COVER] = oneGameData["coverFilename"]
         return ret
 
 

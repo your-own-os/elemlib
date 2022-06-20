@@ -37,4 +37,4 @@ from ._main import WareHouse
 from ._provider import Provider
 from ._provider import ProviderError, ProviderNotSynchronized, BadProviderContent, SourceNotInProvider
 
-from ._po import GameInfo, GameFileInfo
+from ._po import Source, GameFileInfo

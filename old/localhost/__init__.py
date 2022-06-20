@@ -24,7 +24,7 @@
 import os
 import abc
 from datetime import datetime
-from iptvwh import GameInfo
+from iptvwh import Source
 from iptvwh import Provider
 
 
@@ -56,7 +56,7 @@ class RepoImpl(Provider):
 
     @abc.abstractmethod
     def get_game_info(self, game_platform, game_name):
-        ret = GameInfo()
+        ret = Source()
         ret._runner = "wine"
         return ret
 

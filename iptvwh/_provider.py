@@ -54,7 +54,7 @@ class Provider:
         pass
 
     @abc.abstractmethod
-    def has_source(self, common, source_name):
+    def has_source(self, common, source_id):
         pass
 
     @abc.abstractmethod

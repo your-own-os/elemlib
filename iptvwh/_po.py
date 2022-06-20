@@ -24,84 +24,8 @@
 from datetime import datetime
 
 
-class GameInfo:
-    """Game information"""
-
-    @classmethod
-    def is_valid_platform(platform_name):
-        platforms = [
-            '3DO Interactive Multiplayer',
-            'Amstrad CPC',                                                                                   
-            'Arcade',                                                                       
-            'Atari 2600',                                                          
-            'Atari 5200',                                                                
-            'Atari 7800',                                                           
-            'Atari 800',                                                           
-            'Atari Jaguar',                                            
-            'Atari Lynx',
-            'Bally Astrocade',
-            'Brutal Doom 2',
-            'ColecoVision',
-            'Commodore 64',
-            'Commodore Amiga',
-            'Commodore Amiga CD32',
-            'Daphne',
-            'Duke Nukem 3D',
-            'Fairchild Channel F',
-            'GCE Vectrex',
-            'Magnavox Odyssey 2',
-            'Mattel Intellivision',
-            'Microsoft MSX',
-            'Microsoft MSX2',
-            'MS-DOS',
-            'NEC PC Engine',
-            'NEC PC Engine SuperGrafx',
-            'NEC PC Engine-CD',
-            'NEC TurboGrafx-16',
-            'NEC TurboGrafx-CD',
-            'Nintendo 3DS',
-            'Nintendo 64',
-            'Nintendo 64DD',
-            'Nintendo DS',
-            'Nintendo Entertainment System',
-            'Nintendo Famicom',
-            'Nintendo Famicom Disk System',
-            'Nintendo Game & Watch',
-            'Nintendo Game Boy',
-            'Nintendo Game Boy Advance',
-            'Nintendo Game Boy Color',
-            'Nintendo Gamecube',
-            'Nintendo Satellaview',
-            'Nintendo Virtual Boy',
-            'OpenBOR',
-            'Project64',
-            'SNK Neo Geo AES',
-            'SNK Neo Geo CD',
-            'SNK Neo Geo Pocket',
-            'SNK Neo Geo Pocket Color',
-            'Sega 32X',
-            'Sega Game Gear'
-            'Sega Genesis',
-            'Sega Mark III',
-            'Sega Master System',
-            'Sega Megadrive (Japan)',
-            'Sega Naomi',
-            'Sega SG-1000',
-            'Sammy Atomiswave',
-            'ScummVM',                          # is it really a physical platform?
-            'Sega CD',
-            'Sega Dreamcast',
-            'Sega Saturn',
-            'Sony PSP',
-            'Sony PSP Minis'
-            'Sony PlayStation',
-            'Sony Playstation 2',
-            'Super Famicom',
-            'Super Nintendo Entertainment System',
-            'Ultimate Doom',
-            'WonderSwan',
-            'WonderSwan Color',
-        ]
+class Source:
+    """IPTV Live Source information"""
 
     @classmethod
     def from_parameters(cls, **kwargs):
@@ -163,48 +87,38 @@ class GameInfo:
         self._fileInfoDict = None
         self._runner = None
 
-    def get_name(self, lang=None):
-        return self._nameDict[self._defaultLang if lang is None else lang]
+    def get_id(self):
+        return self._id
 
-    def get_platform(self):
-        return self._platform
+    def get_name(self):
+        return self._name
 
-    def get_default_language(self):
-        return self._defaultLang
+    def get_country(self):
+        return self._country
+
+    def get_language(self):
+        return self._language
 
     def get_homepage(self):
-        # FIXME
-        return None
+        return self._homepage
 
-    def get_wiki_page(self):
-        # FIXME
-        return None
+    def get_icon_file(self):
+        return self._iconFile
 
-    def get_release_date(self):
-        if self._releaseDate is not None:
-            return self._releaseDate
-        elif self._releaseYear is not None:
-            return datetime(year=self._releaseYear)
-        else:
-            return None
-
-    def get_files(self):
-        return None
-
-    def get_runner(self):
-        return self._runner
+    def get_url(self):
+        return self._url
 
     def __hash__(self):
         return hash(self._all_attrs())
 
     def __repr__(self):
-        return '<%s key=%s @%#8x>' % (self.__class__.__name__, self.platform_name + " / " + self.game_name, id(self))
+        return '<%s id=%s name=\'%s\' @%#8x>' % (self.__class__.__name__, self._id, self._name, id(self))
 
     def __str__(self):
-        return self.cp_str
+        return self._id
 
     def __eq__(self, other):
-        return isinstance(other, GameInfo) and self._all_attrs() == other._all_attrs()
+        return isinstance(other, Source) and self._id == other._id
 
     def __ne__(self, other):
         return not self.__eq__(other)
@@ -212,24 +126,6 @@ class GameInfo:
     def _all_attrs(self):
         return (self.platform_name, self.game_name)
 
-
-class GameFileInfo:
-
-    class StandardType:
-        MAIN_GAME_DATA = "main-game-data"
-        COVER = "cover"
-
-    class StandardProperty:
-        NAME = "name"
-        URL = "url"
-        SIZE = "size"
-        HASH_SHA256 = "hash-sha256"
-
-    def __init__(self):
-        pass
-
-    def get_property(self, property_name):
-        pass
 
 
 class InvalidGameInfo(ValueError):
