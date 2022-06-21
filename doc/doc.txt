@@ -6,5 +6,7 @@ installed roms should be recorded in multiple index files that are compatible to
 there can be multiple URLs in index file (according to game-playing-app's capability). if the games are downloaded, then filepath or file:// should be used in index files or http:// etc. should be used.
 
 
-No install/uninstall, Only permit/deny, permit/deny can have wildcards
+No install/uninstall, Only permit/deny, permit/deny can have wildcards.
+deny all by default.
+
 No sync, only update, update can: sync provider data, install element, uninstallelement.
