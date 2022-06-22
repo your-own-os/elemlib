@@ -31,7 +31,7 @@ class Element:
         pass
 
     @abc.abstractmethod
-    def is_full(self):
+    def need_complement(self):
         pass
 
 
