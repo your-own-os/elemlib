@@ -66,11 +66,15 @@ class EwProvider:
         pass
 
     @abc.abstractmethod
-    def query_elements(self, common, query):
+    def get_supported_element_types(self):
         pass
 
     @abc.abstractmethod
-    def supplement_elements(self, common, elements):
+    def query_elements(self, common, element_type, query):
+        pass
+
+    @abc.abstractmethod
+    def supplement_elements(self, common, element_type, elements):
         pass
 
 
@@ -91,14 +95,14 @@ class EwProviderNotSynchronized(EwProviderError):
         super().__init__("provider \"%s\" not synchronized" % (self.provider.name))
 
 
-class BadProviderData(EwProviderError):
+class EwBadProviderData(EwProviderError):
 
     def __init__(self, provider, msg):
         self.provider = provider
         super().__init__(msg)
 
 
-class ElementNotInProvider(EwProviderError):
+class EwElementNotInProvider(EwProviderError):
 
     def __init__(self, provider, element):
         self.provider = provider
