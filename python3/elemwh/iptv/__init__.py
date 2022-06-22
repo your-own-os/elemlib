@@ -21,6 +21,17 @@
 # THE SOFTWARE.
 
 
+
+class Element(DictObject):
+
+    def __init__(self, in_dict):
+        super().__init__(in_dict)
+
+
+
+
+
+
 class WareHouse:
 
     def __init__(self, cfg=None):

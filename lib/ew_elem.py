@@ -21,10 +21,25 @@
 # THE SOFTWARE.
 
 
-class Element(TypedDict):
+import abc
+
+
+class EwElement:
+
+    """
+    EwElement acts as a read only dict, so it can be easily converted to json.
+    all business properties can also be access as object property.
+    """
 
     def __init__(self):
         self._status = 0                # 0 - creating | 1 - complementing | 2 - frozen
+        self._attrMetadataDict = {}
+        self._attrValueDict = {}
+        self._hashAttrTuple = ()
+
+    @abc.abstractmethod
+    def need_complement(self):
+        pass
 
     @abc.abstractmethod
     def need_complement(self):
@@ -35,20 +50,57 @@ class Element(TypedDict):
         pass
 
     @abc.abstractmethod
-    def _key_attrs(self):
+    def _equal(self, other):
         pass
 
-    def __hash__(self):
-        return hash(self._key_attrs())
+    @abc.abstractmethod
+    def _less_than(self, other):
+        pass
+
+    def __getitem__(self, key):
+        assert key in self._attrMetadataDict:
+        return self._attrValueDict.get(key, None)
+
+    def __contains__(self, key):
+        return key in self._attrValueDict
+
+    def __len__(self, key):
+        return len(self._attrValueDict)
 
     def __repr__(self):
-        return '<%s %s @%#8x>' % (self.__class__.__name__, "", id(self))        # FIXME: "" should be value of key attributes
+        slist = ["%s=\'%s\'" % (x, self._attrValueDict.get(x, None)) for x in self._hashAttrTuple]
+        return '<%s %s @%#8x>' % (self.__class__.__name__, ",".join(slist), id(self))
+
+    def __hash__(self):
+        return hash(self._hashAttrs)
 
     def __eq__(self, other):
-        return False                                                            # FIXME: should compare all key attributes
+        assert isinstance(other, self.__class__)
+        return self._equal(other)
 
     def __ne__(self, other):
-        return not self.__eq__(other)
+        assert isinstance(other, self.__class__)
+        return not self._equal(other)
+
+    def __lt__(self, other):
+        assert isinstance(other, self.__class__)
+        return self._less_than(other)
+
+    def __gt__(self, other):
+        assert isinstance(other, self.__class__)
+        return not self._less_than(other)
+
+
+class EwElementError:
+    pass
+
+
+class EwElementIsFrozen(EwElementError):
+    pass
+
+
+
+
 
 
 class ElementPropertyCountry:
@@ -64,87 +116,6 @@ class ElementPropertyUrl:
     pass
 
 class ElementPropertyImageData:
-    pass
-
-
-class IPTVLiveSource(Element, total=False):
-    """IPTV Live Source element"""
-
-    name: str
-    country: ElementPropertyCountry
-    language: ElementPropertyLanguage
-    languages: ElementPropertyLanguageList
-    description: str
-    homepage: ElementPropertyUrl
-    icon_file: ElementPropertyUrl
-    icon_data: ElementPropertyImageData
-    url: ElementPropertyUrl
-    network_quanlity: int
-
-    def need_complement(self):
-        assert "name" in self
-        assert "url" in self
-
-        if "country" not in self:
-            return True
-        if "language" not in self and "languages" not in self:
-            return True
-        if "description" not in self:
-            return True
-        if "homepage" not in self:
-            return True
-        if "icon_file" not in self and "icon_data" not in self:
-            return True
-        return False
-
-    def check_valid(self):
-        if "name" not in self:
-            return False
-        if "url" not in self:
-            return False
-        return True
-
-    def _key_attrs(self):
-        return (self.url)       # FIXME
-
-
-class RetroGame(Element):
-    """Retro Game element"""
-
-    __element_properties__ = (
-        "name", "names", "platform", "language", "languages", "default_language", "description",
-        "homepage", "release_year", "release_date", "icon_file", "icon_data", "cover_file", "cover_data",
-    )
-
-    def need_complement(self):
-        assert "name" in self
-        assert "url" in self
-
-        if "country" not in self:
-            return True
-        if "language" not in self and "languages" not in self:
-            return True
-        if "description" not in self:
-            return True
-        if "homepage" not in self:
-            return True
-        if "icon_file" not in self and "icon_data" not in self:
-            return True
-        return False
-
-    def check_valid(self):
-        if "name" not in self:
-            return False
-        if "url" not in self:
-            return False
-        return True
-
-    def _key_attrs(self):
-        return (self.url)       # FIXME
-
-
-
-class LiteraryBook(Element):
     pass
 
 
@@ -255,24 +226,3 @@ class LiteraryBook(Element):
 
 
 
-
-
-
-import UserDict
-
-class ReadOnlyDict(UserDict.IterableUserDict):
-	def __setitem__(self, key, item): raise TypeError
-	def __delitem__(self, key): raise TypeError
-	def clear(self): raise TypeError
-	def pop(self, key, *args): raise TypeError
-	def popitem(self): raise TypeError
-	
-	def update(self, dict=None):
-		if dict is None:
-			pass
-		elif isinstance(dict, UserDict.UserDict):
-			self.data = dict.data
-		elif isinstance(dict, type({})):
-			self.data = dict
-		else:
-			raise TypeError
