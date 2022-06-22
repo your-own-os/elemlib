@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-class Element(TypedDict, total=False):
+class Element(TypedDict):
 
     def __init__(self):
         self._status = 0                # 0 - creating | 1 - complementing | 2 - frozen
@@ -67,7 +67,7 @@ class ElementPropertyImageData:
     pass
 
 
-class IPTVLiveSource(Element):
+class IPTVLiveSource(Element, total=False):
     """IPTV Live Source element"""
 
     name: str
