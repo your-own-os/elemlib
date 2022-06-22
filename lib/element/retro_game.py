@@ -37,7 +37,6 @@ class ElementRetroGame(EwElement):
         description         str                                   Y
         descriptions        i18n_dict                             Y
         homepage            url                                   Y
-        release_year        int                                   Y
         release_date        date                                  Y
         icon                remote_file                           Y
         cover               remote_file                           Y

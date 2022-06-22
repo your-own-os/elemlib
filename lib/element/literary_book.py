@@ -32,7 +32,10 @@ class ElementLiteraryBook(EwElement):
         title               str               Y                             Y
         isbn                str               Y             Y                       published books in China have ISBN number
         authors             list[str]         Y             Y
+        language            language          Y             Y
         description         str                             Y
+        release_date        date                            Y
+        cover               remote_file                     Y
         data                remote_file
     """
 
