@@ -24,14 +24,14 @@
 class Element:
 
     def __init__(self, properties):
-        pass
-
-    @abc.abstractmethod
-    def is_valid(self):
-        pass
+        self._status = 0                # 0 - creating | 1 - complementing | 2 - frozen
 
     @abc.abstractmethod
     def need_complement(self):
+        pass
+
+    @abc.abstractmethod
+    def check_valid(self):
         pass
 
 
@@ -45,13 +45,6 @@ class IPTVLiveSource(Element):
         "name", "country", "language", "languages", "description",
         "homepage", "icon_file", "icon_data", "url", "network_quanlity",
     )
-
-    def is_valid(self):
-        if "name" not in self:
-            return False
-        if "url" not in self:
-            return False
-        return True
 
     def need_complement(self):
         assert "name" in self
@@ -68,6 +61,14 @@ class IPTVLiveSource(Element):
         if "icon_file" not in self and "icon_data" not in self:
             return True
         return False
+
+    def check_valid(self):
+        if "name" not in self:
+            return False
+        if "url" not in self:
+            return False
+        return True
+
 
     @classmethod
     def from_parameters(cls, **kwargs):
