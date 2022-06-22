@@ -144,6 +144,9 @@ class RetroGame(Element):
 
 
 
+class LiteraryBook(Element):
+    pass
+
 
 
 
