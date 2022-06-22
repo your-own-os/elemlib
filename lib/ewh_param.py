@@ -6,12 +6,10 @@ import pwd
 import grp
 
 
-class ElemConst:
+class EwConst:
 
-    etcDir = "/etc/mirrors"
-    libDir = "/usr/lib64/mirrors"
-    storageDir = os.path.join(libDir, "storage")
-    advertiserDir = os.path.join(libDir, "advertiser")
+    etcDir = "/etc/elemwh"
+    libDir = "/usr/lib64/elemwh"
     pluginsDir = os.path.join(libDir, "plugins")
 
     varDir = "/var/lib/mirrors"
@@ -40,7 +38,7 @@ class ElemConst:
     pserversSupport = True
 
 
-class McParam:
+class EwParam:
 
     def __init__(self):
         self.listenIp = "0.0.0.0"

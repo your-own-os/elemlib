@@ -23,7 +23,7 @@ from mc_msfactory import McMirrorSiteFactoryRunner
 from mc_updater import McMirrorSiteUpdater
 
 
-class Daemon:
+class EwDaemon:
 
     def __init__(self, param):
         self.param = param
