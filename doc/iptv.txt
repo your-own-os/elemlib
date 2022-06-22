@@ -3,5 +3,5 @@ country                         complementable            queriable
 language                        complementable            queriable
 languages                       complementable            queriable
 homepage                        complementable
-network_quanlity
+network_quanlity                                                            dynamic
 url
