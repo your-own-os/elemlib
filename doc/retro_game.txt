@@ -1,0 +1,4 @@
+name
+platform
+cover-file
+main-game-data-file

@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+
+# Copyright (c) 2005-2014 Fpemud <fpemud@sina.com>
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+# THE SOFTWARE.
+
+
+class Element:
+    pass
+
+
+
+
+
+class IPTVLiveSource(Element):
+    """IPTV Live Source element"""
+
+    @classmethod
+    def from_parameters(cls, **kwargs):
+        return cls.from_dict(kwargs)
+
+    @classmethod
+    def from_dict(cls, data):
+        ret = cls()
+
+        ret._platform = data["platform"]
+        if True:
+            assert cls.is_valid_platform(ret._platform)
+
+        # self._defaultLang
+        ret._defaultLang = data.get("default_language", "en_US")
+        if True:
+            # FIXME: assert valid language
+            pass
+
+        # self._nameDict
+        ret._nameDict = data.get("names")
+        if True:
+            assert isinstance(ret._nameDict, dict)
+            assert ret._defaultLang in ret._nameDict
+
+        # self._releaseYear is int, accept int or str
+        ret._releaseYear = data.get("release_year")
+        if ret._releaseYear is not None:
+            if isinstance(ret._releaseYear, int):
+                pass
+            elif isinstance(ret._releaseYear, str):
+                ret._releaseYear = int(ret._releaseYear)
+            else:
+                assert False
+            assert 1000 <= ret._releaseYear <= 9999
+
+        # ret._releaseDate is datetime, accept datetime or str
+        ret._releaseDate = data.get("release_date")
+        if ret._releaseDate is not None:
+            if isinstance(ret._releaseDate, datetime):
+                pass
+            elif isinstance(ret._releaseDate, str):
+                ret._releaseDate = datetime.strptime("%Y-%m-%d")
+            else:
+                assert False
+
+        # ret._fileInfoDict
+        ret._fileInfoDict = data.get("files")
+        # FIXME: do check
+
+        # ret._runner
+        ret._runner = None
+
+    def __init__(self, _do_check=True):
+        self._defaultLang = None
+        self._nameDict = None
+        self._releaseYear = None
+        self._releaseDate = None
+        self._fileInfoDict = None
+        self._runner = None
+
+    def get_id(self):
+        return self._id
+
+    def get_name(self):
+        return self._name
+
+    def get_country(self):
+        return self._country
+
+    def get_language(self):
+        return self._language
+
+    def get_homepage(self):
+        return self._homepage
+
+    def get_icon_file(self):
+        return self._iconFile
+
+    def get_url(self):
+        return self._url
+
+    def __hash__(self):
+        return hash(self._all_attrs())
+
+    def __repr__(self):
+        return '<%s id=%s name=\'%s\' @%#8x>' % (self.__class__.__name__, self._id, self._name, id(self))
+
+    def __str__(self):
+        return self._id
+
+    def __eq__(self, other):
+        return isinstance(other, Source) and self._id == other._id
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def _all_attrs(self):
+        return (self.platform_name, self.game_name)

@@ -24,8 +24,8 @@
 from datetime import datetime
 
 
-class Source:
-    """IPTV Live Source information"""
+class IPTVLiveSource(Element):
+    """IPTV Live Source element"""
 
     @classmethod
     def from_parameters(cls, **kwargs):
