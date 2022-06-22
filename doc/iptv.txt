@@ -1,0 +1,7 @@
+name                                                searchable
+country                         metadata            searchable
+language                        metadata            searchable
+languages                       metadata            searchable
+homepage                        metadata
+network_quanlity
+url
