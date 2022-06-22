@@ -35,7 +35,7 @@ class ElementIPTVLiveSource(EwElement):
         languages           list[language]    Y             Y
         description         str                             Y
         homepage            url                             Y
-        logo                image
+        logo                remote_file
         url                 url
         network_quanlity    int                                             Y
     """
@@ -74,4 +74,4 @@ class ElementIPTVLiveSource(EwElement):
         return False
 
     def _less_than(self, other):
-        assert isinstance(other, ElementIPTVLiveSource)
+        return self.name < other.name

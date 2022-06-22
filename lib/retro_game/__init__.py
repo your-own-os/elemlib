@@ -30,18 +30,18 @@ class ElementRetroGame(EwElement):
     __element_properties__ = """
                             TYPE                    QUERIABLE     COMPLEMENTABLE    HASH
         name                str                     Y                               Y
-        names               i18n_dict               Y
+        i18n_names          i18n_dict               Y
         platform            custom:platform         Y             Y
         language            language                Y             Y
-        languages           list[language]          Y             Y
+        i18n_languages      list[language]          Y             Y
         description         str                                   Y
         descriptions        i18n_dict                             Y
         homepage            url                                   Y
         release_year        int                                   Y
         release_date        date                                  Y
-        icon                image                                 Y
-        cover               url                                   Y
-        main_game_data      url
+        icon                remote_file                           Y
+        cover               remote_file                           Y
+        main_game_data      remote_file
     """
 
     def get_type(self):
@@ -70,6 +70,17 @@ class ElementRetroGame(EwElement):
             return False
         return True
 
-    def _key_attrs(self):
-        return (self.url)       # FIXME
+    def _equal(self, other):
+        if self.platform == other.platform:
+            for language, name in self.i18n_names.items():
+                if (language, name) in other.i18n_names.items():
+                    return True
+        return False
 
+    def _less_than(self, other):
+        if self.platform < other.platform:
+            return True
+        if self.platform == other.platform:
+            if self.name < other.name:
+                return True
+        return False
