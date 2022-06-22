@@ -26,10 +26,10 @@ import json
 import mrget
 from datetime import datetime
 from iptvwh import GameInfo, GameFileInfo
-from iptvwh import Provider, ProviderNotSynchronized, BadProviderContent, SourceNotInProvider
+from iptvwh import EwProvider, ProviderNotSynchronized, BadProviderContent, SourceNotInProvider
 
 
-class ProviderImpl(Provider):
+class ProviderImpl(EwProvider):
 
     @property
     def name(self):
@@ -42,6 +42,10 @@ class ProviderImpl(Provider):
     @property
     def priority(self):
         return self.DEFAULT_PRIORITY
+
+    @property
+    def supported_element_types(self):
+        return ["ipvt-live-source"]
 
     @property
     def last_sync_datetime(self):

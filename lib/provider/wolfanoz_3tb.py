@@ -28,10 +28,10 @@ import shutil
 import subprocess
 from datetime import datetime
 from retrowh import GameInfo
-from retrowh import DataSource, DataSourceNotSynchronized, BadDataSourceContent, GameNotInDataSource
+from retrowh import EwProvider, ProviderNotSynchronized, BadProviderContent, GameNotInProvider
 
 
-class DataSourceImpl(DataSource):
+class ProviderImpl(EwProvider):
 
     @property
     def name(self):
@@ -40,6 +40,10 @@ class DataSourceImpl(DataSource):
     @property
     def priority(self):
         return self.DEFAULT_PRIORITY
+
+    @property
+    def supported_element_types(self):
+        return ["retro-game"]
 
     @property
     def last_sync_datetime(self):
@@ -51,7 +55,7 @@ class DataSourceImpl(DataSource):
     def has_game(self, common, game_platform, game_name):
         data = self._parseGamesJson(common.cache_dir)
         if data is None:
-            raise DataSourceNotSynchronized(self.name)
+            raise ProviderNotSynchronized(self.name)
 
         if game_platform != GamePlatform.DOS:
             return False
@@ -61,19 +65,19 @@ class DataSourceImpl(DataSource):
 
     def list_games(self, common):
         if not self._isGamesJsonExist(common.cache_dir):
-            raise DataSourceNotSynchronized(self.name)
+            raise ProviderNotSynchronized(self.name)
 
         ret = []
         for k, v in self._parseGamesJson(common.cache_dir).items():
             if k != v["identifier"]:
-                raise BadDataSourceContent(self.name, "Bad data for game \"%s\" in data source \"%s\"" % (k, self.name))
+                raise BadProviderContent(self.name, "Bad data for game \"%s\" in data source \"%s\"" % (k, self.name))
             ret.append(GameId("dos", k))
         return ret
 
     def get_game_info(self, common, game_platform, game_name):
         ret = self._parseGamesJson(common.cache_dir).get(game_platform, game_name)
         if ret is None:
-            raise GameNotInDataSource(self.name, game_platform, game_name)
+            raise GameNotInProvider(self.name, game_platform, game_name)
         else:
             return GameInfo(
                 default_language="zh_CN",

@@ -25,10 +25,10 @@ import os
 import abc
 from datetime import datetime
 from iptvwh import Source
-from iptvwh import Provider
+from iptvwh import EwProvider
 
 
-class RepoImpl(Provider):
+class RepoImpl(EwProvider):
 
     @property
     def name(self):

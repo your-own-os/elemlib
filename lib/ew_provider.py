@@ -50,6 +50,11 @@ class EwProvider:
         pass
 
     @abc.abstractmethod
+    @property
+    def supported_element_types(self):
+        pass
+
+    @abc.abstractmethod
     def sync(self, common):
         pass
 
@@ -63,10 +68,6 @@ class EwProvider:
 
     @abc.abstractmethod
     def get_last_sync_datetime(self):
-        pass
-
-    @abc.abstractmethod
-    def get_supported_element_types(self):
         pass
 
     @abc.abstractmethod
