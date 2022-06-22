@@ -58,6 +58,10 @@ class Provider:
         pass
 
     @abc.abstractmethod
+    def is_sync_needed(self):
+        pass
+
+    @abc.abstractmethod
     def get_last_sync_datetime(self):
         pass
 
