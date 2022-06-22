@@ -21,6 +21,9 @@
 # THE SOFTWARE.
 
 
+from ..ew_elem import EwElement
+
+
 class ElementIPTVLiveSource(EwElement):
     """IPTV Live Source element"""
 
@@ -37,7 +40,7 @@ class ElementIPTVLiveSource(EwElement):
         network_quanlity    int                                             Y
     """
 
-    def type(self):
+    def get_type(self):
         return "iptv-live-source"
 
     def need_complement(self):

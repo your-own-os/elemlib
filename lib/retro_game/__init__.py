@@ -21,6 +21,8 @@
 # THE SOFTWARE.
 
 
+from ..ew_elem import EwElement
+
 
 class ElementRetroGame(EwElement):
     """Retro Game element"""
@@ -42,7 +44,7 @@ class ElementRetroGame(EwElement):
         main_game_data      url
     """
 
-    def type(self):
+    def get_type(self):
         return "retro-game"
 
     def need_complement(self):

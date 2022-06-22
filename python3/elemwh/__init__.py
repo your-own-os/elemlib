@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 """
-elemwh
+iptvwh
 
 @author: Fpemud
 @license: GPLv3 License
@@ -34,7 +34,7 @@ __version__ = "0.0.1"
 
 from ._main import WareHouse
 
-from ._provider import Provider
-from ._provider import ProviderError, ProviderNotSynchronized, BadProviderContent, SourceNotInProvider
+from ...lib.ew_provider import EwProvider
+from ...lib.ew_provider import EwProviderError, EwProviderNotSynchronized, BadProviderContent, SourceNotInProvider
 
 from ._po import Source, GameFileInfo

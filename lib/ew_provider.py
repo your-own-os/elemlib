@@ -25,7 +25,7 @@ import abc
 import enum
 
 
-class Provider:
+class EwProvider:
 
     DEFAULT_PRIORITY = 5000
 
@@ -74,31 +74,31 @@ class Provider:
         pass
 
 
-class ProviderCommonParameters:
+class EwProviderCommonParameters:
 
     def __init__(self):
         self.cache_dir = None
 
 
-class ProviderError(Exception):
+class EwProviderError(Exception):
     pass
 
 
-class ProviderNotSynchronized(ProviderError):
+class EwProviderNotSynchronized(EwProviderError):
 
     def __init__(self, provider):
         self.provider = provider
         super().__init__("provider \"%s\" not synchronized" % (self.provider.name))
 
 
-class BadProviderData(ProviderError):
+class BadProviderData(EwProviderError):
 
     def __init__(self, provider, msg):
         self.provider = provider
         super().__init__(msg)
 
 
-class ElementNotInProvider(ProviderError):
+class ElementNotInProvider(EwProviderError):
 
     def __init__(self, provider, element):
         self.provider = provider

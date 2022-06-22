@@ -38,7 +38,7 @@ class EwElement:
         self._hashAttrTuple = ()
 
     @abc.abstractmethod
-    def need_complement(self):
+    def get_type(self):
         pass
 
     @abc.abstractmethod

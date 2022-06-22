@@ -22,9 +22,8 @@
 
 
 import os
-from ._config import ConfigBase
-from ._provider import SourceNotInProvider
-from .etcdir_cfg import Config
+from ...lib._config import ConfigBase
+from ...lib.etcdir_cfg import Config
 
 
 class WareHouse:
@@ -36,22 +35,18 @@ class WareHouse:
             cfg = Config()
         self._cfg = cfg
 
-        self._objDict = {}
-        for modname in _getProviderModNameList():
-            exec("from . import %s" % (modname))
-            obj = eval("%s.ProviderImpl" % (modname))
-            self._objDict[obj.name] = obj
-        # FIXME: should sort by priority
 
     @property
     def config(self):
         return self._cfg
 
-    def sync(self):
-        for obj in self._objDict:
-            obj.sync()
+    def update(self):
+        pass
 
-    def query_sources(self, query):
+    def get_element(self, element_type, query):
+        pass
+
+    def query_elements(self, element_type, query):
         ret = set()
         for obj in self._objDict.values():
             ret |= set(obj.list_games())
@@ -59,17 +54,8 @@ class WareHouse:
         ret.sort()
         return ret
 
-    def test_source(self, source):
+    def permit(self, element_type, wildcard):
         pass
 
     def clean_cache(self, pretend=False):
         pass
-
-
-def _getProviderModNameList(self):
-    selfDir = os.path.dirname(os.path.realpath(__file__))
-    ret = []
-    for fn in os.listdir(os.path.join(selfDir, "datasrc")):
-        if os.path.isdir(fn):
-            ret.append(fn)
-    return ret
