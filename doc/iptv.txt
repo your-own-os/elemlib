@@ -1,7 +1,7 @@
-name                                                queriable
-country                         metadata            queriable
-language                        metadata            queriable
-languages                       metadata            queriable
-homepage                        metadata
+name                                                      queriable
+country                         complementable            queriable
+language                        complementable            queriable
+languages                       complementable            queriable
+homepage                        complementable
 network_quanlity
 url
