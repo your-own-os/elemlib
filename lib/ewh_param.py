@@ -6,7 +6,7 @@ import pwd
 import grp
 
 
-class McConst:
+class ElemConst:
 
     etcDir = "/etc/mirrors"
     libDir = "/usr/lib64/mirrors"
