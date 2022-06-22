@@ -23,7 +23,7 @@ from gi.repository import GLib
 from dbus.mainloop.glib import DBusGMainLoop
 
 
-class McUtil:
+class EwUtil:
 
     @staticmethod
     def getFsEncoding(dirpath):
@@ -81,7 +81,7 @@ class McUtil:
             return '{"access":0}'
         else:
             # password_last_changed must be >0, or else mysql would force the user change his/her password
-            return '{"access":0,"plugin":"mysql_native_password","authentication_string":"%s","password_last_changed":1}' % (McUtil.mysqlPasswordHash(password))
+            return '{"access":0,"plugin":"mysql_native_password","authentication_string":"%s","password_last_changed":1}' % (EwUtil.mysqlPasswordHash(password))
 
     @staticmethod
     def mysqlPasswordHash(password):
@@ -169,7 +169,7 @@ class McUtil:
 
     @staticmethod
     def prepareTransientDir(dirname, uid, gid, mode):
-        McUtil.forceDelete(dirname)
+        EwUtil.forceDelete(dirname)
         os.makedirs(dirname, mode)
         if os.getuid() != uid or os.getpid() != gid:
             os.chown(dirname, uid, gid)
@@ -234,7 +234,7 @@ class McUtil:
 
     @staticmethod
     def mkDirAndClear(dirname):
-        McUtil.forceDelete(dirname)
+        EwUtil.forceDelete(dirname)
         os.mkdir(dirname)
 
     @staticmethod
@@ -295,7 +295,7 @@ class McUtil:
     @staticmethod
     def getSyscallNumber(syscallName):
         # syscallName example: "SYS_prctl"
-        out = McUtil.cmdCallWithInput("/usr/bin/gcc", "#include <sys/syscall.h>\n%s" % (syscallName), "-E", "-")
+        out = EwUtil.cmdCallWithInput("/usr/bin/gcc", "#include <sys/syscall.h>\n%s" % (syscallName), "-E", "-")
         syscall_number = out.split("\n")[-1]
         try:
             syscall_number = int(syscall_number)
@@ -472,7 +472,7 @@ class DropPriviledge:
         _PR_CAP_AMBIENT_RAISE = 2       # from <linux/prctl.h>
 
         for cap in caps:
-            _prctl(McUtil.getSyscallNumber("SYS_prctl"), _PR_CAP_AMBIENT, _PR_CAP_AMBIENT_RAISE, cap, 0, 0)
+            _prctl(EwUtil.getSyscallNumber("SYS_prctl"), _PR_CAP_AMBIENT, _PR_CAP_AMBIENT_RAISE, cap, 0, 0)
 
 
 class AvahiServiceRegister:
