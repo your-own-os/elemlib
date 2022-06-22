@@ -1,7 +1,12 @@
-name                                                      queriable
-country                         complementable            queriable
-language                        complementable            queriable
-languages                       complementable            queriable
-homepage                        complementable
-network_quanlity                                                            dynamic
-url
+
+
+    """
+                            queriable   complementable  local
+        name                Y
+        country             Y           Y
+        language            Y           Y
+        languages           Y           Y
+        homepage                        Y
+        url
+        network_quanlity                                Y
+    """

@@ -41,6 +41,29 @@ class Element:
 class IPTVLiveSource(Element):
     """IPTV Live Source element"""
 
+    __element_properties__ = ("name", "country", "language", "languages", "description", "homepage", "url", "network_quanlity")
+
+    def is_valid(self):
+        if "name" not in self:
+            return False
+        if "url" not in self:
+            return False
+        return True
+
+    def need_complement(self):
+        assert "name" in self
+        assert "url" in self
+
+        if "country" not in self:
+            return True
+        if "language" not in self and "languages" not in self:
+            return True
+        if "description" not in self:
+            return True
+        if "homepage" not in self:
+            return True
+        return False
+
     @classmethod
     def from_parameters(cls, **kwargs):
         return cls.from_dict(kwargs)
