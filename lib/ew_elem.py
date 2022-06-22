@@ -32,9 +32,14 @@ class EwElement:
     """
 
     def __init__(self):
+        # convert cls.__element_properties__ to structured data
+        if isinstance(self.__element_properties__, str):
+            pass
+
         self._status = 0                # 0 - creating | 1 - complementing | 2 - frozen
-        self._attrMetadataDict = {}
+
         self._attrValueDict = {}
+
         self._hashAttrTuple = ()
 
     @abc.abstractmethod
@@ -50,6 +55,21 @@ class EwElement:
         pass
 
     @abc.abstractmethod
+    def set_property(self, property_name, value):
+        assert property_name in self.__element_properties__
+
+        if self._status == 0:
+            self._attrValueDict[property_name] = value
+        elif self._status == 1:
+            if not self.__element_properties__[property_name].complementable:
+                raise EwElementPropertyIsFrozen(property_name)
+            self._attrValueDict[property_name] = value
+        elif self._status == 2:
+            raise EwElementPropertyIsFrozen(property_name)
+        else:
+            assert False
+
+    @abc.abstractmethod
     def _equal(self, other):
         pass
 
@@ -58,7 +78,7 @@ class EwElement:
         pass
 
     def __getitem__(self, key):
-        assert key in self._attrMetadataDict:
+        assert key in self.__element_properties__
         return self._attrValueDict.get(key, None)
 
     def __contains__(self, key):
@@ -95,7 +115,7 @@ class EwElementError:
     pass
 
 
-class EwElementIsFrozen(EwElementError):
+class EwElementPropertyIsFrozen(EwElementError):
     pass
 
 
