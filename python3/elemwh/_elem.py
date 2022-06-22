@@ -41,7 +41,10 @@ class Element:
 class IPTVLiveSource(Element):
     """IPTV Live Source element"""
 
-    __element_properties__ = ("name", "country", "language", "languages", "description", "homepage", "url", "network_quanlity")
+    __element_properties__ = (
+        "name", "country", "language", "languages", "description",
+        "homepage", "icon_file", "icon_data", "url", "network_quanlity",
+    )
 
     def is_valid(self):
         if "name" not in self:
@@ -61,6 +64,8 @@ class IPTVLiveSource(Element):
         if "description" not in self:
             return True
         if "homepage" not in self:
+            return True
+        if "icon_file" not in self and "icon_data" not in self:
             return True
         return False
 
