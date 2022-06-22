@@ -23,7 +23,7 @@
 
 import os
 import robust_layer.simple_fops
-from ._util import Util
+from ..python3.elemwh._util import Util
 from ._boot_entry import BootEntryUtils
 from ._boot_entry import BootEntryWrapper
 from ._bootloader import BootLoader
