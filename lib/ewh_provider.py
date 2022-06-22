@@ -36,6 +36,11 @@ class Provider:
 
     @abc.abstractmethod
     @property
+    def description(self):
+        pass
+
+    @abc.abstractmethod
+    @property
     def homepage(self):
         pass
 
@@ -54,11 +59,11 @@ class Provider:
         pass
 
     @abc.abstractmethod
-    def has_source(self, common, source_id):
+    def query_elements(self, common, query):
         pass
 
     @abc.abstractmethod
-    def query_sources(self, common, query):
+    def query_metadata_for_elements(self, common, query):
         pass
 
 
@@ -73,23 +78,22 @@ class ProviderError(Exception):
 
 
 class ProviderNotSynchronized(ProviderError):
-    
-    def __init__(self, data_source_name):
-        self.data_source_name = data_source_name
-        super().__init__("data source \"%s\" not synchronized" % (data_source_name))
+
+    def __init__(self, provider):
+        self.provider = provider
+        super().__init__("provider \"%s\" not synchronized" % (self.provider.name))
 
 
-class BadProviderContent(ProviderError):
+class BadProviderData(ProviderError):
 
-    def __init__(self, data_source_name, msg):
-        self.data_source_name = data_source_name
+    def __init__(self, provider, msg):
+        self.provider = provider
         super().__init__(msg)
 
 
-class SourceNotInProvider(ProviderError):
+class ElementNotInProvider(ProviderError):
 
-    def __init__(self, data_source_name, game_platform, game_name):
-        self.data_source_name = data_source_name
-        self.game_platform = game_platform
-        self.game_name = game_name
-        super().__init__("game \"%s\" of platform \"%s\" does not exist in data source \"%s\"" % (game_name, self.game_platform.value, data_source_name))
+    def __init__(self, provider, element):
+        self.provider = provider
+        self.element = element
+        super().__init__("provider \"%s\" has no %r" % (self.provider.name, self.element))
