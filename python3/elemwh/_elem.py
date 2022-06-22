@@ -22,7 +22,17 @@
 
 
 class Element:
-    pass
+
+    def __init__(self, properties):
+        pass
+
+    @abc.abstractmethod
+    def is_valid(self):
+        pass
+
+    @abc.abstractmethod
+    def is_full(self):
+        pass
 
 
 
