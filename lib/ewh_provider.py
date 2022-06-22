@@ -50,12 +50,15 @@ class Provider:
         pass
 
     @abc.abstractmethod
-    @property
-    def last_sync_datetime(self):
+    def sync(self, common):
         pass
 
     @abc.abstractmethod
-    def sync(self, common):
+    def is_synced(self):
+        pass
+
+    @abc.abstractmethod
+    def get_last_sync_datetime(self):
         pass
 
     @abc.abstractmethod
