@@ -34,8 +34,21 @@ class Element:
     def check_valid(self):
         pass
 
+    @abc.abstractmethod
+    def _key_attrs(self):
+        pass
 
+    def __hash__(self):
+        return hash(self._key_attrs())
 
+    def __repr__(self):
+        return '<%s %s @%#8x>' % (self.__class__.__name__, "", id(self))        # FIXME: "" should be value of key attributes
+
+    def __eq__(self, other):
+        return False                                                            # FIXME: should compare all key attributes
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
 
 
 class IPTVLiveSource(Element):
@@ -69,10 +82,49 @@ class IPTVLiveSource(Element):
             return False
         return True
 
+    def _key_attrs(self):
+        return (self.url)       # FIXME
 
-    @classmethod
-    def from_parameters(cls, **kwargs):
-        return cls.from_dict(kwargs)
+
+class RetroGame(Element):
+    """Retro Game element"""
+
+    __element_properties__ = (
+        "name", "names", "platform", "language", "languages", "default_language", "description",
+        "homepage", "release_year", "release_date", "icon_file", "icon_data", "cover_file", "cover_data",
+    )
+
+    def need_complement(self):
+        assert "name" in self
+        assert "url" in self
+
+        if "country" not in self:
+            return True
+        if "language" not in self and "languages" not in self:
+            return True
+        if "description" not in self:
+            return True
+        if "homepage" not in self:
+            return True
+        if "icon_file" not in self and "icon_data" not in self:
+            return True
+        return False
+
+    def check_valid(self):
+        if "name" not in self:
+            return False
+        if "url" not in self:
+            return False
+        return True
+
+    def _key_attrs(self):
+        return (self.url)       # FIXME
+
+
+
+
+
+
 
     @classmethod
     def from_dict(cls, data):
