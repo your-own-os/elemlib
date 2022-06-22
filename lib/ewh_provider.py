@@ -70,7 +70,7 @@ class Provider:
         pass
 
     @abc.abstractmethod
-    def query_metadata_for_elements(self, common, query):
+    def supplement_metadata_for_elements(self, common, elements):
         pass
 
 
