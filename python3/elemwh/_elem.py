@@ -21,9 +21,9 @@
 # THE SOFTWARE.
 
 
-class Element:
+class Element(TypedDict, total=False):
 
-    def __init__(self, properties):
+    def __init__(self):
         self._status = 0                # 0 - creating | 1 - complementing | 2 - frozen
 
     @abc.abstractmethod
@@ -51,13 +51,35 @@ class Element:
         return not self.__eq__(other)
 
 
+class ElementPropertyCountry:
+    pass
+
+class ElementPropertyLanguage:
+    pass
+
+class ElementPropertyLanguageList(List[ElementPropertyLanguage]):
+    pass
+
+class ElementPropertyUrl:
+    pass
+
+class ElementPropertyImageData:
+    pass
+
+
 class IPTVLiveSource(Element):
     """IPTV Live Source element"""
 
-    __element_properties__ = (
-        "name", "country", "language", "languages", "description",
-        "homepage", "icon_file", "icon_data", "url", "network_quanlity",
-    )
+    name: str
+    country: ElementPropertyCountry
+    language: ElementPropertyLanguage
+    languages: ElementPropertyLanguageList
+    description: str
+    homepage: ElementPropertyUrl
+    icon_file: ElementPropertyUrl
+    icon_data: ElementPropertyImageData
+    url: ElementPropertyUrl
+    network_quanlity: int
 
     def need_complement(self):
         assert "name" in self
