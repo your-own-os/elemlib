@@ -58,7 +58,7 @@ class Provider:
         pass
 
     @abc.abstractmethod
-    def is_sync_needed(self):
+    def is_sync_aged(self):
         pass
 
     @abc.abstractmethod
