@@ -54,7 +54,6 @@ class EwElement:
     def check_valid(self):
         pass
 
-    @abc.abstractmethod
     def set_property(self, property_name, value):
         assert property_name in self.__element_properties__
 
