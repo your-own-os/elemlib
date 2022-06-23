@@ -26,7 +26,7 @@ from ...lib._config import ConfigBase
 from ...lib.etcdir_cfg import Config
 
 
-class WareHouse:
+class ElementWareHouse:
 
     def __init__(self, cfg=None):
         if cfg is not None:
