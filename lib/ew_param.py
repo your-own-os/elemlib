@@ -10,9 +10,10 @@ class EwConst:
 
     etcDir = "/etc/elemwh"
     libDir = "/usr/lib64/elemwh"
-    pluginsDir = os.path.join(libDir, "plugins")
+    elementDir = os.path.join(libDir, "element")
+    providerDir = os.path.join(libDir, "provider")
 
-    varDir = "/var/lib/mirrors"
+    dataDir = "/var/lib/mirrors"
     cacheDir = "/var/cache/mirrors"
     logDir = "/var/log/mirrors"
     runDir = "/run/mirrors"

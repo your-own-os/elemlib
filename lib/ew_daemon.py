@@ -32,7 +32,7 @@ class McDaemon:
         self._loadMainCfg()
         try:
             # create directories
-            EwUtil.preparePersistDir(EwConst.varDir, EwConst.uid, EwConst.gid, 0o755)
+            EwUtil.preparePersistDir(EwConst.dataDir, EwConst.uid, EwConst.gid, 0o755)
             EwUtil.preparePersistDir(EwConst.cacheDir, EwConst.uid, EwConst.gid, 0o755)
             EwUtil.preparePersistDir(EwConst.logDir, EwConst.uid, EwConst.gid, 0o755)
             EwUtil.prepareTransientDir(EwConst.runDir, EwConst.uid, EwConst.gid, 0o755)
