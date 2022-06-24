@@ -110,6 +110,20 @@ class EwElement:
         return not self._less_than(other)
 
 
+class EwElementProperty:
+
+    @abc.abstractmethod
+    @property
+    def value(self):
+        pass
+
+    @abc.abstractmethod
+    def check_valid(self):
+        pass
+
+
+
+
 class EwElementError:
     pass
 

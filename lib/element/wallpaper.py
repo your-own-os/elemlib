@@ -30,34 +30,22 @@ class ElementWallpaper(EwElement):
     __element_properties__ = """
                             TYPE                            QUERIABLE     COMPLEMENTABLE    HASH
         name                str                             Y                               Y
-        type                str                             Y
-        raster_image_files  multi_resolution_remote_files
-        vector_image_file   remote_file
+        type                custom:wallpaper_type           Y
+        image               remote_file
+        images              custom:multi_files
+        vector_images       remote_file
     """
 
     def get_type(self):
         return "wallpaper"
 
     def need_complement(self):
-        assert "name" in self
-        assert "url" in self
-
-        if "country" not in self:
-            return True
-        if "language" not in self and "languages" not in self:
-            return True
-        if "description" not in self:
-            return True
-        if "homepage" not in self:
-            return True
-        if "icon_file" not in self and "icon_data" not in self:
-            return True
         return False
 
     def check_valid(self):
         if "name" not in self:
             return False
-        if "url" not in self:
+        if "type" not in self or self["type"] not in :
             return False
         return True
 
@@ -75,3 +63,29 @@ class ElementWallpaper(EwElement):
             if self.name < other.name:
                 return True
         return False
+
+
+class ElementPropertyWallpaperType(EwElementProperty):
+
+    def __init__(self, value):
+        self._value = value
+
+    @property
+    def value(self):
+        return self._value
+
+    def check_valid(self, _raiseException):
+        pass
+
+
+class ElementPropertyMultiFiles(EwElementProperty):
+
+    def __init__(self, value):
+        self._value = value
+
+    @property
+    def value(self):
+        return self._value
+
+    def check_valid(self, _raiseException):
+        pass
