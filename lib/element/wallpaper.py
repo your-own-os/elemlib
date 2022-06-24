@@ -31,9 +31,8 @@ class ElementWallpaper(EwElement):
                             TYPE                            QUERIABLE     COMPLEMENTABLE    HASH
         name                str                             Y                               Y
         type                custom:wallpaper_type           Y
-        image               remote_file
-        images              custom:multi_files
-        vector_images       remote_file
+        file                remote_file
+        files_by_resolution resolution_seperated_files
     """
 
     def get_type(self):
