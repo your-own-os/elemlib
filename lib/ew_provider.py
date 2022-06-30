@@ -29,6 +29,9 @@ class EwProvider:
 
     DEFAULT_PRIORITY = 5000
 
+    CACHE_LEVEL_MIN = 0
+    CACHE_LEVEL_MAX = 3
+
     @abc.abstractmethod
     @property
     def name(self):
@@ -59,15 +62,11 @@ class EwProvider:
         pass
 
     @abc.abstractmethod
-    def is_synced(self):
+    def is_sync_aged(self, common):
         pass
 
     @abc.abstractmethod
-    def is_sync_aged(self):
-        pass
-
-    @abc.abstractmethod
-    def cache_element(self, common, element):
+    def cache_element(self, common, element, cache_level):
         pass
 
 

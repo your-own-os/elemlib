@@ -21,10 +21,8 @@
 # THE SOFTWARE.
 
 
-import os
-import json
-from datetime import datetime
 from elemlib import EwProvider
+from elemlib import ElementWallpaper
 
 
 class ProviderImpl(EwProvider):
@@ -50,14 +48,45 @@ class ProviderImpl(EwProvider):
         return ["wallpaper"]
 
     def sync(self, common):
-        n = ElementWallpaper()
+        common.add(ElementWallpaper({
+            "name": "Leopard",
+            "usage": "simple",
+            "files_by_resolution": {
+                "6016x3760": "https://osx.photo/assets/A_La_Carte/6K/Leopard(6K).jpg",
+                "3207x3208": "https://osx.photo/assets/A_La_Carte/iPad/Leopard(iPad).jpg",
+                "1627x3520": "https://osx.photo/assets/A_La_Carte/iPhone/Leopard(iPhone).jpg",
+            },
+        }))
+        common.add(ElementWallpaper({
+            "name": "SnowLeopard",
+            "usage": "simple",
+            "files_by_resolution": {
+                "6016x3760": "https://osx.photo/assets/A_La_Carte/6K/SnowLeopard(6K)(v2).jpg",
+                "3207x3208": "https://osx.photo/assets/A_La_Carte/iPad/SnowLeopard(iPad)(v2).jpg",
+                "1627x3520": "https://osx.photo/assets/A_La_Carte/iPhone/SnowLeopard(iPhone)(v2).jpg",
+            },
+        }))
+        common.add(ElementWallpaper({
+            "name": "Lion",
+            "usage": "simple",
+            "files_by_resolution": {
+                "6016x3760": "https://osx.photo/assets/A_La_Carte/6K/Lion(6K)(v2).jpg",
+                "3207x3208": "https://osx.photo/assets/A_La_Carte/iPad/Lion(iPad)(v2).jpg",
+                "1627x3520": "https://osx.photo/assets/A_La_Carte/iPhone/Lion(iPhone)(v2).jpg",
+            },
+        }))
+        common.add(ElementWallpaper({
+            "name": "Mountain",
+            "usage": "simple",
+            "files_by_resolution": {
+                "6016x3760": "https://osx.photo/assets/A_La_Carte/6K/Mountain(6K).jpg",
+                "3207x3208": "https://osx.photo/assets/A_La_Carte/iPad/Mountain(iPad).jpg",
+                "1627x3520": "https://osx.photo/assets/A_La_Carte/iPhone/Mountain(iPhone).jpg",
+            },
+        }))
 
-
-
-        pass
-
-    def is_synced(self):
-        return True
-
-    def is_sync_aged(self):
+    def is_sync_aged(self, common):
         return False
+
+    def cache_element(self, common, element, cache_level):
+        common.default_action(element, self.CACHE_LEVEL_MAX)

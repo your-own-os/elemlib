@@ -30,7 +30,7 @@ class ElementWallpaper(EwElement):
     __element_properties__ = """
                             TYPE                            QUERIABLE     COMPLEMENTABLE    HASH
         name                str                             Y                               Y
-        type                custom:wallpaper_type           Y
+        usage               custom:usage                    Y
         file                remote_file
         files_by_resolution resolution_seperated_files
     """
