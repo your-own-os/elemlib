@@ -36,7 +36,7 @@ class ProviderImpl(EwProvider):
 
     @property
     def priority(self):
-        return self.DEFAULT_PRIORITY
+        return self.PRIORITY_DEFAULT
 
     @property
     def supported_element_types(self):

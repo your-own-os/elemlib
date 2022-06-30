@@ -41,7 +41,7 @@ class ProviderImpl(EwProvider):
 
     @property
     def priority(self):
-        return self.DEFAULT_PRIORITY
+        return self.PRIORITY_DEFAULT
 
     @property
     def supported_element_types(self):
@@ -89,4 +89,4 @@ class ProviderImpl(EwProvider):
         return False
 
     def cache_element(self, common, element, cache_level):
-        common.default_action(element, self.CACHE_LEVEL_MAX)
+        common.default_action(element)

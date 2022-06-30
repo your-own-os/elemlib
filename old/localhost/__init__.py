@@ -36,7 +36,7 @@ class RepoImpl(EwProvider):
 
     @property
     def priority(self):
-        return self.DEFAULT_PRIORITY
+        return self.PRIORITY_DEFAULT
 
     @property
     def last_sync_datetime(self):

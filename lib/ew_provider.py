@@ -27,10 +27,13 @@ import enum
 
 class EwProvider:
 
-    DEFAULT_PRIORITY = 5000
+    PRIORITY_MIN = 0
+    PRIORITY_DEFAULT = 5000
+    PRIORITY_MAX = 9999
 
-    CACHE_LEVEL_MIN = 0
-    CACHE_LEVEL_MAX = 3
+    CACHE_LEVEL_THUMBNAIL = 0
+    CACHE_LEVEL_DATA_FILES = 1
+    CACHE_LEVEL_AUXILLARY_FILES = 2
 
     @abc.abstractmethod
     @property
