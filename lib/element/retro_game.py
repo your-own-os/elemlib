@@ -43,7 +43,7 @@ class ElementRetroGame(EwElement):
         main_game_data      remote_file
     """
 
-    def get_type(self):
+    def get_element_type(self):
         return "retro-game"
 
     def need_complement(self):

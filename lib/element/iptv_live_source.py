@@ -40,7 +40,7 @@ class ElementIPTVLiveSource(EwElement):
         network_quanlity    int                                             Y
     """
 
-    def get_type(self):
+    def get_element_type(self):
         return "iptv-live-source"
 
     def need_complement(self):

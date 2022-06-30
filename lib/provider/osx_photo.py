@@ -24,27 +24,22 @@
 import os
 import json
 from datetime import datetime
-from retrowh import EwProvider
+from elemlib import EwProvider
 
 
 class ProviderImpl(EwProvider):
 
-    def __init__(self):
-        self.
-
-
-
     @property
     def name(self):
-        return "Distro-wallpapers"
+        return "osx.photo"
 
     @property
     def description(self):
-        return "This project is to collect the artworks of every linux distro"
+        return "Classic desktop pictures modernized in 6K resolution and P3 Color Gamut"
 
     @property
     def homepage(self):
-        return "https://github.com/LinuxKits/Distro-wallpapers"
+        return "https://osx.photo"
 
     @property
     def priority(self):
@@ -55,6 +50,10 @@ class ProviderImpl(EwProvider):
         return ["wallpaper"]
 
     def sync(self, common):
+        n = ElementWallpaper()
+
+
+
         pass
 
     def is_synced(self):
@@ -62,10 +61,3 @@ class ProviderImpl(EwProvider):
 
     def is_sync_aged(self):
         return False
-
-    def get_last_sync_datetime(self):
-        return datetime.now()
-
-    def get_all_elements(self, common):
-        if element_type != "wallpaper":
-            return []

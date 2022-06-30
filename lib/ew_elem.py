@@ -54,7 +54,7 @@ class EwElement:
         self._hashAttrTuple = ()
 
     @abc.abstractmethod
-    def get_type(self):
+    def get_element_type(self):
         pass
 
     @abc.abstractmethod

@@ -67,14 +67,6 @@ class EwProvider:
         pass
 
     @abc.abstractmethod
-    def get_last_sync_datetime(self):
-        pass
-
-    @abc.abstractmethod
-    def get_all_elements(self, common):
-        pass
-
-    @abc.abstractmethod
     def cache_element(self, common, element):
         pass
 

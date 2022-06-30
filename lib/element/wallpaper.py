@@ -35,7 +35,7 @@ class ElementWallpaper(EwElement):
         files_by_resolution resolution_seperated_files
     """
 
-    def get_type(self):
+    def get_element_type(self):
         return "wallpaper"
 
     def need_complement(self):
