@@ -31,6 +31,17 @@ class EwElement:
     all business properties can also be access as object property.
     """
 
+    class Property:
+
+        @abc.abstractmethod
+        @property
+        def value(self):
+            pass
+
+        @abc.abstractmethod
+        def check_valid(self):
+            pass
+
     def __init__(self):
         # convert cls.__element_properties__ to structured data
         if isinstance(self.__element_properties__, str):
@@ -110,16 +121,8 @@ class EwElement:
         return not self._less_than(other)
 
 
-class EwElementProperty:
+class EwElementCache:
 
-    @abc.abstractmethod
-    @property
-    def value(self):
-        pass
-
-    @abc.abstractmethod
-    def check_valid(self):
-        pass
 
 
 

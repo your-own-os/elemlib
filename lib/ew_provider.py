@@ -71,11 +71,11 @@ class EwProvider:
         pass
 
     @abc.abstractmethod
-    def query_elements(self, common, element_type, query):
+    def get_all_elements(self, common):
         pass
 
     @abc.abstractmethod
-    def supplement_elements(self, common, element_type, elements):
+    def cache_element(self, common, element):
         pass
 
 
