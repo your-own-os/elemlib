@@ -10,3 +10,17 @@ No install/uninstall, Only permit/deny, permit/deny can have wildcards.
 deny all by default.
 
 No sync, only update, update can: sync provider data, install element, uninstallelement.
+
+
+
+
+query language (mongodb):
+1. https://github.com/kapouille/mongoquery
+for convinence
+1. https://github.com/alonho/pql
+
+
+query language (sql):
+1. 
+for convinence
+1. https://github.com/kayak/pypika
