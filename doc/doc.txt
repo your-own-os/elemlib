@@ -21,6 +21,6 @@ for convinence
 
 
 query language (sql):
-1. 
+1. None
 for convinence
 1. https://github.com/kayak/pypika
