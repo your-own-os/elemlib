@@ -35,13 +35,16 @@ class ElementWareHouse:
             cfg = Config()
         self._cfg = cfg
 
+        # FIXME
+        self._cache = None
 
     @property
     def config(self):
         return self._cfg
 
-    def update(self):
-        pass
+    @property
+    def cache(self):
+        return self._cache
 
     def get_element(self, element_type, query):
         pass
@@ -55,7 +58,4 @@ class ElementWareHouse:
         return ret
 
     def permit(self, element_type, wildcard):
-        pass
-
-    def clean_cache(self, pretend=False):
         pass
