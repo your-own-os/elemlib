@@ -25,18 +25,18 @@ import os
 import abc
 
 
-class Elements(abc.ABC):
+class ElementsBase(abc.ABC):
 
     @abc.abstractmethod
     def query(self):
         pass
 
 
-class CloudElements(Elements):
+class CloudElements(ElementsBase):
     pass
 
 
-class LocalElements(Elements):
+class LocalElementsBase(ElementsBase):
 
     def __init__(self, path):
         self._path = path
@@ -52,24 +52,30 @@ class LocalElements(Elements):
                 continue
             if not os.path.isdir(os.path.join(self._path, dn)):
                 continue
-
-
         return ret
 
+    def get_from(self, elements, etype, provider, name):
+        if isinstance(elements, CloudElements):
+            assert False
+        elif isinstance(elements, LocalElementsBase):
+            assert False
+        else:
+            assert False
 
-class LocalSystemElements(LocalElements):
+
+class LocalSystemElements(LocalElementsBase):
 
     def __init__(self):
         super().__init__("/usr/share/elements")
 
 
-class LocalCachedElements(LocalElements):
+class LocalCachedElements(LocalElementsBase):
 
     def __init__(self):
         super().__init__("/var/cache/elements")
 
 
-class LocalUserCachedElements(LocalElements):
+class LocalUserCachedElements(LocalElementsBase):
 
     def __init__(self):
         super().__init__(os.path.expanduser("~/.cache/elements"))
