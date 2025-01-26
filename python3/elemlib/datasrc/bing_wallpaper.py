@@ -21,12 +21,46 @@
 # THE SOFTWARE.
 
 
+import os
+import json
 from datetime import datetime
+from retrowh import GameInfo, GameFileInfo
+from retrowh import EwProvider, ProviderNotSynchronized, BadProviderContent, GameNotInProvider
 
 
-class Element(DictObject):
+class ProviderImpl(EwProvider):
 
-    def __init__(self, in_dict):
-        super().__init__(in_dict)
+    @property
+    def name(self):
+        return "bing-wallpaper"
 
+    @property
+    def description(self):
+        return "Bing Wallpapers"
 
+    @property
+    def homepage(self):
+        return "https://github.com/niumoo/bing-wallpaper"
+
+    @property
+    def priority(self):
+        return self.PRIORITY_DEFAULT
+
+    @property
+    def supported_element_types(self):
+        return ["wallpaper"]
+
+    def sync(self, common):
+        pass
+
+    def is_synced(self):
+        pass
+
+    def is_sync_aged(self):
+        pass
+
+    def get_last_sync_datetime(self):
+        pass
+
+    def get_all_elements(self, common, element_type, query):
+        pass

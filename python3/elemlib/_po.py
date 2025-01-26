@@ -21,24 +21,28 @@
 # THE SOFTWARE.
 
 
+import abc
 
-class ConfigBase:
 
+class ElementBase(abc.ABC):
+
+    @abc.abstractmethod
     @property
-    def cfg_dir(self):
+    def path(self):
+        return self._path
+
+    @abc.abstractmethod
+    @property
+    def etype(self):
         pass
 
+    @abc.abstractmethod
     @property
-    def data_dir(self):
+    def provider(self):
         pass
 
+    @abc.abstractmethod
     @property
-    def cache_dir(self):
+    def name(self):
         pass
 
-    @property
-    def tmp_dir(self):
-        pass
-
-    def do_check(self, pkgwh, autofix, error_callback):
-        raise NotImplementedError()

@@ -19,3 +19,57 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
+
+
+import os
+import abc
+
+
+class Elements(abc.ABC):
+
+    @abc.abstractmethod
+    def query(self):
+        pass
+
+
+class CloudElements(Elements):
+    pass
+
+
+class LocalElements(Elements):
+
+    def __init__(self, path):
+        self._path = path
+
+    @property
+    def path(self):
+        return self._path
+
+    def query(self):
+        ret = []
+        for dn in os.listdir(self._path):
+            if dn.startswith("."):
+                continue
+            if not os.path.isdir(os.path.join(self._path, dn)):
+                continue
+
+
+        return ret
+
+
+class LocalSystemElements(LocalElements):
+
+    def __init__(self):
+        super().__init__("/usr/share/elements")
+
+
+class LocalCachedElements(LocalElements):
+
+    def __init__(self):
+        super().__init__("/var/cache/elements")
+
+
+class LocalUserCachedElements(LocalElements):
+
+    def __init__(self):
+        super().__init__(os.path.expanduser("~/.cache/elements"))

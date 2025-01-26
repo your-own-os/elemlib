@@ -20,21 +20,50 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-"""
-iptvwh
 
-@author: Fpemud
-@license: GPLv3 License
-@contact: fpemud@sina.com
-"""
-
-__author__ = "fpemud@sina.com (Fpemud)"
-__version__ = "0.0.1"
+import os
+import json
+from datetime import datetime
+from retrowh import GameInfo, GameFileInfo
+from retrowh import EwProvider, ProviderNotSynchronized, BadProviderContent, GameNotInProvider
 
 
-from ._main import WareHouse
+class ProviderImpl(EwProvider):
 
-from ...lib.ew_provider import EwProvider
-from ...lib.ew_provider import EwProviderError, EwProviderNotSynchronized, BadProviderContent, SourceNotInProvider
+    @property
+    def name(self):
+        return "ng-wallpaper"
 
-from ._po import Source, GameFileInfo
+    @property
+    def description(self):
+        return "National Geography Wallpapers"
+
+    @property
+    def homepage(self):
+        return "https://github.com/niumoo/bing-wallpaper"
+
+    @property
+    def priority(self):
+        return self.PRIORITY_DEFAULT
+
+    @property
+    def supported_element_types(self):
+        return ["wallpaper"]
+
+    def sync(self, common):
+        pass
+
+    def is_synced(self):
+        pass
+
+    def is_sync_aged(self):
+        pass
+
+    def get_last_sync_datetime(self):
+        pass
+
+    def query_elements(self, common, element_type, query):
+        pass
+
+    def supplement_elements(self, common, element_type, elements):
+        pass

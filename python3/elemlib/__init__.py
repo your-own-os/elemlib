@@ -20,38 +20,21 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
+"""
+elemlib
 
-from ._config import ConfigBase
+@author: Fpemud
+@license: GPLv3 License
+@contact: fpemud@sina.com
+"""
+
+__author__ = "fpemud@sina.com (Fpemud)"
+__version__ = "0.0.1"
 
 
-class Config(ConfigBase):
+from ._main import WareHouse
 
-    DEFAULT_CONFIG_DIR = "/etc/iptvwh"
+from ...lib.ew_provider import EwProvider
+from ...lib.ew_provider import EwProviderError, EwProviderNotSynchronized, BadProviderContent, SourceNotInProvider
 
-    DEFAULT_DATA_DIR = "/var/lib/iptvwh"
-
-    DEFAULT_CACHE_DIR = "/var/cache/iptvwh"
-
-    DEFAULT_TMP_DIR = "/var/tmp/iptvwh"
-
-    def __init__(self, cfgdir=DEFAULT_CONFIG_DIR):
-        self._cfgDir = cfgdir
-        self._dataDir = self.DEFAULT_DATA_DIR
-        self._cacheDir = self.DEFAULT_CACHE_DIR
-        self._tmpDir = self.DEFAULT_TMP_DIR
-
-    @property
-    def cfg_dir(self):
-        return self._cfgDir
-
-    @property
-    def data_dir(self):
-        return self._dataDir
-
-    @property
-    def cache_dir(self):
-        return self._cacheDir
-
-    @property
-    def tmp_dir(self):
-        return self._tmpDir
+from ._po import Source, GameFileInfo

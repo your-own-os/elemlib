@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from ..ew_elem import EwElement
+from ._po import ElementBase
 
 
 class ElementIPTVLiveSource(EwElement):
