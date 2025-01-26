@@ -32,9 +32,23 @@ __author__ = "fpemud@sina.com (Fpemud)"
 __version__ = "0.0.1"
 
 
-from ._main import WareHouse
+from ._elements import CloudElements
+from ._elements import LocalSystemElements
+from ._elements import LocalCachedElements
+from ._elements import LocalUserCachedElements
 
-from ...lib.ew_provider import EwProvider
-from ...lib.ew_provider import EwProviderError, EwProviderNotSynchronized, BadProviderContent, SourceNotInProvider
+from ._elements import LocalElementsBase
 
-from ._po import Source, GameFileInfo
+
+
+def get_element(element_type, query):
+    pass
+
+
+def query_elements(self, element_type, query):
+    ret = set()
+    for obj in self._objDict.values():
+        ret |= set(obj.list_games())
+    ret = list(ret)
+    ret.sort()
+    return ret

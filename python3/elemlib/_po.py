@@ -43,6 +43,18 @@ class ElementBase(abc.ABC):
 
     @abc.abstractmethod
     @property
-    def name(self):
+    def id(self):
         pass
 
+
+class ElementsBase(abc.ABC):
+
+    def __init__(self):
+        self._filters = []
+
+    def add_filter(self, filter):
+        self._filter.append(filter)
+
+    @abc.abstractmethod
+    def query(self, query):
+        pass

@@ -22,23 +22,19 @@
 
 
 import os
-import abc
-
-
-class ElementsBase(abc.ABC):
-
-    @abc.abstractmethod
-    def query(self):
-        pass
+from ._po import ElementsBase
 
 
 class CloudElements(ElementsBase):
-    pass
+
+    def query(self, query):
+        pass
 
 
 class LocalElementsBase(ElementsBase):
 
     def __init__(self, path):
+        super().__init__()
         self._path = path
 
     @property
