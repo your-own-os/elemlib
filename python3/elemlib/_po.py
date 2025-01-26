@@ -28,11 +28,6 @@ class ElementBase(abc.ABC):
 
     @abc.abstractmethod
     @property
-    def path(self):
-        return self._path
-
-    @abc.abstractmethod
-    @property
     def etype(self):
         pass
 
@@ -44,6 +39,11 @@ class ElementBase(abc.ABC):
     @abc.abstractmethod
     @property
     def id(self):
+        pass
+
+    @abc.abstractmethod
+    @property
+    def tags(self):
         pass
 
 
