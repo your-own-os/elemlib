@@ -43,11 +43,6 @@ class ElementBase(abc.ABC):
 
     @abc.abstractmethod
     @property
-    def version(self):
-        pass
-
-    @abc.abstractmethod
-    @property
     def parts(self):
         pass
 
@@ -57,11 +52,6 @@ class LocalElementBase(ElementBase):
     @abc.abstractmethod
     @property
     def path(self):
-        pass
-
-    @abc.abstractmethod
-    @property
-    def last_update_time(self):
         pass
 
 
@@ -91,6 +81,11 @@ class ElementPartBase(abc.ABC):
     def is_separatable(self):
         return self._separatable
 
+    @abc.abstractmethod
+    @property
+    def last_update_time(self):
+        pass
+
 
 class LocalElementPartBase(ElementPartBase):
 
@@ -100,6 +95,10 @@ class LocalElementPartBase(ElementPartBase):
 
 
 class DataSourceBase(abc.ABC):
+
+    PRIORITY_MIN = 0
+    PRIORITY_DEFAULT = 5000
+    PRIORITY_MAX = 9999
 
     @abc.abstractmethod
     @property
@@ -119,6 +118,11 @@ class DataSourceBase(abc.ABC):
     @abc.abstractmethod
     @property
     def supported_etypes(self):
+        pass
+
+    @abc.abstractmethod
+    @property
+    def priority(self):
         pass
 
     @abc.abstractmethod
