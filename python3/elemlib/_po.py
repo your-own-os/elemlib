@@ -57,6 +57,11 @@ class LocalElementBase(ElementBase):
         pass
 
     @abc.abstractmethod
+    @property
+    def cache_option(self):
+        pass
+
+    @abc.abstractmethod
     def update(self):
         pass
 
@@ -110,7 +115,7 @@ class DataSourceBase(abc.ABC):
     PRIORITY_DEFAULT = 5000
     PRIORITY_MAX = 9999
 
-    class CacheParameters:
+    class CacheOption:
 
         def __init__(self, parts):
             self._parts = parts
@@ -161,39 +166,5 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def cache_element(self, element, element_storage, cache_parameters):
-        pass
-
-
-class StorageBase(abc.ABC):
-
-    @abc.abstractmethod
-    def query_elements(self, query):
-        pass
-
-    @abc.abstractmethod
-    def query_element(self, query):
-        pass
-
-
-class LocalStorageBase(StorageBase):
-
-    def __init__(self, path):
-        super().__init__()
-        self._path = path
-
-    @property
-    def path(self):
-        return self._path
-
-    def query_elements(self, query):
-        ret = []
-        for dn in os.listdir(self._path):
-            if dn.startswith("."):
-                continue
-            if not os.path.isdir(os.path.join(self._path, dn)):
-                continue
-        return ret
-
-    def query_element(self, query):
+    def cache_element(self, element, element_storage, cache_option):
         pass

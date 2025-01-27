@@ -22,7 +22,46 @@
 
 
 import os
-from ._po import StorageBase, LocalStorageBase
+import abc
+
+
+class StorageBase(abc.ABC):
+
+    @abc.abstractmethod
+    def query_elements(self, query):
+        pass
+
+    @abc.abstractmethod
+    def query_element(self, query):
+        pass
+
+
+class LocalStorageBase(StorageBase):
+
+    def __init__(self, path):
+        super().__init__()
+        self._path = path
+
+    @property
+    def path(self):
+        return self._path
+
+    @abc.abstractmethod
+    @property
+    def cache_option(self):
+        pass
+
+    def query_elements(self, query):
+        ret = []
+        for dn in os.listdir(self._path):
+            if dn.startswith("."):
+                continue
+            if not os.path.isdir(os.path.join(self._path, dn)):
+                continue
+        return ret
+
+    def query_element(self, query):
+        pass
 
 
 class CloudStorage(StorageBase):
