@@ -22,7 +22,7 @@
 
 
 import os
-from ._po import StorageBase
+from ._po import StorageBase, LocalStorageBase
 
 
 class CloudStorage(StorageBase):

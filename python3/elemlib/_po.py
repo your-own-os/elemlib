@@ -21,7 +21,9 @@
 # THE SOFTWARE.
 
 
+import os
 import abc
+from ._util import Util
 
 
 class ElementBase(abc.ABC):
@@ -54,10 +56,16 @@ class LocalElementBase(ElementBase):
     def path(self):
         pass
 
+    @abc.abstractmethod
+    def update(self):
+        pass
+
 
 class ElementPartBase(abc.ABC):
 
-    def __init__(self, name, is_optional, is_separatable):
+    def __init__(self, element, name, is_optional, is_separatable):
+        self._element = element
+
         self._name = name
 
         self._optional = is_optional
@@ -86,9 +94,14 @@ class ElementPartBase(abc.ABC):
 
 class LocalElementPartBase(ElementPartBase):
 
-    @abc.abcstractmethod
+    def __init__(self, element, name, is_optional, is_separatable):
+        assert isinstance(element, LocalElementBase)
+        super().__init__(element, name, is_optional, is_separatable)
+
     def remove(self):
-        pass
+        assert self.is_optional and self.is_separatable
+        fullfn = os.path.join(self._element.path, "part-%s" % (self.name))
+        Util.forceDelete(fullfn)
 
 
 class DataSourceBase(abc.ABC):
