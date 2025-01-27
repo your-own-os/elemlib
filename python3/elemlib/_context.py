@@ -34,13 +34,11 @@ class Context:
 
     def add_storage(self, storage):
         bFound = False
-
         while isinstance(storage, CloudStorage):
             bFound = True
             if len(self._storageList) == 0:
                 break
             assert False
-
         while isinstance(storage, LocalSystemStorage):
             bFound = True
             if len(self._storageList) == 0:
@@ -48,7 +46,6 @@ class Context:
             if isinstance(self._storageList[-1], CloudStorage):
                 break
             assert False
-
         while isinstance(storage, LocalSystemCachedStorage):
             bFound = True
             if len(self._storageList) == 0:
@@ -58,7 +55,6 @@ class Context:
             if isinstance(self._storageList[-1], LocalSystemStorage):
                 break
             assert False
-
         while isinstance(storage, LocalUserCachedStorage):
             bFound = True
             if len(self._storageList) == 0:
@@ -70,7 +66,6 @@ class Context:
             if isinstance(self._storageList[-1], LocalSystemCachedStorage):
                 break
             assert False
-
         assert bFound
 
         self._storageList.append(storage)
