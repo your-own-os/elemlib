@@ -28,12 +28,13 @@ class ElementTypeSpec(ElementTypeSpecBase):
 
     @staticmethod
     def name():
-        return "game_data"
+        return "game"
 
     @staticmethod
     def edatabases():
         return [
             "igdb",
+            "mame",
             "myabandonware",
         ]
 
