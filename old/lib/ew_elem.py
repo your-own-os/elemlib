@@ -121,11 +121,6 @@ class EwElement:
         return not self._less_than(other)
 
 
-class EwElementCache:
-
-
-
-
 
 class EwElementError:
     pass

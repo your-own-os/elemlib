@@ -48,11 +48,11 @@ class ElementBase(abc.ABC):
 
     @abc.abstractmethod
     @property
-    def tags(self):
+    def parts(self):
         pass
 
 
-class LocalElementBase(abc.ABC):
+class LocalElementBase(ElementBase):
 
     @abc.abstractmethod
     @property
@@ -62,6 +62,71 @@ class LocalElementBase(abc.ABC):
     @abc.abstractmethod
     @property
     def last_update_time(self):
+        pass
+
+
+class ElementPartBase(abc.ABC):
+
+    THUMBERNAIL = "thumbernail"
+    CONTENT = "content"
+
+    def __init__(self, name, is_optional, is_separatable):
+        self._name = name
+
+        self._optional = is_optional
+
+        # part should be separatable, but for some element or some data source, some parts are not separatable
+        # even optional part can be un-separatable, this is bad, but this is possible
+        self._separatable = is_separatable
+
+    @property
+    def name(self):
+        return self._name
+
+    @property
+    def is_optional(self):
+        return self._optional
+
+    @property
+    def is_separatable(self):
+        return self._separatable
+
+
+class LocalElementPartBase(ElementPartBase):
+
+    @abc.abcstractmethod
+    def remove(self):
+        pass
+
+
+class DataSourceBase(abc.ABC):
+
+    @abc.abstractmethod
+    @property
+    def name(self):
+        pass
+
+    @abc.abstractmethod
+    @property
+    def description(self):
+        pass
+
+    @abc.abstractmethod
+    @property
+    def homepage(self):
+        pass
+
+    @abc.abstractmethod
+    @property
+    def supported_etypes(self):
+        pass
+
+    @abc.abstractmethod
+    def get_element_parts(self, etype, provider, id):
+        pass
+
+    @abc.abstractmethod
+    def clone_or_update_element(self, etype, provider, id, part_names):
         pass
 
 

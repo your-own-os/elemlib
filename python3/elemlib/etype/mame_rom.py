@@ -21,12 +21,31 @@
 # THE SOFTWARE.
 
 
-from ._po import ElementBase
+from .._po import ElementBase, LocalElementBase
 
 
 class CloudElement(ElementBase):
     pass
 
 
-class LocalElement(ElementBase, LocalElementBase):
-    pass
+class LocalElement(LocalElementBase):
+
+    def __init__(self, LocalStorage, provider, id):
+        pass
+
+    @property
+    def etype(self):
+        return "mame-rom"
+
+    @property
+    def provider(self):
+        return self._provider
+
+    @property
+    def id(self):
+        return self._id
+
+    @property
+    def version(self):
+        pass
+
