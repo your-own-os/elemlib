@@ -48,11 +48,16 @@ class StorageBase(abc.ABC):
 
 class LocalStorageBase(StorageBase):
 
-    def __init__(self, path):
+    def __init__(self, parent, path):
         super().__init__()
+        self._parent = parent
         self._path = path
         self._cacheQueryPath = os.path.join(path, "cache-query.txt")
         self._cacheOptionPath = os.path.join(path, "cache-option.json")
+
+    @property
+    def parent(self):
+        return self._parent
 
     @property
     def path(self):
