@@ -32,13 +32,10 @@ __author__ = "fpemud@sina.com (Fpemud)"
 __version__ = "0.0.1"
 
 
-from ._elements import CloudElements
-from ._elements import LocalSystemElements
-from ._elements import LocalCachedElements
-from ._elements import LocalUserCachedElements
-
-from ._elements import LocalElementsBase
-
+from ._storage import CloudStorage
+from ._storage import LocalSystemStorage
+from ._storage import LocalCachedStorage
+from ._storage import LocalUserCachedStorage
 
 
 def get_element(element_type, query):

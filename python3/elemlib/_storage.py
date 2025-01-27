@@ -22,56 +22,28 @@
 
 
 import os
-from ._po import ElementsBase
+from ._po import StorageBase
 
 
-class CloudElements(ElementsBase):
+class CloudStorage(StorageBase):
 
     def query(self, query):
         pass
 
 
-class LocalElementsBase(ElementsBase):
-
-    def __init__(self, path):
-        super().__init__()
-        self._path = path
-
-    @property
-    def path(self):
-        return self._path
-
-    def query(self):
-        ret = []
-        for dn in os.listdir(self._path):
-            if dn.startswith("."):
-                continue
-            if not os.path.isdir(os.path.join(self._path, dn)):
-                continue
-        return ret
-
-    def get_from(self, elements, etype, provider, name):
-        if isinstance(elements, CloudElements):
-            assert False
-        elif isinstance(elements, LocalElementsBase):
-            assert False
-        else:
-            assert False
-
-
-class LocalSystemElements(LocalElementsBase):
+class LocalSystemStorage(LocalStorageBase):
 
     def __init__(self):
         super().__init__("/usr/share/elements")
 
 
-class LocalCachedElements(LocalElementsBase):
+class LocalCachedStorage(LocalStorageBase):
 
     def __init__(self):
         super().__init__("/var/cache/elements")
 
 
-class LocalUserCachedElements(LocalElementsBase):
+class LocalUserCachedStorage(LocalStorageBase):
 
     def __init__(self):
         super().__init__(os.path.expanduser("~/.cache/elements"))

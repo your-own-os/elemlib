@@ -43,11 +43,29 @@ class ElementBase(abc.ABC):
 
     @abc.abstractmethod
     @property
+    def version(self):
+        pass
+
+    @abc.abstractmethod
+    @property
     def tags(self):
         pass
 
 
-class ElementsBase(abc.ABC):
+class LocalElementBase(abc.ABC):
+
+    @abc.abstractmethod
+    @property
+    def path(self):
+        pass
+
+    @abc.abstractmethod
+    @property
+    def last_update_time(self):
+        pass
+
+
+class StorageBase(abc.ABC):
 
     def __init__(self):
         self._filters = []
@@ -58,3 +76,23 @@ class ElementsBase(abc.ABC):
     @abc.abstractmethod
     def query(self, query):
         pass
+
+
+class LocalStorageBase(StorageBase):
+
+    def __init__(self, path):
+        super().__init__()
+        self._path = path
+
+    @property
+    def path(self):
+        return self._path
+
+    def query(self):
+        ret = []
+        for dn in os.listdir(self._path):
+            if dn.startswith("."):
+                continue
+            if not os.path.isdir(os.path.join(self._path, dn)):
+                continue
+        return ret
