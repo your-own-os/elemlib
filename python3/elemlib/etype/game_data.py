@@ -38,7 +38,7 @@ class ElementTypeSpec(ElementTypeSpecBase):
         ]
 
     @staticmethod
-    def std_provider_name(provider, name):
+    def std_provider_and_name(provider, name):
         if provider == "myabandonware":
             # FIXME
             return (provider, name)
