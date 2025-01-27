@@ -31,7 +31,7 @@ class ElementTypeSpec(ElementTypeSpecBase):
         return "ebook"
 
     @staticmethod
-    def databases():
+    def edatabases():
         return [
             "z-library",
         ]

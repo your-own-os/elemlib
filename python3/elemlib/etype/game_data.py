@@ -31,7 +31,7 @@ class ElementTypeSpec(ElementTypeSpecBase):
         return "game_data"
 
     @staticmethod
-    def databases():
+    def edatabases():
         return [
             "igdb",
             "myabandonware",

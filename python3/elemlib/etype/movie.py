@@ -31,7 +31,7 @@ class ElementTypeSpec(ElementTypeSpecBase):
         return "movie"
 
     @staticmethod
-    def databases():
+    def edatabases():
         return [
             "imdb",
         ]

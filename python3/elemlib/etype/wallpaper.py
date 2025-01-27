@@ -31,7 +31,7 @@ class ElementTypeSpec(ElementTypeSpecBase):
         return "wallpaper"
 
     @staticmethod
-    def databases():
+    def edatabases():
         return [
             "bing",
             "360",

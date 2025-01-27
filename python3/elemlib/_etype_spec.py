@@ -33,7 +33,7 @@ class ElementTypeSpecBase(abc.ABC):
 
     @abc.abstractmethod
     @staticmethod
-    def databases():
+    def edatabases():
         pass
 
     @abc.abstractmethod

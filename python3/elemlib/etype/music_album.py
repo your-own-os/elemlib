@@ -31,7 +31,7 @@ class ElementTypeSpec(ElementTypeSpecBase):
         return "music-album"
 
     @staticmethod
-    def databases():
+    def edatabases():
         return [
             "musicbrainz",
         ]
