@@ -38,7 +38,7 @@ class ElementBase(abc.ABC):
 
     @abc.abstractmethod
     @property
-    def id(self):
+    def name(self):
         pass
 
     @abc.abstractmethod
@@ -56,9 +56,6 @@ class LocalElementBase(ElementBase):
 
 
 class ElementPartBase(abc.ABC):
-
-    THUMBERNAIL = "thumbernail"
-    CONTENT = "content"
 
     def __init__(self, name, is_optional, is_separatable):
         self._name = name
@@ -100,6 +97,15 @@ class DataSourceBase(abc.ABC):
     PRIORITY_DEFAULT = 5000
     PRIORITY_MAX = 9999
 
+    class CacheParameters:
+
+        def __init__(self, parts):
+            self._parts = parts
+
+        @property
+        def parts(self):
+            return self._parts
+
     @abc.abstractmethod
     @property
     def name(self):
@@ -126,11 +132,23 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def get_element_parts(self, etype, provider, id):
+    def has_element(self, etype, provider, name):
         pass
 
     @abc.abstractmethod
-    def clone_or_update_element(self, etype, provider, id, part_names):
+    def get_element(self, etype, provider, name):
+        pass
+
+    @abc.abstractmethod
+    def query_elements(self, query):
+        pass
+
+    @abc.abstractmethod
+    def query_element(self, query):
+        pass
+
+    @abc.abstractmethod
+    def cache_element(self, element, element_storage, cache_parameters):
         pass
 
 
