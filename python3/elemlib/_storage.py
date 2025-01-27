@@ -23,6 +23,7 @@
 
 import os
 import abc
+import json
 
 
 class StorageBase(abc.ABC):
@@ -41,15 +42,20 @@ class LocalStorageBase(StorageBase):
     def __init__(self, path):
         super().__init__()
         self._path = path
+        self._cacheOptionPath = os.path.join(path, "cache-option.json")
 
     @property
     def path(self):
         return self._path
 
-    @abc.abstractmethod
     @property
     def cache_option(self):
-        pass
+        # FIXME: performance
+        try:
+            with open(self._cacheOptionPath, "r") as f:
+                return json.load(f)
+        except FileNotFoundError:
+            return {}
 
     def query_elements(self, query):
         ret = []
@@ -62,6 +68,10 @@ class LocalStorageBase(StorageBase):
 
     def query_element(self, query):
         pass
+
+    def set_cache_option(self, cache_option):
+        with open(self._cacheOptionPath, "w") as f:
+            json.dump(cache_option, f)
 
 
 class CloudStorage(StorageBase):

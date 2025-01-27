@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from .._po import ElementBase, LocalElementBase
+from .._element import ElementBase, LocalElementBase
 
 
 class CloudElement(ElementBase):
