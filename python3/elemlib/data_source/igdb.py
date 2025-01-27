@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+
+# Copyright (c) 2005-2014 Fpemud <fpemud@sina.com>
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+# THE SOFTWARE.
+
+
+from .._data_source import DataSourceBase
+
+
+class DataSource(DataSourceBase):
+
+    @property
+    def name(self):
+        return "igdb"
+
+    @property
+    def description(self):
+        return "Video Game Database"
+
+    @property
+    def homepage(self):
+        return "https://www.igdb.com"
+
+    @property
+    def supported_etypes(self):
+        return ["game_data"]
+
+    @property
+    def priority(self):
+        return self.PRIORITY_MAX
+
+    def has_element(self, etype, provider, name):
+        pass
+
+    def get_element(self, etype, provider, name):
+        pass
+
+    def query_elements(self, query):
+        pass
+
+    def query_element(self, query):
+        pass
+
+    def cache_element(self, element, element_storage, cache_option):
+        pass

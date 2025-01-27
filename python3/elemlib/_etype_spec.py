@@ -33,5 +33,10 @@ class ElementTypeSpecBase(abc.ABC):
 
     @abc.abstractmethod
     @staticmethod
+    def providers():
+        pass
+
+    @abc.abstractmethod
+    @staticmethod
     def std_provider_name(provider, name):
         pass

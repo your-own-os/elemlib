@@ -31,5 +31,16 @@ class ElementTypeSpec(ElementTypeSpecBase):
         return "game_data"
 
     @staticmethod
+    def providers():
+        return [
+            "igdb",
+            "myabandonware",
+        ]
+
+    @staticmethod
     def std_provider_name(provider, name):
+        if provider == "myabandonware":
+            # FIXME
+            return (provider, name)
+
         return (provider, name)
