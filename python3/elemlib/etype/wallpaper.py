@@ -21,70 +21,22 @@
 # THE SOFTWARE.
 
 
-from ..ew_elem import EwElement
+from .._etype_spec import ElementTypeSpecBase
 
 
-class ElementWallpaper(EwElement):
-    """Desktop Wallpaper element"""
+class ElementTypeSpec(ElementTypeSpecBase):
 
-    __element_properties__ = """
-                            TYPE                            QUERIABLE     COMPLEMENTABLE    HASH
-        name                str                             Y                               Y
-        usage               custom:usage                    Y
-        file                remote_file
-        files_by_resolution resolution_seperated_files
-    """
-
-    def get_element_type(self):
+    @staticmethod
+    def name():
         return "wallpaper"
 
-    def need_complement(self):
-        return False
+    @staticmethod
+    def providers():
+        return [
+            "bing",
+            "360",
+        ]
 
-    def check_valid(self):
-        if "name" not in self:
-            return False
-        if "type" not in self or self["type"] not in :
-            return False
-        return True
-
-    def _equal(self, other):
-        if self.platform == other.platform:
-            for language, name in self.i18n_names.items():
-                if (language, name) in other.i18n_names.items():
-                    return True
-        return False
-
-    def _less_than(self, other):
-        if self.platform < other.platform:
-            return True
-        if self.platform == other.platform:
-            if self.name < other.name:
-                return True
-        return False
-
-
-class ElementPropertyWallpaperType(EwElementProperty):
-
-    def __init__(self, value):
-        self._value = value
-
-    @property
-    def value(self):
-        return self._value
-
-    def check_valid(self, _raiseException):
-        pass
-
-
-class ElementPropertyMultiFiles(EwElementProperty):
-
-    def __init__(self, value):
-        self._value = value
-
-    @property
-    def value(self):
-        return self._value
-
-    def check_valid(self, _raiseException):
-        pass
+    @staticmethod
+    def std_provider_and_name(provider, name):
+        return (provider, name)
