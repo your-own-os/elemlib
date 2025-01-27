@@ -24,6 +24,7 @@
 import os
 import abc
 import json
+import pathlib
 
 
 class StorageBase(abc.ABC):
@@ -50,6 +51,7 @@ class LocalStorageBase(StorageBase):
     def __init__(self, path):
         super().__init__()
         self._path = path
+        self._cacheQueryPath = os.path.join(path, "cache-query.txt")
         self._cacheOptionPath = os.path.join(path, "cache-option.json")
 
     @property
@@ -57,8 +59,14 @@ class LocalStorageBase(StorageBase):
         return self._path
 
     @property
+    def cache_query(self):
+        try:
+            return pathlib.Path(self._cacheQueryPath).read_text().rstrip("\n")
+        except FileNotFoundError:
+            return ""
+
+    @property
     def cache_option(self):
-        # FIXME: performance
         try:
             with open(self._cacheOptionPath, "r") as f:
                 return json.load(f)
@@ -82,6 +90,11 @@ class LocalStorageBase(StorageBase):
 
     def query_element(self, query):
         pass
+
+    def set_cache_query(self, cache_query):
+        if not cache_query.endswith("\n"):
+            cache_query += "\n"
+        pathlib.Path(self._cacheQueryPath).write_text(cache_query)
 
     def set_cache_option(self, cache_option):
         with open(self._cacheOptionPath, "w") as f:

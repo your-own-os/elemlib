@@ -65,21 +65,9 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def has_element(self, etype, provider, name):
-        pass
-
-    @abc.abstractmethod
-    def get_element(self, etype, provider, name):
-        pass
-
-    @abc.abstractmethod
     def query_elements(self, query):
         pass
 
     @abc.abstractmethod
-    def query_element(self, query):
-        pass
-
-    @abc.abstractmethod
-    def cache_element(self, element, element_storage, cache_option):
+    def cache_elements(self, query, element_storage, cache_option):
         pass

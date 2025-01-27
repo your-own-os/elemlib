@@ -24,43 +24,42 @@
 import os
 import json
 from datetime import datetime
-from retrowh import GameInfo, GameFileInfo
-from retrowh import EwProvider, ProviderNotSynchronized, BadProviderContent, GameNotInProvider
+from .._data_source import DataSourceBase
 
 
-class ProviderImpl(EwProvider):
+class DataSource(DataSourceBase):
 
     @property
     def name(self):
-        return "bing-wallpaper"
+        return "github-bing-wallpaper"
 
     @property
     def description(self):
-        return "Bing Wallpapers"
+        return "GitHub repository for Bing Wallpapers"
 
     @property
     def homepage(self):
         return "https://github.com/niumoo/bing-wallpaper"
 
     @property
+    def supported_etypes(self):
+        return ["wallpaper"]
+
+    @property
     def priority(self):
         return self.PRIORITY_DEFAULT
 
-    @property
-    def supported_element_types(self):
-        return ["wallpaper"]
-
-    def sync(self, common):
+    def has_element(self, etype, provider, name):
         pass
 
-    def is_synced(self):
+    def get_element(self, etype, provider, name):
         pass
 
-    def is_sync_aged(self):
+    def query_elements(self, query):
         pass
 
-    def get_last_sync_datetime(self):
+    def query_element(self, query):
         pass
 
-    def get_all_elements(self, common, element_type, query):
+    def cache_element(self, element, element_storage, cache_option):
         pass
