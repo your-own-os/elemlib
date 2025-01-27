@@ -21,31 +21,15 @@
 # THE SOFTWARE.
 
 
-from .._element import ElementBase, LocalElementBase
+from .._etype_spec import ElementTypeSpecBase
 
 
-class CloudElement(ElementBase):
-    pass
+class ElementTypeSpec(ElementTypeSpecBase):
 
+    @staticmethod
+    def name():
+        return "game_data"
 
-class LocalElement(LocalElementBase):
-
-    def __init__(self, LocalStorage, provider, id):
-        pass
-
-    @property
-    def etype(self):
-        return "mame-rom"
-
-    @property
-    def provider(self):
-        return self._provider
-
-    @property
-    def id(self):
-        return self._id
-
-    @property
-    def version(self):
-        pass
-
+    @staticmethod
+    def std_provider_name(provider, name):
+        return (provider, name)

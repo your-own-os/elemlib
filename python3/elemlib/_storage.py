@@ -29,6 +29,14 @@ import json
 class StorageBase(abc.ABC):
 
     @abc.abstractmethod
+    def has_element(self, etype, provider, name):
+        pass
+
+    @abc.abstractmethod
+    def get_element(self, etype, provider, name):
+        pass
+
+    @abc.abstractmethod
     def query_elements(self, query):
         pass
 
@@ -56,6 +64,12 @@ class LocalStorageBase(StorageBase):
                 return json.load(f)
         except FileNotFoundError:
             return {}
+
+    def has_element(self, etype, provider, name):
+        pass
+
+    def get_element(self, etype, provider, name):
+        pass
 
     def query_elements(self, query):
         ret = []
