@@ -53,7 +53,7 @@ class Context:
             if isinstance(self._storageList[-1], LocalSystemStorage):
                 break
             assert False
-            
+
         while isinstance(storage, LocalUserCachedStorage):
             if len(self._storageList) == 0:
                 break
