@@ -29,6 +29,30 @@ import pathlib
 import subprocess
 
 
+class RunningEnvironmentError(Exception):
+    pass
+
+
+class ConfigError(Exception):
+    pass
+
+
+class RepoError(Exception):
+    pass
+
+
+class FetchError(Exception):
+    pass
+
+
+class InstallError(Exception):
+    pass
+
+
+class UninstallError(Exception):
+    pass
+
+
 class Handy:
 
     @staticmethod

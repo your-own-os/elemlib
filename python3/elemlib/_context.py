@@ -21,10 +21,10 @@
 # THE SOFTWARE.
 
 
-from ._storage import CloudStorage
-from ._storage import LocalSystemStorage
-from ._storage import LocalSystemCachedStorage
-from ._storage import LocalUserCachedStorage
+from ._estorage import CloudStorage
+from ._estorage import LocalSystemStorage
+from ._estorage import LocalSystemCachedStorage
+from ._estorage import LocalUserCachedStorage
 
 
 class Context:
