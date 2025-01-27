@@ -154,14 +154,12 @@ class DataSourceBase(abc.ABC):
 
 class StorageBase(abc.ABC):
 
-    def __init__(self):
-        self._filters = []
-
-    def add_filter(self, filter):
-        self._filter.append(filter)
+    @abc.abstractmethod
+    def query_elements(self, query):
+        pass
 
     @abc.abstractmethod
-    def query(self, query):
+    def query_element(self, query):
         pass
 
 
@@ -175,7 +173,7 @@ class LocalStorageBase(StorageBase):
     def path(self):
         return self._path
 
-    def query(self):
+    def query_elements(self, query):
         ret = []
         for dn in os.listdir(self._path):
             if dn.startswith("."):
@@ -183,3 +181,6 @@ class LocalStorageBase(StorageBase):
             if not os.path.isdir(os.path.join(self._path, dn)):
                 continue
         return ret
+
+    def query_element(self, query):
+        pass

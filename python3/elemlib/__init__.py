@@ -38,14 +38,15 @@ from ._storage import LocalCachedStorage
 from ._storage import LocalUserCachedStorage
 
 
-def get_element(element_type, query):
-    pass
-
-
-def query_elements(self, element_type, query):
+def query_elements(self, query):
     ret = set()
     for obj in self._objDict.values():
         ret |= set(obj.list_games())
     ret = list(ret)
     ret.sort()
     return ret
+
+
+def query_element(query):
+    pass
+
