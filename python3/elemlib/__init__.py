@@ -34,19 +34,7 @@ __version__ = "0.0.1"
 
 from ._storage import CloudStorage
 from ._storage import LocalSystemStorage
-from ._storage import LocalCachedStorage
+from ._storage import LocalSystemCachedStorage
 from ._storage import LocalUserCachedStorage
 
-
-def query_elements(self, query):
-    ret = set()
-    for obj in self._objDict.values():
-        ret |= set(obj.list_games())
-    ret = list(ret)
-    ret.sort()
-    return ret
-
-
-def query_element(query):
-    pass
-
+from ._main import Context

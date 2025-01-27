@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+
+# Copyright (c) 2005-2014 Fpemud <fpemud@sina.com>
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+# THE SOFTWARE.
+
+
+from ._storage import CloudStorage
+from ._storage import LocalSystemStorage
+from ._storage import LocalSystemCachedStorage
+from ._storage import LocalUserCachedStorage
+
+
+class Context:
+
+    def __init__(self):
+        self._storageList = []
+
+    def add_storage(self, storage):
+        while isinstance(storage, CloudStorage):
+            if len(self._storageList) == 0:
+                break
+            assert False
+
+        while isinstance(storage, LocalSystemStorage):
+            if len(self._storageList) == 0:
+                break
+            if isinstance(self._storageList[-1], CloudStorage):
+                break
+            assert False
+
+        while isinstance(storage, LocalSystemCachedStorage):
+            if len(self._storageList) == 0:
+                break
+            if isinstance(self._storageList[-1], CloudStorage):
+                break
+            if isinstance(self._storageList[-1], LocalSystemStorage):
+                break
+            assert False
+            
+        while isinstance(storage, LocalUserCachedStorage):
+            if len(self._storageList) == 0:
+                break
+            if isinstance(self._storageList[-1], CloudStorage):
+                break
+            if isinstance(self._storageList[-1], LocalSystemStorage):
+                break
+            if isinstance(self._storageList[-1], LocalSystemCachedStorage):
+                break
+            assert False
+
+        self._storageList.append(storage)
+
+    def query_elements(self, query):
+        ret = set()
+        for obj in self._objDict.values():
+            ret |= set(obj.list_games())
+        ret = list(ret)
+        ret.sort()
+        return ret
+
+    def query_element(query):
+        pass
+
