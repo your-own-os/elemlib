@@ -31,11 +31,11 @@ class ElementTypeSpec(ElementTypeSpecBase):
         return "movie"
 
     @staticmethod
-    def providers():
+    def databases():
         return [
             "imdb",
         ]
 
     @staticmethod
-    def std_provider_and_name(provider, name):
-        return (provider, name)
+    def std_edatabase_and_eindex(edatabase, eindex):
+        return (edatabase, eindex)

@@ -30,11 +30,11 @@ import pathlib
 class StorageBase(abc.ABC):
 
     @abc.abstractmethod
-    def has_element(self, etype, provider, name):
+    def has_element(self, etype, edatabase, eindex):
         pass
 
     @abc.abstractmethod
-    def get_element(self, etype, provider, name):
+    def get_element(self, etype, edatabase, eindex):
         pass
 
     @abc.abstractmethod
@@ -73,10 +73,10 @@ class LocalStorageBase(StorageBase):
         except FileNotFoundError:
             return {}
 
-    def has_element(self, etype, provider, name):
+    def has_element(self, etype, edatabase, eindex):
         pass
 
-    def get_element(self, etype, provider, name):
+    def get_element(self, etype, edatabase, eindex):
         pass
 
     def query_elements(self, query):

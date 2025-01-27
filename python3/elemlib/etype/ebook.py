@@ -31,11 +31,11 @@ class ElementTypeSpec(ElementTypeSpecBase):
         return "ebook"
 
     @staticmethod
-    def providers():
+    def databases():
         return [
             "z-library",
         ]
 
     @staticmethod
-    def std_provider_and_name(provider, name):
-        return (provider, name)
+    def std_edatabase_and_eindex(edatabase, eindex):
+        return (edatabase, eindex)

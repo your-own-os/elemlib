@@ -33,10 +33,10 @@ class ElementTypeSpecBase(abc.ABC):
 
     @abc.abstractmethod
     @staticmethod
-    def providers():
+    def databases():
         pass
 
     @abc.abstractmethod
     @staticmethod
-    def std_provider_and_name(provider, name):
+    def std_edatabase_and_eindex(edatabase, eindex):
         pass

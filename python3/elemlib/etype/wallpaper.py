@@ -31,12 +31,12 @@ class ElementTypeSpec(ElementTypeSpecBase):
         return "wallpaper"
 
     @staticmethod
-    def providers():
+    def databases():
         return [
             "bing",
             "360",
         ]
 
     @staticmethod
-    def std_provider_and_name(provider, name):
-        return (provider, name)
+    def std_edatabase_and_eindex(edatabase, eindex):
+        return (edatabase, eindex)

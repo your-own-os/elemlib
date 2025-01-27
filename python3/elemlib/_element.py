@@ -35,12 +35,12 @@ class ElementBase(abc.ABC):
 
     @abc.abstractmethod
     @property
-    def provider(self):
+    def edatabase(self):
         pass
 
     @abc.abstractmethod
     @property
-    def name(self):
+    def eindex(self):
         pass
 
     @abc.abstractmethod
