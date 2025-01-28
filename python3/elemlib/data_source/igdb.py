@@ -46,10 +46,10 @@ class DataSource(DataSourceBase):
     def priority(self):
         return self.PRIORITY_MAX
 
-    def has_element(self, etype, edatabase, eindex):
+    def has_element(self, element_id):
         pass
 
-    def get_element(self, etype, edatabase, eindex):
+    def get_element(self, element_id):
         pass
 
     def query_elements(self, query):

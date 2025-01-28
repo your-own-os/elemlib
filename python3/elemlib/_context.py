@@ -45,20 +45,34 @@ class Context:
         for s in storages:
             s._dataSrcList = self._dataSrcList
 
-    def get_elements(self, wildcards):
+    def has_element(self, element_id):
+        for s in reversed(self._storageList):
+            if s.has_element(element_id):
+                return True
+        return False
+
+    def get_element(self, element_id):
+        ret = None
+        for s in reversed(self._storageList):
+            ret2 = s.get_element(element_id)
+            if ret2 is not None:
+                if ret is not None:
+                    # FIXME
+                    assert False
+                else:
+                    ret = ret2
+        return ret
+
+    def get_elements(self, element_wildcards):
         ret = {}
         for s in reversed(self._storageList):
-            for id, obj in s.get_elements(wildcards).items():
+            for id, obj in s.get_elements(element_wildcards).items():
                 if id in ret:
-
+                    # FIXME
+                    assert False
                 else:
                     ret[id] = obj
         ret = list(ret)
         ret.sort()
         return ret
 
-    def clone_or_update_elements(self, wildcards):
-        pass
-
-    def update_elements(self, wildcards):
-        pass

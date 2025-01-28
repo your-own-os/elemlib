@@ -34,11 +34,11 @@ class StorageBase(abc.ABC):
         self._dataSrcList = None
 
     @abc.abstractmethod
-    def has_element(self, etype, edatabase, eindex):
+    def has_element(self, element_id):
         pass
 
     @abc.abstractmethod
-    def get_element(self, etype, edatabase, eindex):
+    def get_element(self, element_id):
         pass
 
     @abc.abstractmethod
@@ -77,10 +77,10 @@ class LocalStorageBase(StorageBase):
     def sync(self):
         pass
 
-    def has_element(self, etype, edatabase, eindex):
+    def has_element(self, element_id):
         pass
 
-    def get_element(self, etype, edatabase, eindex):
+    def get_element(self, element_id):
         pass
 
     def query_elements(self, query):
