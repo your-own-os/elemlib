@@ -26,16 +26,15 @@ import json
 from datetime import datetime
 
 
-class StorageBase:
+class LocalStorage:
 
-    def __init__(self, path):
+    SYSTEM_DIR = "/usr/share/elements"
+    SYSTEM_CACHE_DIR = "/var/cache/elements"
+    USER_CACHE_DIR = os.path.expanduser("~/.cache/elements")
+
+    def __init__(self, paths):
         super().__init__()
-        self._path = path
-        self._infoPath = os.path.join(self._path, "__info__.json")
-
-    @property
-    def path(self):
-        return self._path
+        self._paths = paths
 
     def get_last_sync_time(self):
         try:
@@ -65,24 +64,6 @@ class StorageBase:
             if not os.path.isdir(os.path.join(self._path, dn)):
                 continue
         return ret
-
-
-class SystemStorage(StorageBase):
-
-    def __init__(self):
-        super().__init__("/usr/share/elements")
-
-
-class SystemCachedStorage(StorageBase):
-
-    def __init__(self):
-        super().__init__("/var/cache/elements")
-
-
-class UserCachedStorage(StorageBase):
-
-    def __init__(self):
-        super().__init__(os.path.expanduser("~/.cache/elements"))
 
 
 class CacheOption:

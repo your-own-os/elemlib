@@ -34,8 +34,4 @@ __version__ = "0.0.1"
 
 from ._edatasrc import Repository
 
-from ._estorage import SystemStorage
-from ._estorage import SystemCachedStorage
-from ._estorage import UserCachedStorage
-
-from ._context import Context
+from ._estorage import LocalStorage
