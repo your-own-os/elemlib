@@ -34,6 +34,7 @@ class ElementTypeSpec(ElementTypeSpecBase):
     def edatabases():
         return [
             "igdb",
+            "gog",
             "mame",
             "myabandonware",
         ]

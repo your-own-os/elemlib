@@ -21,84 +21,44 @@
 # THE SOFTWARE.
 
 
-from ._data_source import CacheOption
+from ._util import Util
 from ._estorage import CloudStorage
 from ._estorage import LocalSystemStorage
 from ._estorage import LocalSystemCachedStorage
 from ._estorage import LocalUserCachedStorage
+from ._estorage import CacheOption
+from ._estorage import LocalStorageBase
 
 
 class Context:
 
     def __init__(self, storages, cache_option):
-        self._storageList = []
-        for s in storages:
-            self._addStorage(s)
+        assert Util.checkTypeOrder(storages, [CloudStorage, LocalSystemStorage, LocalSystemCachedStorage, LocalUserCachedStorage])
+        assert isinstance(storages[-1], LocalStorageBase)
+        self._storageList = storages
 
         assert isinstance(cache_option, CacheOption)
         self._cacheOption = cache_option
 
         self._dataSrcList = []
+        # FIXME: create data sources
         for s in storages:
             s._dataSrcList = self._dataSrcList
 
     def get_elements(self, wildcards):
-        ret = set()
-        for obj in self._objDict.values():
-            ret |= set(obj.list_games())
+        ret = {}
+        for s in reversed(self._storageList):
+            for id, obj in s.get_elements(wildcards).items():
+                if id in ret:
+
+                else:
+                    ret[id] = obj
         ret = list(ret)
         ret.sort()
         return ret
 
-    def get_element(self, element):
-        pass
-
     def clone_or_update_elements(self, wildcards):
-        pass
-
-    def clone_or_update_element(self, element):
         pass
 
     def update_elements(self, wildcards):
         pass
-
-    def update_element(self, element):
-        pass
-
-    def _addStorage(self, storage):
-        bFound = False
-        while isinstance(storage, CloudStorage):
-            bFound = True
-            if len(self._storageList) == 0:
-                break
-            assert False
-        while isinstance(storage, LocalSystemStorage):
-            bFound = True
-            if len(self._storageList) == 0:
-                break
-            if isinstance(self._storageList[-1], CloudStorage):
-                break
-            assert False
-        while isinstance(storage, LocalSystemCachedStorage):
-            bFound = True
-            if len(self._storageList) == 0:
-                break
-            if isinstance(self._storageList[-1], CloudStorage):
-                break
-            if isinstance(self._storageList[-1], LocalSystemStorage):
-                break
-            assert False
-        while isinstance(storage, LocalUserCachedStorage):
-            bFound = True
-            if len(self._storageList) == 0:
-                break
-            if isinstance(self._storageList[-1], CloudStorage):
-                break
-            if isinstance(self._storageList[-1], LocalSystemStorage):
-                break
-            if isinstance(self._storageList[-1], LocalSystemCachedStorage):
-                break
-            assert False
-        assert bFound
-
-        self._storageList.append(storage)

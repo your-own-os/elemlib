@@ -28,6 +28,10 @@ from ._util import Util
 
 class ElementBase(abc.ABC):
 
+    @property
+    def id(self):
+        return self.etype + "/" + self.edatabase + "/" + self.eindex
+
     @abc.abstractmethod
     @property
     def etype(self):
@@ -54,11 +58,6 @@ class LocalElementBase(ElementBase):
     @abc.abstractmethod
     @property
     def path(self):
-        pass
-
-    @abc.abstractmethod
-    @property
-    def cache_option(self):
         pass
 
     @abc.abstractmethod

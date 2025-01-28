@@ -118,3 +118,13 @@ class LocalUserCachedStorage(LocalStorageBase):
 
     def __init__(self):
         super().__init__(os.path.expanduser("~/.cache/elements"))
+
+
+class CacheOption:
+
+    def __init__(self, parts):
+        self._parts = parts
+
+    @property
+    def parts(self):
+        return self._parts

@@ -32,6 +32,17 @@ import subprocess
 class Util:
 
     @staticmethod
+    def checkTypeOrder(targetList, typeList):
+        try:
+            i = 0
+            for x in targetList:
+                while not isinstance(x, typeList[i]):
+                    i += 1
+            return True
+        except IndexError:
+            return False
+
+    @staticmethod
     def forceDelete(path):
         if os.path.islink(path):
             os.remove(path)

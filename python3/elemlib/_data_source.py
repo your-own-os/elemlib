@@ -24,16 +24,6 @@
 import abc
 
 
-class CacheOption:
-
-    def __init__(self, parts):
-        self._parts = parts
-
-    @property
-    def parts(self):
-        return self._parts
-
-
 class DataSourceBase(abc.ABC):
 
     PRIORITY_MIN = 0
@@ -66,7 +56,7 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def query_elements(self, query):
+    def query_elements(self, wildcards):
         pass
 
     @abc.abstractmethod

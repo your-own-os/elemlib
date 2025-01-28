@@ -1,0 +1,6 @@
+game/myabandonware/spacewar-xxx
+game/igdb/1023
+game/gog/100143234
+game/mame/sdf46t
+game/igdb/*
+game/*/*
