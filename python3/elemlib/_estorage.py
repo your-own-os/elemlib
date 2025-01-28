@@ -30,7 +30,7 @@ from datetime import datetime
 class StorageBase(abc.ABC):
 
     def __init__(self):
-        # this variable is set in Context.__init__()
+        # this variable should be set in Context.__init__()
         self._dataSrcList = None
 
     @abc.abstractmethod
@@ -42,11 +42,7 @@ class StorageBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def query_elements(self, query):
-        pass
-
-    @abc.abstractmethod
-    def query_element(self, query):
+    def get_elements(self, element_wildcard):
         pass
 
 
@@ -55,7 +51,7 @@ class LocalStorageBase(StorageBase):
     def __init__(self, path):
         super().__init__()
         self._path = path
-        self._infoPath = os.path.join(self._path, "info.json")
+        self._infoPath = os.path.join(self._path, "__info__.json")
 
     @property
     def path(self):
@@ -78,12 +74,12 @@ class LocalStorageBase(StorageBase):
         pass
 
     def has_element(self, element_id):
-        pass
+        assert False
 
     def get_element(self, element_id):
-        pass
+        assert False
 
-    def query_elements(self, query):
+    def get_elements(self, element_wildcard):
         ret = []
         for dn in os.listdir(self._path):
             if dn.startswith("."):
@@ -92,14 +88,17 @@ class LocalStorageBase(StorageBase):
                 continue
         return ret
 
-    def query_element(self, query):
-        pass
-
 
 class CloudStorage(StorageBase):
 
-    def query(self, query):
-        pass
+    def has_element(self, element_id):
+        assert False
+
+    def get_element(self, element_id):
+        assert False
+
+    def get_elements(self, element_wildcard):
+        assert False
 
 
 class LocalSystemStorage(LocalStorageBase):

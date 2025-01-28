@@ -63,10 +63,10 @@ class Context:
                     ret = ret2
         return ret
 
-    def get_elements(self, element_wildcards):
+    def get_elements(self, element_wildcard):
         ret = {}
         for s in reversed(self._storageList):
-            for id, obj in s.get_elements(element_wildcards).items():
+            for id, obj in s.get_elements(element_wildcard).items():
                 if id in ret:
                     # FIXME
                     assert False
