@@ -22,19 +22,16 @@
 
 
 from ._util import Util
-from ._estorage import CloudStorage
-from ._estorage import LocalSystemStorage
-from ._estorage import LocalSystemCachedStorage
-from ._estorage import LocalUserCachedStorage
+from ._estorage import SystemStorage
+from ._estorage import SystemCachedStorage
+from ._estorage import UserCachedStorage
 from ._estorage import CacheOption
-from ._estorage import LocalStorageBase
 
 
 class Context:
 
     def __init__(self, storages, cache_option):
-        assert Util.checkTypeOrder(storages, [CloudStorage, LocalSystemStorage, LocalSystemCachedStorage, LocalUserCachedStorage])
-        assert isinstance(storages[-1], LocalStorageBase)
+        assert Util.checkTypeOrder(storages, [SystemStorage, SystemCachedStorage, UserCachedStorage])
         self._storageList = storages
 
         assert isinstance(cache_option, CacheOption)

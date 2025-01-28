@@ -24,7 +24,7 @@
 import os
 import json
 from datetime import datetime
-from .._data_source import DataSourceBase
+from .._edatasrc import DataSourceBase
 
 
 class DataSource(DataSourceBase):

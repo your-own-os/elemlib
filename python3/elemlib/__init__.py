@@ -32,9 +32,10 @@ __author__ = "fpemud@sina.com (Fpemud)"
 __version__ = "0.0.1"
 
 
-from ._estorage import CloudStorage
-from ._estorage import LocalSystemStorage
-from ._estorage import LocalSystemCachedStorage
-from ._estorage import LocalUserCachedStorage
+from ._edatasrc import Repository
+
+from ._estorage import SystemStorage
+from ._estorage import SystemCachedStorage
+from ._estorage import UserCachedStorage
 
 from ._context import Context

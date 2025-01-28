@@ -22,31 +22,11 @@
 
 
 import os
-import abc
 import json
 from datetime import datetime
 
 
-class StorageBase(abc.ABC):
-
-    def __init__(self):
-        # this variable should be set in Context.__init__()
-        self._dataSrcList = None
-
-    @abc.abstractmethod
-    def has_element(self, element_id):
-        pass
-
-    @abc.abstractmethod
-    def get_element(self, element_id):
-        pass
-
-    @abc.abstractmethod
-    def get_elements(self, element_wildcard):
-        pass
-
-
-class LocalStorageBase(StorageBase):
+class StorageBase:
 
     def __init__(self, path):
         super().__init__()
@@ -65,11 +45,9 @@ class LocalStorageBase(StorageBase):
         except FileNotFoundError:
             return None
 
-    @abc.abstractmethod
     def is_sync_needed(self):
         pass
 
-    @abc.abstractmethod
     def sync(self):
         pass
 
@@ -89,31 +67,19 @@ class LocalStorageBase(StorageBase):
         return ret
 
 
-class CloudStorage(StorageBase):
-
-    def has_element(self, element_id):
-        assert False
-
-    def get_element(self, element_id):
-        assert False
-
-    def get_elements(self, element_wildcard):
-        assert False
-
-
-class LocalSystemStorage(LocalStorageBase):
+class SystemStorage(StorageBase):
 
     def __init__(self):
         super().__init__("/usr/share/elements")
 
 
-class LocalSystemCachedStorage(LocalStorageBase):
+class SystemCachedStorage(StorageBase):
 
     def __init__(self):
         super().__init__("/var/cache/elements")
 
 
-class LocalUserCachedStorage(LocalStorageBase):
+class UserCachedStorage(StorageBase):
 
     def __init__(self):
         super().__init__(os.path.expanduser("~/.cache/elements"))

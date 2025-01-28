@@ -24,6 +24,21 @@
 import abc
 
 
+class Repository:
+
+    def __init__(self):
+        self._dataSrcList = []
+
+    def has_element(self, element_id):
+        pass
+
+    def get_element(self, element_id):
+        pass
+
+    def get_elements(self, element_wildcard):
+        pass
+
+
 class DataSourceBase(abc.ABC):
 
     PRIORITY_MIN = 0

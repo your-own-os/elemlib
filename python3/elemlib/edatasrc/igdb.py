@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from .._data_source import DataSourceBase
+from .._edatasrc import DataSourceBase
 
 
 class DataSource(DataSourceBase):
