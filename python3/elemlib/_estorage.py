@@ -24,10 +24,14 @@
 import os
 import abc
 import json
-import pathlib
+from datetime import datetime
 
 
 class StorageBase(abc.ABC):
+
+    def __init__(self):
+        # this variable is set in Context.__init__()
+        self._dataSrcList = None
 
     @abc.abstractmethod
     def has_element(self, etype, edatabase, eindex):
@@ -51,27 +55,27 @@ class LocalStorageBase(StorageBase):
     def __init__(self, path):
         super().__init__()
         self._path = path
-        self._cacheQueryPath = os.path.join(path, "cache-query.txt")
-        self._cacheOptionPath = os.path.join(path, "cache-option.json")
+        self._infoPath = os.path.join(self._path, "info.json")
 
     @property
     def path(self):
         return self._path
 
-    @property
-    def cache_query(self):
+    def get_last_sync_time(self):
         try:
-            return pathlib.Path(self._cacheQueryPath).read_text().rstrip("\n")
+            with open(self._infoPath, "r") as f:
+                info = json.load(f)
+                return datetime.strptime(info["last_sync_time"], "%Y-%m-%d %H:%M:%S")
         except FileNotFoundError:
-            return ""
+            return None
 
-    @property
-    def cache_option(self):
-        try:
-            with open(self._cacheOptionPath, "r") as f:
-                return json.load(f)
-        except FileNotFoundError:
-            return {}
+    @abc.abstractmethod
+    def is_sync_needed(self):
+        pass
+
+    @abc.abstractmethod
+    def sync(self):
+        pass
 
     def has_element(self, etype, edatabase, eindex):
         pass
@@ -90,15 +94,6 @@ class LocalStorageBase(StorageBase):
 
     def query_element(self, query):
         pass
-
-    def set_cache_query(self, cache_query):
-        if not cache_query.endswith("\n"):
-            cache_query += "\n"
-        pathlib.Path(self._cacheQueryPath).write_text(cache_query)
-
-    def set_cache_option(self, cache_option):
-        with open(self._cacheOptionPath, "w") as f:
-            json.dump(cache_option, f)
 
 
 class CloudStorage(StorageBase):

@@ -38,7 +38,11 @@ class Context:
         assert isinstance(cache_option, CacheOption)
         self._cacheOption = cache_option
 
-    def query_elements(self, query):
+        self._dataSrcList = []
+        for s in storages:
+            s._dataSrcList = self._dataSrcList
+
+    def get_elements(self, wildcards):
         ret = set()
         for obj in self._objDict.values():
             ret |= set(obj.list_games())
@@ -46,7 +50,19 @@ class Context:
         ret.sort()
         return ret
 
-    def query_element(query):
+    def get_element(self, element):
+        pass
+
+    def clone_or_update_elements(self, wildcards):
+        pass
+
+    def clone_or_update_element(self, element):
+        pass
+
+    def update_elements(self, wildcards):
+        pass
+
+    def update_element(self, element):
         pass
 
     def _addStorage(self, storage):
