@@ -21,6 +21,7 @@
 # THE SOFTWARE.
 
 
+from ._data_source import CacheOption
 from ._estorage import CloudStorage
 from ._estorage import LocalSystemStorage
 from ._estorage import LocalSystemCachedStorage
@@ -29,10 +30,26 @@ from ._estorage import LocalUserCachedStorage
 
 class Context:
 
-    def __init__(self):
+    def __init__(self, storages, cache_option):
         self._storageList = []
+        for s in storages:
+            self._addStorage(s)
 
-    def add_storage(self, storage):
+        assert isinstance(cache_option, CacheOption)
+        self._cacheOption = cache_option
+
+    def query_elements(self, query):
+        ret = set()
+        for obj in self._objDict.values():
+            ret |= set(obj.list_games())
+        ret = list(ret)
+        ret.sort()
+        return ret
+
+    def query_element(query):
+        pass
+
+    def _addStorage(self, storage):
         bFound = False
         while isinstance(storage, CloudStorage):
             bFound = True
@@ -69,15 +86,3 @@ class Context:
         assert bFound
 
         self._storageList.append(storage)
-
-    def query_elements(self, query):
-        ret = set()
-        for obj in self._objDict.values():
-            ret |= set(obj.list_games())
-        ret = list(ret)
-        ret.sort()
-        return ret
-
-    def query_element(query):
-        pass
-

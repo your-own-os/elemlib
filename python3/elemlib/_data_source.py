@@ -24,20 +24,21 @@
 import abc
 
 
+class CacheOption:
+
+    def __init__(self, parts):
+        self._parts = parts
+
+    @property
+    def parts(self):
+        return self._parts
+
+
 class DataSourceBase(abc.ABC):
 
     PRIORITY_MIN = 0
     PRIORITY_DEFAULT = 5000
     PRIORITY_MAX = 9999
-
-    class CacheOption:
-
-        def __init__(self, parts):
-            self._parts = parts
-
-        @property
-        def parts(self):
-            return self._parts
 
     @abc.abstractmethod
     @property
