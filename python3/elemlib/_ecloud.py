@@ -72,19 +72,16 @@ class ElementBackend(ElementBackendBase):
         self._syncInfo = syncInfo
 
     def get_parts(self):
-        assert False
+        return list(self._syncInfo["parts"].keys())
 
     def part_is_optional(self, part):
-        assert False
+        return self._syncInfo["parts"][part].get("optional", False)
 
     def part_get_container_part(self, part):
-        assert False
+        return self._syncInfo["parts"][part].get("container_part", None)
 
     def part_get_last_update_time(self, part):
-        assert False
-
-    def part_get_path(self, part):
-        return os.path.join(self._elemPath, "part-%s" % (part))
+        return self._syncInfo["parts"][part]["last_update_time"]
 
     def get_cached_backend_class(self):
-        assert False
+        return self._syncInfo.get("backend_class", "_elocal.CachedElementDefaultBackend")
