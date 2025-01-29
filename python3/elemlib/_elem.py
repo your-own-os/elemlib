@@ -21,46 +21,13 @@
 # THE SOFTWARE.
 
 
-import os
-import abc
-from ._util import Util
-
-
 class Element:
-
-    class Part:
-
-        def __init__(self):
-            self._name = None
-            self._optional = None
-            self._containingPart = None
-            self._lastUpdateTime = None
-
-        @property
-        def name(self):
-            assert self._name is not None
-            return self._name
-
-        @property
-        def is_optional(self):
-            assert self._optional is not None
-            return self._optional
-
-        def get_containing_part(self):
-            # part should be separatable, but for some element or some data source, some parts are not separatable
-            # even optional part can be un-separatable, this is bad, but this is possible
-            assert self._containingPart is not None
-            return self._containingPart
-
-        def get_part_last_update_time(self):
-            assert self._lastUpdateTime is not None
-            return self._lastUpdateTime
 
     def __init__(self, etype, edatabase, eindex):
         self._etype = etype
         self._edatabase = edatabase
         self._eindex = eindex
-        self._parts = []
+        self._backend = None
 
     @property
     def id(self):
@@ -78,67 +45,29 @@ class Element:
     def eindex(self):
         return self._eindex
 
-    @property
-    def parts(self):
-        return self._parts
-
     def get_last_update_time(self):
         ret = None
-        for p in self._parts:
+        for p in self.get_parts():
             ptime = p.get_last_update_time()
             if ret is None or ptime > ret:
                 ret = ptime
         return ret
 
+    def get_parts(self):
+        return self._backend.get_parts()
 
-class LocalElementBase(ElementBase):
+    def part_is_optional(self, part):
+        return self._backend.part_is_optional(part)
 
-    @abc.abstractmethod
-    @property
-    def path(self):
-        pass
-
-    @abc.abstractmethod
-    def update(self):
-        pass
-
-
-class ElementPartBase(abc.ABC):
-
-    def __init__(self, element, name, is_optional):
-        self._element = element
-
-        self._name = name
-
-        self._optional = is_optional
-
-    @property
-    def name(self):
-        return self._name
-
-    @property
-    def is_optional(self):
-        return self._optional
-
-    @property
-    def embedded_in(self):
+    def part_get_container_part(self, part):
         # part should be separatable, but for some element or some data source, some parts are not separatable
         # even optional part can be un-separatable, this is bad, but this is possible
-        pass
+        return self._backend.part_get_container_part(part)
 
-    @abc.abstractmethod
-    @property
-    def last_update_time(self):
-        pass
+    def part_get_last_update_time(self, part):
+        return self._backend.part_get_last_update_time(part)
 
-
-class LocalElementPartBase(ElementPartBase):
-
-    def __init__(self, element, name, is_optional, is_separatable):
-        assert isinstance(element, LocalElementBase)
-        super().__init__(element, name, is_optional, is_separatable)
-
-    def remove(self):
-        assert self.is_optional and self.is_separatable
-        fullfn = os.path.join(self._element.path, "part-%s" % (self.name))
-        Util.forceDelete(fullfn)
+    def attach_backend(self, backend):
+        assert backend is not None
+        assert self._backend is None
+        self._backend = backend

@@ -26,6 +26,7 @@ import enum
 import glob
 import json
 from datetime import datetime
+from ._util import Util
 
 
 class LocalStorage:
@@ -100,6 +101,43 @@ class LocalStorage:
             if not os.path.isdir(os.path.join(self._path, dn)):
                 continue
         return ret
+
+
+class ElementBackendForLocalStorage:
+
+    def __init__(self, element):
+        self._elem = element
+        self._path = None
+
+    @property
+    def path(self):
+        return self._path
+
+    def update(self):
+        assert False
+
+    def get_parts(self):
+        return os.listdir(self._path)
+
+    def part_is_optional(self, part):
+        assert False
+
+    def part_get_container_part(self, part):
+        assert False
+
+    def part_get_last_update_time(self, part):
+        assert False
+
+    def part_get_path(self, part):
+        return os.path.join(self._path, "part-%s" % (part))
+
+    def part_update(self, part):
+        assert False
+
+    def part_remove(self, part):
+        assert self._elem.part_is_optional(part)
+        assert self._elem.part_get_container_part(part) is None
+        Util.forceDelete(self.part_get_path(part))
 
 
 class CacheOption:
