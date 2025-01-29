@@ -138,23 +138,38 @@ class Context:
         return ret
 
     def get_cached_element(self, element_id, cache_option=None):
-        ret = []
-        for dn in os.listdir(self._path):
-            if not os.path.isdir(os.path.join(self._path, dn)):
-                continue
+        etype, edatabase, eindex = Handy.splitElementWildcardOrId(element_id)
+        fullfn = os.path.join(self._paths[-1], etype, edatabase, eindex)
+        if not os.path.exists(fullfn):
+            return None
+
+        ret = Element(etype, edatabase, eindex)
+        ret._attach_backend(CachedElementDefaultBackend(ret, fullfn))
+        # FIXME: check if the element complies with cache_option
+
         return ret
 
     def get_cached_elements(self, element_wildcard, cache_option=None):
-        assert False
-
-    def is_element_cached(self, element_id, cache_option=None):
-        assert False
+        ret = []
+        for fullfn in glob.glob(Util.forceDelete(os.path.join(self._paths[-1], element_wildcard))):
+            element_id = fullfn.replace(self._paths[-1] + "/", "")
+            e = Element(*Handy.splitElementWildcardOrId(element_id))
+            e._attach_backend(ElementBackend(e, fullfn))
+            ret.append(e)
+        return ret
 
     def cache_element(self, element_id, cacheOption):
         pass
 
     def remove_cached_element(self, element_id):
-        pass
+        # remove element directory
+        fullfn = os.path.join(self._path[-1], element_id)
+        Util.forceDelete(fullfn)
+
+        # remove edatabase directory if neccessary
+        fullfn = os.path.dirname(fullfn)
+        if len(os.listdir(fullfn)) == 0:
+            os.rmdir(fullfn)
 
     def __enter__(self):
         return self
@@ -163,13 +178,15 @@ class Context:
         self.dispose()
 
     def _loadSyncInfo(self, etype):
-        if etype not in self._syncInfo:
-            syncInfoFile = os.path.join(self._paths[-1], etype, "__sync_info__.json")
-            try:
-                with open(syncInfoFile, "r") as f:
-                    self._syncInfo[etype] = json.load(f)
-            except FileNotFoundError:
-                self._syncInfo[etype] = {}
+        if etype in self._syncInfo:
+            return
+
+        syncInfoFile = os.path.join(self._paths[-1], etype, "__sync_info__.json")
+        try:
+            with open(syncInfoFile, "r") as f:
+                self._syncInfo[etype] = json.load(f)
+        except FileNotFoundError:
+            self._syncInfo[etype] = {}
 
 
 class CachedElementDefaultBackend(ElementBackendBase):
