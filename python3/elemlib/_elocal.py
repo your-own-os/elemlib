@@ -39,6 +39,9 @@ class Context:
         USER_CACHE = enum.auto()
 
     def __init__(self, privilege_level):
+        global _context
+
+        assert _context is None
         assert isinstance(privilege_level, self.PriviledgeLevel)
 
         systemDir = "/usr/share/elements"
@@ -76,6 +79,12 @@ class Context:
                 for fullfn in glob.glob(os.path.join(fullfn, "part-*")):
                     pass
 
+        _context = self
+
+    def __del__(self):
+        global _context
+        _context = None
+
     @property
     def all_etypes(self):
         return []
@@ -94,7 +103,7 @@ class Context:
     def is_sync_needed(self, etype):
         pass
 
-    def sync(self, etype, repository):
+    def sync(self, etype):
         pass
 
     def get_element(self, element_id):
@@ -109,16 +118,16 @@ class Context:
                 continue
         return ret
 
-    def get_cached_element(self, element_id):
+    def get_cached_element(self, element_id, cache_option=None):
         assert False
 
-    def get_cached_elements(self, element_wildcard):
+    def get_cached_elements(self, element_wildcard, cache_option=None):
         assert False
 
-    def is_element_cached(self, element_id, cache_option):
+    def is_element_cached(self, element_id, cache_option=None):
         assert False
 
-    def cache_element(self, element_id, repository, cacheOption):
+    def cache_element(self, element_id, cacheOption):
         pass
 
     def remove_cached_element(self, element_id):
@@ -160,3 +169,6 @@ class CachedElementDefaultBackend(ElementBackendBase):
         assert self._elem.part_is_optional(part)
         assert self._elem.part_get_container_part(part) is None
         Util.forceDelete(self.part_get_path(part))
+
+
+_context = None
