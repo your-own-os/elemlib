@@ -57,9 +57,10 @@ class Handy:
 
     @staticmethod
     def checkElementWildcard(element_wildcard):
-        if "**" in p:
+        # element wildcard is the wildcard of glob.glob() but stricter
+        if "**" in element_wildcard:
             return False
-        if "?" in p:
+        if "?" in element_wildcard:
             return False
         return True
 

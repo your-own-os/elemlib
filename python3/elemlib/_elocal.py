@@ -33,15 +33,16 @@ from ._ebase import ElementBackendBase
 
 class Context:
 
+    # Context() should be singleton
+    _context = None
+
     class PriviledgeLevel(enum.Enum):
         SYSTEM = enum.auto()
         SYSTEM_CACHE = enum.auto()
         USER_CACHE = enum.auto()
 
     def __init__(self, privilege_level):
-        global _context
-
-        assert _context is None
+        assert self._context is None
         assert isinstance(privilege_level, self.PriviledgeLevel)
 
         systemDir = "/usr/share/elements"
@@ -67,6 +68,9 @@ class Context:
         else:
             assert False
 
+        self._dataSrcList = []
+        # FIXME: init this list
+
         self._lastSyncTime = {}
         self._syncInfo = {}
 
@@ -79,11 +83,11 @@ class Context:
                 for fullfn in glob.glob(os.path.join(fullfn, "part-*")):
                     pass
 
-        _context = self
+        self._context = self
 
-    def __del__(self):
-        global _context
-        _context = None
+    def dispose(self):
+        assert self._context is self
+        self._context = None
 
     @property
     def all_etypes(self):
@@ -133,6 +137,12 @@ class Context:
     def remove_cached_element(self, element_id):
         pass
 
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.dispose()
+
 
 class CachedElementDefaultBackend(ElementBackendBase):
 
@@ -169,6 +179,3 @@ class CachedElementDefaultBackend(ElementBackendBase):
         assert self._elem.part_is_optional(part)
         assert self._elem.part_get_container_part(part) is None
         Util.forceDelete(self.part_get_path(part))
-
-
-_context = None
