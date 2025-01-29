@@ -74,7 +74,7 @@ class LocalStorage:
                 for fullfn in glob.glob(os.path.join(fullfn, "part-*")):
                     pass
 
-    def get_last_sync_time(self):
+    def get_last_sync_time(self, etype):
         try:
             with open(self._infoPath, "r") as f:
                 info = json.load(f)
@@ -82,10 +82,10 @@ class LocalStorage:
         except FileNotFoundError:
             return None
 
-    def is_sync_needed(self):
+    def is_sync_needed(self, etype):
         pass
 
-    def sync(self):
+    def sync(self, etype, repository):
         pass
 
     def has_element(self, element_id):
