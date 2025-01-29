@@ -67,8 +67,9 @@ class DataSourceBase(abc.ABC):
 
 class ElementBackend(ElementBackendBase):
 
-    def __init__(self, element):
+    def __init__(self, element, syncInfo):
         super().__init__(element)
+        self._syncInfo = syncInfo
 
     def get_parts(self):
         assert False
@@ -84,3 +85,6 @@ class ElementBackend(ElementBackendBase):
 
     def part_get_path(self, part):
         return os.path.join(self._elemPath, "part-%s" % (part))
+
+    def get_cached_backend_class(self):
+        assert False

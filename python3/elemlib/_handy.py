@@ -56,13 +56,12 @@ class UninstallError(Exception):
 class Handy:
 
     @staticmethod
-    def checkElementWildcard(element_wildcard):
-        # element wildcard is the wildcard of glob.glob() but stricter
-        if "**" in element_wildcard:
-            return False
-        if "?" in element_wildcard:
-            return False
-        return True
+    def splitElementWildcardOrId(element_wildcard_or_element_id):
+        assert "**" not in element_wildcard_or_element_id
+        assert "?" not in element_wildcard_or_element_id
+        ret = element_wildcard_or_element_id.split("/")
+        assert len(ret) == 3
+        return ret
 
     @staticmethod
     def getElementObject(type_name, element_dir):

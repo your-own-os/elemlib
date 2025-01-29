@@ -25,10 +25,12 @@ import os
 import enum
 import glob
 import json
+import fnmatch
 from datetime import datetime
 from ._util import Util
 from ._handy import Handy
-from ._ebase import ElementBackendBase
+from ._ebase import Element, ElementBackendBase
+from ._ecloud import ElementBackend
 
 
 class Context:
@@ -91,9 +93,9 @@ class Context:
 
     def get_last_sync_time(self, etype):
         if etype not in self._lastSyncTime:
-            infoFile = os.path.join(self._paths[-1], etype, "__sync_time__.json")
+            syncTimeFile = os.path.join(self._paths[-1], etype, "__sync_time__.json")
             try:
-                with open(infoFile, "r") as f:
+                with open(syncTimeFile, "r") as f:
                     data = json.load(f)
                     self._lastSyncTime[etype] = datetime.strptime(data["data"], "%Y-%m-%d %H:%M:%S")
             except FileNotFoundError:
@@ -104,22 +106,43 @@ class Context:
         pass
 
     def sync(self, etype):
-        pass
+
+
+
+        syncTimeFile = os.path.join(self._paths[-1], etype, "__sync_time__.json")
+        with open(syncTimeFile, "w") as f:
+            json.dump({"data": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}, f)
 
     def get_element(self, element_id):
-        assert False
+        etype, edatabase, eindex = Handy.splitElementWildcardOrId(element_id)
+        self._loadSyncInfo(etype)
+
+        ret = Element(etype, edatabase, eindex)
+        ret._attach_backend(ElementBackend(ret, self._syncInfo[etype][(edatabase, eindex)]))
+        return ret
 
     def get_elements(self, element_wildcard):
-        assert Handy.checkElementWildcard(element_wildcard)
+        etype, edatabase, eindex = Handy.splitElementWildcardOrId(element_wildcard)
+        self._loadSyncInfo(etype)
 
+        ret = []
+        for et in self.all_etypes:
+            if not fnmatch.fnmatch(et, etype):
+                continue
+            for k, syncInfo in self._syncInfo[et].items():
+                if not fnmatch.fnmatch(k[0], edatabase) or not fnmatch.fnmatch(k[1], eindex):
+                    continue
+                e = Element(et, k[0], k[1])
+                e._attach_backend(ElementBackend(e, syncInfo))
+                ret.append(e)
+        return ret
+
+    def get_cached_element(self, element_id, cache_option=None):
         ret = []
         for dn in os.listdir(self._path):
             if not os.path.isdir(os.path.join(self._path, dn)):
                 continue
         return ret
-
-    def get_cached_element(self, element_id, cache_option=None):
-        assert False
 
     def get_cached_elements(self, element_wildcard, cache_option=None):
         assert False
@@ -138,6 +161,15 @@ class Context:
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.dispose()
+
+    def _loadSyncInfo(self, etype):
+        if etype not in self._syncInfo:
+            syncInfoFile = os.path.join(self._paths[-1], etype, "__sync_info__.json")
+            try:
+                with open(syncInfoFile, "r") as f:
+                    self._syncInfo[etype] = json.load(f)
+            except FileNotFoundError:
+                self._syncInfo[etype] = {}
 
 
 class CachedElementDefaultBackend(ElementBackendBase):
