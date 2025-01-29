@@ -33,16 +33,12 @@ from ._ebase import ElementBackendBase
 
 class Context:
 
-    # Context() should be singleton
-    _context = None
-
     class PriviledgeLevel(enum.Enum):
         SYSTEM = enum.auto()
         SYSTEM_CACHE = enum.auto()
         USER_CACHE = enum.auto()
 
     def __init__(self, privilege_level):
-        assert self._context is None
         assert isinstance(privilege_level, self.PriviledgeLevel)
 
         systemDir = "/usr/share/elements"
@@ -83,11 +79,11 @@ class Context:
                 for fullfn in glob.glob(os.path.join(fullfn, "part-*")):
                     pass
 
-        self._context = self
-
     def dispose(self):
-        assert self._context is self
-        self._context = None
+        del self._syncInfo
+        del self._lastSyncTime
+        del self._dataSrcList
+        del self._paths
 
     @property
     def all_etypes(self):
