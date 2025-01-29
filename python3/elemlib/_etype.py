@@ -24,6 +24,10 @@
 import abc
 
 
+def all_etypes():
+    return []
+
+
 class ElementTypeSpecBase(abc.ABC):
 
     @abc.abstractmethod

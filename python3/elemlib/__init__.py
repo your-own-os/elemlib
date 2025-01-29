@@ -32,6 +32,9 @@ __author__ = "fpemud@sina.com (Fpemud)"
 __version__ = "0.0.1"
 
 
+from ._etype import all_etypes
+
 from ._erepo import Repository
 
 from ._estorage import LocalStorage
+

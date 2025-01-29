@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from .._etype_spec import ElementTypeSpecBase
+from .._etype import ElementTypeSpecBase
 
 
 class ElementTypeSpec(ElementTypeSpecBase):

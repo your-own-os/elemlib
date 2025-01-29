@@ -38,9 +38,8 @@ class LocalStorage:
         SYSTEM_CACHE = enum.auto()
         USER_CACHE = enum.auto()
 
-    def __init__(self, privilege_level, etype):
+    def __init__(self, privilege_level):
         assert isinstance(privilege_level, self.PriviledgeLevel)
-        assert os.path.exists(os.path.join(selfDir, "etype", "%s.py" % (etype)))
 
         selfDir = os.path.dirname(__file__)
         systemDir = "/usr/share/elements"
@@ -65,8 +64,6 @@ class LocalStorage:
                 # FIXME: should ensure mode
         else:
             assert False
-
-        self._etype = etype
 
         # clear my directory
         fullfn = os.path.join(self._paths[-1], etype)
@@ -107,6 +104,15 @@ class LocalStorage:
             if not os.path.isdir(os.path.join(self._path, dn)):
                 continue
         return ret
+
+    def clone_or_update_element(self, element_id, repository):
+        pass
+
+    def update_element(self, element_id, repository):
+        pass
+
+    def remove_element(self, element_id):
+        pass
 
 
 class LocalStorageDefaultElementBackend(ElementBackendBase):
