@@ -22,19 +22,55 @@
 
 
 import os
+import enum
+import glob
 import json
 from datetime import datetime
 
 
 class LocalStorage:
 
-    SYSTEM_DIR = "/usr/share/elements"
-    SYSTEM_CACHE_DIR = "/var/cache/elements"
-    USER_CACHE_DIR = os.path.expanduser("~/.cache/elements")
+    class PriviledgeLevel(enum.Enum):
+        SYSTEM = enum.auto()
+        SYSTEM_CACHE = enum.auto()
+        USER_CACHE = enum.auto()
 
-    def __init__(self, paths):
-        super().__init__()
-        self._paths = paths
+    def __init__(self, privilege_level, etype):
+        assert isinstance(privilege_level, self.PriviledgeLevel)
+        assert os.path.exists(os.path.join(selfDir, "etype", "%s.py" % (etype)))
+
+        selfDir = os.path.dirname(__file__)
+        systemDir = "/usr/share/elements"
+        systemCacheDir = "/var/cache/elements"
+        userCacheDir = os.path.expanduser("~/.cache/elements")
+
+        if privilege_level == self.PriviledgeLevel.SYSTEM:
+            self._paths = [systemDir]
+            if not os.path.exists(systemDir):
+                os.makedirs(systemDir)
+                # FIXME: should ensure mode
+        elif privilege_level == self.PriviledgeLevel.SYSTEM_CACHE:
+            self._paths = [systemDir, systemCacheDir]
+            if not os.path.exists(systemCacheDir):
+                os.makedirs(systemCacheDir)
+                # FIXME: should ensure mode
+                # FIXME: should ensure owner/group to elemlib/elemlib
+        elif privilege_level == self.PriviledgeLevel.USER_CACHE:
+            self._paths = [systemDir, systemCacheDir, userCacheDir]
+            if not os.path.exists(userCacheDir):
+                os.makedirs(userCacheDir)
+                # FIXME: should ensure mode
+        else:
+            assert False
+
+        # clear my directory
+        fullfn = os.path.join(self._paths[-1], etype)
+        for edatabase in os.listdir(fullfn):
+            fullfn = os.path.join(fullfn, edatabase)
+            for eindex in os.listdir(fullfn):
+                fullfn = os.path.join(fullfn, eindex)
+                for fullfn in glob.glob(os.path.join(fullfn, "part-*")):
+                    pass
 
     def get_last_sync_time(self):
         try:
