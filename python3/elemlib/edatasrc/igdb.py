@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from .._erepo import DataSourceBase
+from .._ecloud import DataSourceBase
 
 
 class DataSource(DataSourceBase):
@@ -37,10 +37,6 @@ class DataSource(DataSourceBase):
     @property
     def homepage(self):
         return "https://www.igdb.com"
-
-    @property
-    def supported_etypes(self):
-        return ["game_data"]
 
     @property
     def priority(self):

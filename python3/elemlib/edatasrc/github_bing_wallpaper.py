@@ -24,7 +24,7 @@
 import os
 import json
 from datetime import datetime
-from .._erepo import DataSourceBase
+from .._ecloud import DataSourceBase
 
 
 class DataSource(DataSourceBase):
@@ -40,10 +40,6 @@ class DataSource(DataSourceBase):
     @property
     def homepage(self):
         return "https://github.com/niumoo/bing-wallpaper"
-
-    @property
-    def supported_etypes(self):
-        return ["wallpaper"]
 
     @property
     def priority(self):

@@ -70,10 +70,28 @@ class Element:
     def part_get_last_update_time(self, part):
         return self._backend.part_get_last_update_time(part)
 
-    def attach_backend(self, backend):
+    def _attach_backend(self, backend):
         assert backend is not None
         assert self._backend is None
         self._backend = backend
+
+
+class ElementTypeSpecBase(abc.ABC):
+
+    @abc.abstractmethod
+    @staticmethod
+    def name():
+        pass
+
+    @abc.abstractmethod
+    @staticmethod
+    def edatabases():
+        pass
+
+    @abc.abstractmethod
+    @staticmethod
+    def std_edatabase_and_eindex(edatabase, eindex):
+        pass
 
 
 class ElementBackendBase(abc.ABC):
@@ -96,3 +114,13 @@ class ElementBackendBase(abc.ABC):
     @abc.abstractmethod
     def part_get_last_update_time(self, part):
         pass
+
+
+class CacheOption:
+
+    def __init__(self, parts):
+        self._parts = parts
+
+    @property
+    def parts(self):
+        return self._parts

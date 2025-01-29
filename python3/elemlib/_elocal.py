@@ -28,10 +28,10 @@ import json
 from datetime import datetime
 from ._util import Util
 from ._handy import Handy
-from ._elem import ElementBackendBase
+from ._ebase import ElementBackendBase
 
 
-class LocalStorage:
+class Context:
 
     class PriviledgeLevel(enum.Enum):
         SYSTEM = enum.auto()
@@ -41,7 +41,6 @@ class LocalStorage:
     def __init__(self, privilege_level):
         assert isinstance(privilege_level, self.PriviledgeLevel)
 
-        selfDir = os.path.dirname(__file__)
         systemDir = "/usr/share/elements"
         systemCacheDir = "/var/cache/elements"
         userCacheDir = os.path.expanduser("~/.cache/elements")
@@ -65,6 +64,9 @@ class LocalStorage:
         else:
             assert False
 
+        self._lastSyncTime = {}
+        self._syncInfo = {}
+
         # clear my directory
         fullfn = os.path.join(self._paths[-1], etype)
         for edatabase in os.listdir(fullfn):
@@ -74,24 +76,26 @@ class LocalStorage:
                 for fullfn in glob.glob(os.path.join(fullfn, "part-*")):
                     pass
 
+    @property
+    def all_etypes(self):
+        return []
+
     def get_last_sync_time(self, etype):
-        try:
-            with open(self._infoPath, "r") as f:
-                info = json.load(f)
-                return datetime.strptime(info["last_sync_time"], "%Y-%m-%d %H:%M:%S")
-        except FileNotFoundError:
-            return None
+        if etype not in self._lastSyncTime:
+            infoFile = os.path.join(self._paths[-1], etype, "__sync_time__.json")
+            try:
+                with open(infoFile, "r") as f:
+                    data = json.load(f)
+                    self._lastSyncTime[etype] = datetime.strptime(data["data"], "%Y-%m-%d %H:%M:%S")
+            except FileNotFoundError:
+                self._lastSyncTime[etype] = None
+        return self._lastSyncTime[etype]
 
     def is_sync_needed(self, etype):
         pass
 
     def sync(self, etype, repository):
         pass
-
-    def has_element(self, element_id):
-        for p in self._paths:
-            fullfn = os.path.join(p, self._etype, element_id)
-            return os.path.exists(fullfn)
 
     def get_element(self, element_id):
         assert False
@@ -105,17 +109,23 @@ class LocalStorage:
                 continue
         return ret
 
-    def clone_or_update_element(self, element_id, repository):
+    def get_cached_element(self, element_id):
+        assert False
+
+    def get_cached_elements(self, element_wildcard):
+        assert False
+
+    def is_element_cached(self, element_id, cache_option):
+        assert False
+
+    def cache_element(self, element_id, repository, cacheOption):
         pass
 
-    def update_element(self, element_id, repository):
-        pass
-
-    def remove_element(self, element_id):
+    def remove_cached_element(self, element_id):
         pass
 
 
-class LocalStorageDefaultElementBackend(ElementBackendBase):
+class CachedElementDefaultBackend(ElementBackendBase):
 
     def __init__(self, element, element_path):
         super().__init__(element)
@@ -150,13 +160,3 @@ class LocalStorageDefaultElementBackend(ElementBackendBase):
         assert self._elem.part_is_optional(part)
         assert self._elem.part_get_container_part(part) is None
         Util.forceDelete(self.part_get_path(part))
-
-
-class CacheOption:
-
-    def __init__(self, parts):
-        self._parts = parts
-
-    @property
-    def parts(self):
-        return self._parts
