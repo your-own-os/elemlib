@@ -56,6 +56,14 @@ class UninstallError(Exception):
 class Handy:
 
     @staticmethod
+    def checkElementWildcard(element_wildcard):
+        if "**" in p:
+            return False
+        if "?" in p:
+            return False
+        return True
+
+    @staticmethod
     def getElementObject(type_name, element_dir):
         pass
 

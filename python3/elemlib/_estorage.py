@@ -27,6 +27,7 @@ import glob
 import json
 from datetime import datetime
 from ._util import Util
+from ._handy import Handy
 from ._elem import ElementBackendBase
 
 
@@ -65,6 +66,8 @@ class LocalStorage:
         else:
             assert False
 
+        self._etype = etype
+
         # clear my directory
         fullfn = os.path.join(self._paths[-1], etype)
         for edatabase in os.listdir(fullfn):
@@ -89,16 +92,18 @@ class LocalStorage:
         pass
 
     def has_element(self, element_id):
-        assert False
+        for p in self._paths:
+            fullfn = os.path.join(p, self._etype, element_id)
+            return os.path.exists(fullfn)
 
     def get_element(self, element_id):
         assert False
 
     def get_elements(self, element_wildcard):
+        assert Handy.checkElementWildcard(element_wildcard)
+
         ret = []
         for dn in os.listdir(self._path):
-            if dn.startswith("."):
-                continue
             if not os.path.isdir(os.path.join(self._path, dn)):
                 continue
         return ret
@@ -106,9 +111,9 @@ class LocalStorage:
 
 class LocalStorageDefaultElementBackend(ElementBackendBase):
 
-    def __init__(self, element):
+    def __init__(self, element, element_path):
         super().__init__(element)
-        self._path = None
+        self._path = element_path
 
     @property
     def path(self):
