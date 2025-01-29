@@ -21,6 +21,9 @@
 # THE SOFTWARE.
 
 
+import abc
+
+
 class Element:
 
     def __init__(self, etype, edatabase, eindex):
@@ -71,3 +74,25 @@ class Element:
         assert backend is not None
         assert self._backend is None
         self._backend = backend
+
+
+class ElementBackendBase(abc.ABC):
+    
+    def __init__(self, element):
+        self._elem = element
+
+    @abc.abstractmethod
+    def get_parts(self):
+        pass
+
+    @abc.abstractmethod
+    def part_is_optional(self, part):
+        pass
+
+    @abc.abstractmethod
+    def part_get_container_part(self, part):
+        pass
+
+    @abc.abstractmethod
+    def part_get_last_update_time(self, part):
+        pass

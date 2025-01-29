@@ -27,6 +27,7 @@ import glob
 import json
 from datetime import datetime
 from ._util import Util
+from ._elem import ElementBackendBase
 
 
 class LocalStorage:
@@ -103,10 +104,10 @@ class LocalStorage:
         return ret
 
 
-class ElementBackendForLocalStorage:
+class LocalStorageDefaultElementBackend(ElementBackendBase):
 
     def __init__(self, element):
-        self._elem = element
+        super().__init__(element)
         self._path = None
 
     @property

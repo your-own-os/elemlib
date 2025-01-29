@@ -21,7 +21,10 @@
 # THE SOFTWARE.
 
 
+import os
 import abc
+from ._util import Util
+from ._elem import ElementBackendBase
 
 
 class Repository:
@@ -39,8 +42,25 @@ class Repository:
         pass
 
 
-class ElementBackendForRepository(ElementBackendBase):
-    pass
+class RepositoryElementBackend(ElementBackendBase):
+
+    def __init__(self, element):
+        super().__init__(element)
+
+    def get_parts(self):
+        assert False
+
+    def part_is_optional(self, part):
+        assert False
+
+    def part_get_container_part(self, part):
+        assert False
+
+    def part_get_last_update_time(self, part):
+        assert False
+
+    def part_get_path(self, part):
+        return os.path.join(self._elemPath, "part-%s" % (part))
 
 
 class DataSourceBase(abc.ABC):
