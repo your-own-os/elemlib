@@ -26,31 +26,69 @@ import abc
 from ._util import Util
 
 
-class ElementBase(abc.ABC):
+class Element:
+
+    class Part:
+
+        def __init__(self):
+            self._name = None
+            self._optional = None
+            self._containingPart = None
+            self._lastUpdateTime = None
+
+        @property
+        def name(self):
+            assert self._name is not None
+            return self._name
+
+        @property
+        def is_optional(self):
+            assert self._optional is not None
+            return self._optional
+
+        def get_containing_part(self):
+            # part should be separatable, but for some element or some data source, some parts are not separatable
+            # even optional part can be un-separatable, this is bad, but this is possible
+            assert self._containingPart is not None
+            return self._containingPart
+
+        def get_part_last_update_time(self):
+            assert self._lastUpdateTime is not None
+            return self._lastUpdateTime
+
+    def __init__(self, etype, edatabase, eindex):
+        self._etype = etype
+        self._edatabase = edatabase
+        self._eindex = eindex
+        self._parts = []
 
     @property
     def id(self):
-        return self.etype + "/" + self.edatabase + "/" + self.eindex
+        return self._etype + "/" + self._edatabase + "/" + self._eindex
 
-    @abc.abstractmethod
     @property
     def etype(self):
-        pass
+        return self._etype
 
-    @abc.abstractmethod
     @property
     def edatabase(self):
-        pass
+        return self._edatabase
 
-    @abc.abstractmethod
     @property
     def eindex(self):
-        pass
+        return self._eindex
 
-    @abc.abstractmethod
     @property
     def parts(self):
-        pass
+        return self._parts
+
+    def get_last_update_time(self):
+        ret = None
+        for p in self._parts:
+            ptime = p.get_last_update_time()
+            if ret is None or ptime > ret:
+                ret = ptime
+        return ret
 
 
 class LocalElementBase(ElementBase):
@@ -67,16 +105,12 @@ class LocalElementBase(ElementBase):
 
 class ElementPartBase(abc.ABC):
 
-    def __init__(self, element, name, is_optional, is_separatable):
+    def __init__(self, element, name, is_optional):
         self._element = element
 
         self._name = name
 
         self._optional = is_optional
-
-        # part should be separatable, but for some element or some data source, some parts are not separatable
-        # even optional part can be un-separatable, this is bad, but this is possible
-        self._separatable = is_separatable
 
     @property
     def name(self):
@@ -87,8 +121,10 @@ class ElementPartBase(abc.ABC):
         return self._optional
 
     @property
-    def is_separatable(self):
-        return self._separatable
+    def embedded_in(self):
+        # part should be separatable, but for some element or some data source, some parts are not separatable
+        # even optional part can be un-separatable, this is bad, but this is possible
+        pass
 
     @abc.abstractmethod
     @property

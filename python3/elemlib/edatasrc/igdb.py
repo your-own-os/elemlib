@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from .._edatasrc import DataSourceBase
+from .._erepo import DataSourceBase
 
 
 class DataSource(DataSourceBase):

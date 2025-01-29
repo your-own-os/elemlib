@@ -39,6 +39,10 @@ class Repository:
         pass
 
 
+class ElementBackendForRepository(ElementBackendBase):
+    pass
+
+
 class DataSourceBase(abc.ABC):
 
     PRIORITY_MIN = 0
