@@ -27,6 +27,7 @@ import glob
 import json
 import pathlib
 import fnmatch
+import functools
 from datetime import datetime
 from ._util import Util
 from ._handy import Handy
@@ -88,9 +89,18 @@ class Library:
         del self._dataSrcList
         del self._paths
 
+    @functools.cached
     @property
     def all_etypes(self):
-        return []
+        selfDir = os.path.dirname(os.path.realpath(__file__))
+        ret = []
+        for fn in os.listdir(os.path.join(selfDir, "etype")):
+            if fn == "__init__.py":
+                continue
+            if not fn.endswith(".py"):
+                continue
+            ret.append(fn[:-3])
+        return ret
 
     def get_last_sync_time(self, etype):
         self._loadLastSyncTime(etype)
