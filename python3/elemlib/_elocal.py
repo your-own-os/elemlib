@@ -214,7 +214,14 @@ class Library:
         return ret
 
     def cache_element(self, element_id, cacheOption):
-        pass
+        cloudElem = self.get_element(element_id)
+        assert cloudElem is not None
+
+        dstDir = os.path.join(self._paths[-1], element_id)
+        os.makedirs(dstDir, exist_ok=True)
+
+        for ds in self._dataSrcList:
+            ds.retrieve_element_data(element_id, dstDir, cacheOption)
 
     def remove_cached_element(self, element_id):
         # remove element directory
