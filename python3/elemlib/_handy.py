@@ -38,7 +38,7 @@ class ConfigError(Exception):
     pass
 
 
-class RepoError(Exception):
+class SyncError(Exception):
     pass
 
 

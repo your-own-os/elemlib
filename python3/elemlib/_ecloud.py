@@ -52,15 +52,24 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
+    @property
+    def supported_etypes(self):
+        pass
+
+    @abc.abstractmethod
+    def get_last_update_time(self):
+        pass
+
+    @abc.abstractmethod
     def has_element(self, element_id):
         pass
 
     @abc.abstractmethod
-    def get_element(self, element_id):
+    def get_sync_info_for_element(self, element_id):
         pass
 
     @abc.abstractmethod
-    def get_elements(self, element_wildcard):
+    def get_sync_info_for_elements(self, element_wildcard):
         pass
 
 

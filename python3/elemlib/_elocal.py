@@ -30,7 +30,7 @@ import fnmatch
 import functools
 from datetime import datetime
 from ._util import Util
-from ._handy import Handy
+from ._handy import Handy, SyncError
 from ._ebase import Element, ElementBackendBase
 from ._ecloud import ElementBackend
 
@@ -114,12 +114,42 @@ class Library:
         return self._lastSyncTime[etype]
 
     def is_sync_needed(self, etype):
-        pass
+        self._loadLastSyncTime(etype)
+
+        if self._lastSyncTime[etype] is None:
+            return True
+
+        for ds in self._dataSrcList:
+            if etype in ds.supported_etypes:
+                if ds.get_last_update_time() > self._lastSyncTime[etype]:
+                    return True
+
+        return False
 
     def sync(self, etype):
+        if not self.is_sync_needed(etype):
+            return
 
+        self._syncInfo[etype] = {}
+        self._lastSyncTime[etype] = datetime.min
+        for ds in self._dataSrcList:
+            if etype not in ds.supported_etypes:
+                continue
+            self._lastSyncTime[etype] = max(self._lastSyncTime[etype], ds.get_last_update_time())
+            for elementId, syncInfo in ds.get_sync_info_for_elements(etype + "/*/*"):
+                et, ed, ei = Handy.splitElementWildcardOrId(elementId)
+                if (ed, ei) not in self._syncInfo[etype]:
+                    self._syncInfo[etype][(ed, ei)] = syncInfo
+                else:
+                    # check syncInfo is compatible
+                    oldSyncInfo = self._syncInfo[etype][(ed, ei)]
+                    if oldSyncInfo["backend-class"] != syncInfo["backend-class"]:
+                        raise SyncError("data source(s) contains incompatible information for element %s" % (elementId))
+                    # FIXME: more checks, merge parts
 
-        self._saveLastSyncTime()
+        # record last sync time
+        syncTimeFile = os.path.join(self._paths[-1], etype, ".sync-time")
+        pathlib.Path(syncTimeFile).write_text(self._lastSyncTime[etype].strftime("%Y-%m-%d %H:%M:%S"))
 
     def get_element(self, element_id):
         etype, edatabase, eindex = Handy.splitElementWildcardOrId(element_id)
@@ -190,13 +220,14 @@ class Library:
     def _loadLastSyncTime(self, etype):
         if etype in self._lastSyncTime:
             return
-        syncTimeFile = os.path.join(self._path[-1], etype, ".sync-time")
-        self._lastSyncTime[etype] = self.__readSyncTime(syncTimeFile)
 
-    def _saveLastSyncTime(self, etype):
-        syncTimeFile = os.path.join(self._paths[-1], etype, ".sync-time")
-        self._lastSyncTime[etype] = datetime.now()
-        pathlib.Path(syncTimeFile).write_text(self._lastSyncTime[etype].strftime("%Y-%m-%d %H:%M:%S"))
+        # sync time in the latest storage directory is the latest one
+        # fallback to parent storage directory if neccessary
+        for p in reversed(self._paths):
+            syncTimeFile = os.path.join(p, etype, ".sync-time")
+            self._lastSyncTime[etype] = self.__readSyncTime(syncTimeFile)
+            if self._lastSyncTime[etype] is not None:
+                break
 
     def _loadSyncInfo(self, etype):
         if etype not in self._syncInfo:
