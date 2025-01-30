@@ -72,6 +72,10 @@ class DataSourceBase(abc.ABC):
     def get_sync_info_for_elements(self, element_wildcard):
         pass
 
+    @abc.abstractmethod
+    def retrieve_element_files(self, element_id, dst_dir, part=None):
+        pass
+
 
 class ElementBackend(ElementBackendBase):
 
