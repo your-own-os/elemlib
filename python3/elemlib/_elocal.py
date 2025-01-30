@@ -130,23 +130,28 @@ class Library:
         if not self.is_sync_needed(etype):
             return
 
-        self._syncInfo[etype] = {}
         self._lastSyncTime[etype] = datetime.min
+        self._syncInfo[etype] = {}
+
         for ds in self._dataSrcList:
             if etype not in ds.supported_etypes:
                 continue
+
             self._lastSyncTime[etype] = max(self._lastSyncTime[etype], ds.get_last_update_time())
+
             for elementId, syncInfo in ds.get_sync_info_for_elements(etype + "/*/*"):
                 et, ed, ei = Handy.splitElementWildcardOrId(elementId)
                 assert et == etype
+
                 if (ed, ei) not in self._syncInfo[etype]:
                     self._syncInfo[etype][(ed, ei)] = syncInfo
-                else:
-                    # check syncInfo is compatible
-                    oldSyncInfo = self._syncInfo[etype][(ed, ei)]
-                    if oldSyncInfo["backend-class"] != syncInfo["backend-class"]:
-                        raise SyncError("data source(s) contains incompatible information for element %s" % (elementId))
-                    # FIXME: more checks, merge parts
+                    continue
+
+                # check syncInfo compatiblility
+                oldSyncInfo = self._syncInfo[etype][(ed, ei)]
+                if oldSyncInfo["backend-class"] != syncInfo["backend-class"]:
+                    raise SyncError("data source(s) contains incompatible information for element %s" % (elementId))
+                # FIXME: more checks, merge parts
 
         # record last sync time
         syncTimeFile = os.path.join(self._paths[-1], etype, ".sync-time")
