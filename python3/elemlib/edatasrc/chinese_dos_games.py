@@ -24,27 +24,44 @@
 import os
 import json
 from datetime import datetime
-from retrowh import GameInfo, GameFileInfo
-from retrowh import EwProvider, ProviderNotSynchronized, BadProviderContent, GameNotInProvider
+from .._ecloud import DataSourceBase
 
 
-class ProviderImpl(EwProvider):
+class DataSource(DataSourceBase):
 
     @property
     def name(self):
         return "chinese-dos-games"
 
     @property
+    def description(self):
+        return ""
+
+    @property
+    def homepage(self):
+        return "https://dos.lol"
+
+    @property
     def priority(self):
         return self.PRIORITY_DEFAULT
 
     @property
-    def supported_element_types(self):
-        return ["retro-game"]
+    def supported_etypes(self):
+        return ["game-data"]
 
     @property
-    def last_sync_datetime(self):
+    def get_last_update_time(self):
         return datetime.min
+
+    def get_sync_info_for_elements(self, etype):
+        pass
+
+    def retrieve_element_data(self, element_id, dst_dir, cache_option):
+        pass
+
+
+
+
 
     def sync(self, common):
         repoDir = os.path.join(common.cache_dir, "repo")
