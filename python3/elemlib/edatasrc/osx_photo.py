@@ -87,6 +87,3 @@ class ProviderImpl(EwProvider):
 
     def is_sync_aged(self, common):
         return False
-
-    def cache_element(self, common, element, cache_level):
-        common.default_action(element)

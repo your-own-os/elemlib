@@ -62,7 +62,7 @@ class ProviderImpl(EwProvider):
     def get_last_sync_datetime(self):
         pass
 
-    def query_elements(self, common, element_type, query):
+    def get_elements(self, common, element_type, query):
         pass
 
     def supplement_elements(self, common, element_type, elements):

@@ -42,17 +42,8 @@ class DataSource(DataSourceBase):
     def priority(self):
         return self.PRIORITY_MAX
 
-    def has_element(self, element_id):
-        pass
-
     def get_element(self, element_id):
         pass
 
-    def query_elements(self, query):
-        pass
-
-    def query_element(self, query):
-        pass
-
-    def cache_element(self, element, element_storage, cache_option):
+    def get_elements(self, query):
         pass
