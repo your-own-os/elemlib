@@ -74,21 +74,20 @@ class Library:
         self._lastSyncTime = {}
         self._syncInfo = {}
 
-        # clear old sync info in my directory
+        # clear old sync info files for every etype in my directory
         for etype in self.all_etypes:
-            syncTimeFile = os.path.join(self._paths[-1], etype, ".sync-time")
             syncInfoFile = os.path.join(self._paths[-1], etype, ".sync-info")
-            if os.path.exists(syncTimeFile):
-                lastSyncTime = datetime.strptime(pathlib.Path(syncTimeFile).read_text(), "%Y-%m-%d %H:%M:%S")
+            syncTimeFile = os.path.join(self._paths[-1], etype, ".sync-time")
+            lastSyncTime = self.__readSyncTime(syncTimeFile)
+            if lastSyncTime is not None:
                 for p in self._paths[:-1]:
                     syncTimeFile2 = os.path.join(p, etype, ".sync-time")
-                    if os.path.exists(syncTimeFile2):
-                        lastSyncTime2 = datetime.strptime(pathlib.Path(syncTimeFile2).read_text(), "%Y-%m-%d %H:%M:%S")
-                        if lastSyncTime2 >= lastSyncTime:
-                            Util.forceDelete(syncInfoFile)
-                            Util.forceDelete(syncTimeFile)
-                            break
+                    lastSyncTime2 = self.__readSyncTime(syncTimeFile2)
+                    if lastSyncTime2 is not None and lastSyncTime2 >= lastSyncTime:
+                        Util.forceDelete(syncInfoFile, syncTimeFile)
+                        break
             else:
+                # ensure that directory is totally clear
                 Util.forceDelete(syncInfoFile)
 
     def dispose(self):
@@ -160,7 +159,7 @@ class Library:
 
     def get_cached_elements(self, element_wildcard, cache_option=None):
         ret = []
-        for fullfn in glob.glob(Util.forceDelete(os.path.join(self._paths[-1], element_wildcard))):
+        for fullfn in glob.glob(os.path.join(self._paths[-1], element_wildcard)):
             element_id = fullfn.replace(self._paths[-1] + "/", "")
             e = Element(*Handy.splitElementWildcardOrId(element_id))
             e._attach_backend(ElementBackend(e, fullfn))
@@ -189,13 +188,10 @@ class Library:
         self.dispose()
 
     def _loadLastSyncTime(self, etype):
-        if etype not in self._lastSyncTime:
-            try:
-                syncTimeFile = os.path.join(self._paths[-1], etype, ".sync-time")
-                buf = pathlib.Path(syncTimeFile).read_text()
-                self._lastSyncTime[etype] = datetime.strptime(buf, "%Y-%m-%d %H:%M:%S")
-            except FileNotFoundError:
-                self._lastSyncTime[etype] = None
+        if etype in self._lastSyncTime:
+            return
+        syncTimeFile = os.path.join(self._path[-1], etype, ".sync-time")
+        self._lastSyncTime[etype] = self.__readSyncTime(syncTimeFile)
 
     def _saveLastSyncTime(self, etype):
         syncTimeFile = os.path.join(self._paths[-1], etype, ".sync-time")
@@ -210,6 +206,13 @@ class Library:
                     self._syncInfo[etype] = json.load(f)
             except FileNotFoundError:
                 self._syncInfo[etype] = {}
+
+    def __readSyncTime(self, syncTimeFile):
+        try:
+            buf = pathlib.Path(syncTimeFile).read_text()
+            return datetime.strptime(buf, "%Y-%m-%d %H:%M:%S")
+        except FileNotFoundError:
+            return None
 
 
 class CachedElementBackendBasic(ElementBackendBase):
