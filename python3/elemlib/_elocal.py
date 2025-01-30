@@ -294,32 +294,66 @@ class CachedElementBackendBasic(ElementBackendBase):
         return self._info["last-update-time"]
 
 
-class CachedElementBackendWithParts(ElementBackendBase):
+class CachedElementBackendSplittable(ElementBackendBase):
 
     def __init__(self, element, element_path):
         super().__init__(element)
+
         self._path = element_path
+
+        self._info = None
+        if True:
+            # load self._info
+            with open(os.path.join(element_path, ".element-info")) as f:
+                self._info = json.load(f)
+        if True:
+            # check self._info
+            for p in self._info["parts"]:
+                bOptional = self._info["parts"][p].get("optional", False)
+                p2 = self._info["parts"][p].get("container-part", None)
+                assert isinstance(p, str)
+                assert isinstance(bOptional, bool)
+                if p2 is None:
+                    assert "last-update-time" in self._info["parts"][p]
+                else:
+                    assert "container-part" not in self._info["parts"][p2]
+                    if not bOptional:
+                        assert not self._info["parts"][p2].get("optional", False)
 
     @property
     def path(self):
         return self._path
 
     def get_parts(self):
-        return os.listdir(self._path)
+        return list(self._info["parts"].keys())
 
     def part_is_optional(self, part):
-        assert False
+        return self._info["parts"][part].get("optional", False)
 
     def part_get_container_part(self, part):
-        assert False
+        return self._info["parts"][part].get("container-part", None)
 
     def part_get_last_update_time(self, part):
-        assert False
+        part2 = self._info["parts"][part].get("container-part", None)
+        if part2 is not None:
+            part = part2
+        return self._info["parts"][part]["last-update-time"]
 
     def part_get_path(self, part):
+        part2 = self._info["parts"][part].get("container-part", None)
+        if part2 is not None:
+            part = part2
         return os.path.join(self._path, "part-%s" % (part))
 
     def part_remove(self, part):
-        assert self._elem.part_is_optional(part)
-        assert self._elem.part_get_container_part(part) is None
+        assert self.part_is_optional(part)
+        assert self.part_get_container_part(part) is None
+
+        # delete part files
         Util.forceDelete(self.part_get_path(part))
+
+        # delete parts in self._info
+        del self._info["parts"][part]
+        for p in list(self._info["parts"].keys()):
+            if self._info["parts"][p].get("container-part", None) == part:
+                del self._info["parts"][p]
