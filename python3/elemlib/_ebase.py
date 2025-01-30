@@ -95,7 +95,7 @@ class ElementTypeSpecBase(abc.ABC):
 
 
 class ElementBackendBase(abc.ABC):
-    
+
     def __init__(self, element):
         self._elem = element
 

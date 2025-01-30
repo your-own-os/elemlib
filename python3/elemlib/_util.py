@@ -25,6 +25,7 @@ import os
 import re
 import glob
 import time
+import shutil
 import pathlib
 import subprocess
 
@@ -43,50 +44,6 @@ class Util:
             os.remove(path)             # other type of file, such as device node
         else:
             pass                        # path does not exist, do nothing
-
-    @staticmethod
-    def globDirRecursively(dirpath, excludeSelf=False):
-        # glob.glob("/a/**", recursive=True) returns ["/a/", "/a/a", "/a/a/a", ...]
-        # the first element sucks, normalize it
-        ret = glob.glob(os.path.join(dirpath, "**"), recursive=True)
-        assert ret[0] == dirpath + "/"
-        if excludeSelf:
-            ret.pop(0)
-        else:
-            ret[0] = dirpath
-        return ret
-
-    @staticmethod
-    def getBlkDevUuid(devPath):
-        """UUID is also called FS-UUID, PARTUUID is another thing"""
-
-        ret = Util.cmdCall("/sbin/blkid", devPath)
-        m = re.search("UUID=\"(\\S*)\"", ret, re.M)
-        return m.group(1)
-
-    @staticmethod
-    def getBlkDevByUuid(uuid):
-        path = os.path.join("/dev", "disk", "by-uuid", uuid)
-        if not os.path.exists(path):
-            return None
-        return os.path.realpath(path)
-
-    @staticmethod
-    def getDiskId(devPath):
-        for fn in os.listdir("/dev/disk/by-id"):
-            fullfn = os.path.join("/dev/disk/by-id", fn)
-            if os.path.realpath(fullfn) == devPath:
-                return fn
-        assert False
-
-    @staticmethod
-    def getDiskById(diskId):
-        path = os.path.join("/dev", "disk", "by-id", diskId)
-        path = os.path.realpath(path)
-        if path.startswith("/dev/disk"):
-            return None
-        else:
-            return path
 
     @staticmethod
     def splitToTuple(s, d, count):

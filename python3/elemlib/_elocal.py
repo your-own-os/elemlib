@@ -25,6 +25,7 @@ import os
 import enum
 import glob
 import json
+import pathlib
 import fnmatch
 from datetime import datetime
 from ._util import Util
@@ -92,14 +93,7 @@ class Library:
         return []
 
     def get_last_sync_time(self, etype):
-        if etype not in self._lastSyncTime:
-            syncTimeFile = os.path.join(self._paths[-1], etype, "__sync_time__.json")
-            try:
-                with open(syncTimeFile, "r") as f:
-                    data = json.load(f)
-                    self._lastSyncTime[etype] = datetime.strptime(data["data"], "%Y-%m-%d %H:%M:%S")
-            except FileNotFoundError:
-                self._lastSyncTime[etype] = None
+        self._loadLastSyncTime(etype)
         return self._lastSyncTime[etype]
 
     def is_sync_needed(self, etype):
@@ -108,10 +102,7 @@ class Library:
     def sync(self, etype):
 
 
-
-        syncTimeFile = os.path.join(self._paths[-1], etype, "__sync_time__.json")
-        with open(syncTimeFile, "w") as f:
-            json.dump({"data": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}, f)
+        self._saveLastSyncTime()
 
     def get_element(self, element_id):
         etype, edatabase, eindex = Handy.splitElementWildcardOrId(element_id)
@@ -177,16 +168,28 @@ class Library:
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.dispose()
 
-    def _loadSyncInfo(self, etype):
-        if etype in self._syncInfo:
-            return
+    def _loadLastSyncTime(self, etype):
+        if etype not in self._lastSyncTime:
+            try:
+                syncTimeFile = os.path.join(self._paths[-1], etype, ".sync-time")
+                buf = pathlib.Path(syncTimeFile).read_text()
+                self._lastSyncTime[etype] = datetime.strptime(buf, "%Y-%m-%d %H:%M:%S")
+            except FileNotFoundError:
+                self._lastSyncTime[etype] = None
 
-        syncInfoFile = os.path.join(self._paths[-1], etype, "__sync_info__.json")
-        try:
-            with open(syncInfoFile, "r") as f:
-                self._syncInfo[etype] = json.load(f)
-        except FileNotFoundError:
-            self._syncInfo[etype] = {}
+    def _saveLastSyncTime(self, etype):
+        syncTimeFile = os.path.join(self._paths[-1], etype, ".sync-time")
+        self._lastSyncTime[etype] = datetime.now()
+        pathlib.Path(syncTimeFile).write_text(self._lastSyncTime[etype].strftime("%Y-%m-%d %H:%M:%S"))
+
+    def _loadSyncInfo(self, etype):
+        if etype not in self._syncInfo:
+            try:
+                syncInfoFile = os.path.join(self._paths[-1], etype, ".sync-info")
+                with open(syncInfoFile, "r") as f:
+                    self._syncInfo[etype] = json.load(f)
+            except FileNotFoundError:
+                self._syncInfo[etype] = {}
 
 
 class CachedElementDefaultBackend(ElementBackendBase):

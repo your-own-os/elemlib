@@ -27,6 +27,7 @@ import glob
 import time
 import pathlib
 import subprocess
+from ._util import Util
 
 
 class RunningEnvironmentError(Exception):
@@ -59,12 +60,8 @@ class Handy:
     def splitElementWildcardOrId(element_wildcard_or_element_id):
         assert "**" not in element_wildcard_or_element_id
         assert "?" not in element_wildcard_or_element_id
-        ret = element_wildcard_or_element_id.split("/")
-        assert len(ret) == 3
-        return ret
+        return Util.splitToTuple(element_wildcard_or_element_id, "/", 3)
 
     @staticmethod
     def getElementObject(type_name, element_dir):
         pass
-
-
