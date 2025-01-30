@@ -267,7 +267,7 @@ class CachedElementBackendBasic(ElementBackendBase):
 
     def get_last_update_time(self):
         try:
-            syncTimeFile = os.path.join(self._path, ".last-update-time")
+            syncTimeFile = os.path.join(self._path, ".update-time")
             buf = pathlib.Path(syncTimeFile).read_text()
             return datetime.strptime(buf, "%Y-%m-%d %H:%M:%S")
         except FileNotFoundError:
@@ -296,9 +296,6 @@ class CachedElementBackendWithParts(ElementBackendBase):
     def path(self):
         return self._path
 
-    def update(self):
-        assert False
-
     def get_last_update_time(self):
         ret = None
         for p in self.get_parts():
@@ -321,9 +318,6 @@ class CachedElementBackendWithParts(ElementBackendBase):
 
     def part_get_path(self, part):
         return os.path.join(self._path, "part-%s" % (part))
-
-    def part_update(self, part):
-        assert False
 
     def part_remove(self, part):
         assert self._elem.part_is_optional(part)

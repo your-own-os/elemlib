@@ -61,10 +61,6 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def has_element(self, element_id):
-        pass
-
-    @abc.abstractmethod
     def get_sync_info_for_element(self, element_id):
         pass
 
@@ -73,7 +69,7 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def retrieve_element_files(self, element_id, dst_dir, part=None):
+    def retrieve_element_data(self, element_id, dst_dir, cache_option):
         pass
 
 
