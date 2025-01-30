@@ -349,7 +349,7 @@ class CachedElementBackendSplittable(ElementBackendBase):
         assert self.part_is_optional(part)
         assert self.part_get_container_part(part) is None
 
-        # delete part files
+        # delete part directory
         Util.forceDelete(self.part_get_path(part))
 
         # delete parts in self._info
