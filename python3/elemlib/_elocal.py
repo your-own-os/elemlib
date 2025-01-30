@@ -138,6 +138,7 @@ class Library:
             self._lastSyncTime[etype] = max(self._lastSyncTime[etype], ds.get_last_update_time())
             for elementId, syncInfo in ds.get_sync_info_for_elements(etype + "/*/*"):
                 et, ed, ei = Handy.splitElementWildcardOrId(elementId)
+                assert et == etype
                 if (ed, ei) not in self._syncInfo[etype]:
                     self._syncInfo[etype][(ed, ei)] = syncInfo
                 else:
