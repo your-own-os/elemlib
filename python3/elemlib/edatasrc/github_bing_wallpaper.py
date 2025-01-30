@@ -45,8 +45,16 @@ class DataSource(DataSourceBase):
     def priority(self):
         return self.PRIORITY_DEFAULT
 
-    def get_element(self, element_id):
+    @property
+    def supported_etypes(self):
+        return ["wallpaper"]
+
+    @property
+    def get_last_update_time(self):
+        assert False
+
+    def get_sync_info_for_elements(self, etype):
         pass
 
-    def get_elements(self, query):
+    def retrieve_element_data(self, element_id, dst_dir, cache_option):
         pass
