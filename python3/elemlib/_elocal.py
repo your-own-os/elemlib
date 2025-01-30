@@ -145,6 +145,8 @@ class Library:
 
                 if (ed, ei) not in self._syncInfo[etype]:
                     self._syncInfo[etype][(ed, ei)] = syncInfo
+                    for v in syncInfo["parts"].values():
+                        v["data-source"] = ds.name
                     continue
 
                 # check syncInfo compatiblility
@@ -158,9 +160,12 @@ class Library:
                     else:
                         # merge parts
                         oldSyncInfo["parts"][p] = syncInfo["parts"][p]
+                        oldSyncInfo["parts"][p]["data-source"] = ds.name
 
-        # record last sync time
+        # save sync info and sync time
+        syncInfoFile = os.path.join(self._paths[-1], etype, ".sync-info")
         syncTimeFile = os.path.join(self._paths[-1], etype, ".sync-time")
+        pathlib.Path(syncInfoFile).write_text(json.dumps(self._syncInfo[etype], indent=4))  # FIXME: change to xz compressed file
         pathlib.Path(syncTimeFile).write_text(self._lastSyncTime[etype].strftime("%Y-%m-%d %H:%M:%S"))
 
     def get_element(self, element_id):
@@ -202,7 +207,7 @@ class Library:
     def get_cached_elements(self, element_wildcard, cache_option=None):
         ret = []
         for fullfn in glob.glob(os.path.join(self._paths[-1], element_wildcard)):
-            element_id = fullfn.replace(self._paths[-1] + "/", "")
+            element_id = fullfn.replace(self._paths[-1] + "/", "", 1)
             e = Element(*Handy.splitElementWildcardOrId(element_id))
             e._attach_backend(ElementBackend(e, fullfn))
             ret.append(e)
