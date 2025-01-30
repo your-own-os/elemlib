@@ -112,55 +112,6 @@ class ProviderImpl(EwProvider):
         return ret
 
 
-class Util:
-
-    @staticmethod
-    def gitPull(url, path):
-        if os.path.exists(path):
-            for fullfn in glob.glob(os.path.join(path, ".git", "**", "*.lock"), recursive=True):
-                # FIXME:
-                # should detect if this lock file is currently occupied by a git process?
-                # git simply creates a plain file, or creates a real lock file?
-                Util.force_rm(fullfn)
-            subprocess.run(["git", "-C", path, "reset", "-q", "--hard"])  # revert any modifications
-            subprocess.run(["git", "-C", path, "clean", "-q", "-xfd"])    # delete untracked files
-            with TempChdir(path):
-                subprocess.run(["/usr/libexec/robust_layer/git", "pull", "-q"])
-        else:
-            # FIXME: check url
-            subprocess.run(["git", "clone", "-q", url, path])
-
-    @staticmethod
-    def force_rm(path):
-        if os.path.islink(path):
-            os.remove(path)
-        elif os.path.isfile(path):
-            os.remove(path)
-        elif os.path.isdir(path):
-            shutil.rmtree(path)
-        elif os.path.lexists(path):
-            os.remove(path)             # other type of file, such as device node
-        else:
-            pass                        # path does not exist, do nothing
-
-
-class TempChdir:
-
-    def __init__(self, dirname):
-        self.olddir = os.getcwd()
-        os.chdir(dirname)
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, type, value, traceback):
-        os.chdir(self.olddir)
-
-
-
-
-
-
 
 
 

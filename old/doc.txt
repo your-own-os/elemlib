@@ -1,0 +1,26 @@
+full rom list should be part of romwh package or be downloaded (and maybe cached) in local host.
+admin installs rom (into /var/lib) from rom list, users can only play roms which is installed by admin.
+
+installing rom does not neccessarily mean that the rom files must be downloaded, rom files can be recorded as URL.
+installed roms should be recorded in multiple index files that are compatible to game playing applications. 
+there can be multiple URLs in index file (according to game-playing-app's capability). if the games are downloaded, then filepath or file:// should be used in index files or http:// etc. should be used.
+
+
+No install/uninstall, Only permit/deny, permit/deny can have wildcards.
+deny all by default.
+
+No sync, only update, update can: sync provider data, install element, uninstallelement.
+
+
+
+
+query language (mongodb):
+1. https://github.com/kapouille/mongoquery
+for convinence
+1. https://github.com/alonho/pql
+
+
+query language (sql):
+1. None
+for convinence
+1. https://github.com/kayak/pypika

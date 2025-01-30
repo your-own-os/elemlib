@@ -61,7 +61,3 @@ class Handy:
         assert "**" not in element_wildcard_or_element_id
         assert "?" not in element_wildcard_or_element_id
         return Util.splitToTuple(element_wildcard_or_element_id, "/", 3)
-
-    @staticmethod
-    def getElementObject(type_name, element_dir):
-        pass
