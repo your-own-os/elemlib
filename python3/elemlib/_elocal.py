@@ -156,6 +156,7 @@ class Library:
                         if syncInfo["parts"][p] != oldSyncInfo["parts"][p]:
                             raise SyncError("data source(s) contains incompatible information for element %s" % (elementId))
                     else:
+                        # merge parts
                         oldSyncInfo["parts"][p] = syncInfo["parts"][p]
 
         # record last sync time
