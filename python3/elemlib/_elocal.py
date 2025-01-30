@@ -99,7 +99,7 @@ class Library:
                 continue
             if not fn.endswith(".py"):
                 continue
-            ret.append(fn[:-3])
+            ret.append(fn[:-3].replace("_", "-"))
         return ret
 
     def get_last_sync_time(self, etype):
