@@ -21,7 +21,6 @@
 # THE SOFTWARE.
 
 
-import os
 import abc
 from ._ebase import ElementBackendBase
 
@@ -78,10 +77,13 @@ class ElementBackend(ElementBackendBase):
         return self._syncInfo["parts"][part].get("optional", False)
 
     def part_get_container_part(self, part):
-        return self._syncInfo["parts"][part].get("container_part", None)
+        return self._syncInfo["parts"][part].get("container-part", None)
 
     def part_get_last_update_time(self, part):
-        return self._syncInfo["parts"][part]["last_update_time"]
+        return self._syncInfo["parts"][part]["last-update-time"]
 
     def get_cached_backend_class(self):
-        return self._syncInfo.get("backend_class", "_elocal.CachedElementDefaultBackend")
+        if len(self.get_parts()) == 0:
+            return self._syncInfo.get("backend-class", "_elocal.CachedElementBackendBasic")
+        else:
+            return self._syncInfo.get("backend-class", "_elocal.CachedElementBackendWithParts")
