@@ -74,14 +74,22 @@ class Library:
         self._lastSyncTime = {}
         self._syncInfo = {}
 
-        # clear my directory
-        fullfn = os.path.join(self._paths[-1], etype)
-        for edatabase in os.listdir(fullfn):
-            fullfn = os.path.join(fullfn, edatabase)
-            for eindex in os.listdir(fullfn):
-                fullfn = os.path.join(fullfn, eindex)
-                for fullfn in glob.glob(os.path.join(fullfn, "part-*")):
-                    pass
+        # clear old sync info in my directory
+        for etype in self.all_etypes:
+            syncTimeFile = os.path.join(self._paths[-1], etype, ".sync-time")
+            syncInfoFile = os.path.join(self._paths[-1], etype, ".sync-info")
+            if os.path.exists(syncTimeFile):
+                lastSyncTime = datetime.strptime(pathlib.Path(syncTimeFile).read_text(), "%Y-%m-%d %H:%M:%S")
+                for p in self._paths[:-1]:
+                    syncTimeFile2 = os.path.join(p, etype, ".sync-time")
+                    if os.path.exists(syncTimeFile2):
+                        lastSyncTime2 = datetime.strptime(pathlib.Path(syncTimeFile2).read_text(), "%Y-%m-%d %H:%M:%S")
+                        if lastSyncTime2 >= lastSyncTime:
+                            Util.forceDelete(syncInfoFile)
+                            Util.forceDelete(syncTimeFile)
+                            break
+            else:
+                Util.forceDelete(syncInfoFile)
 
     def dispose(self):
         del self._syncInfo
