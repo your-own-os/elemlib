@@ -49,7 +49,12 @@ class Element:
         return self._eindex
 
     def get_last_update_time(self):
-        return self._backend.get_last_update_time()
+        ret = None
+        for p in self.get_parts():
+            ptime = self._backend.part_get_last_update_time(p)
+            if ret is None or ptime > ret:
+                ret = ptime
+        return ret
 
     def get_parts(self):
         return self._backend.get_parts()
@@ -95,10 +100,6 @@ class ElementBackendBase(abc.ABC):
         self._elem = element
 
     @abc.abstractmethod
-    def get_last_update_time(self):
-        pass
-
-    @abc.abstractmethod
     def get_parts(self):
         pass
 
@@ -108,6 +109,10 @@ class ElementBackendBase(abc.ABC):
 
     @abc.abstractmethod
     def part_get_container_part(self, part):
+        pass
+
+    @abc.abstractmethod
+    def part_get_path(self, part):
         pass
 
     @abc.abstractmethod

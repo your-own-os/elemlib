@@ -92,7 +92,4 @@ class ElementBackend(ElementBackendBase):
         return self._syncInfo["parts"][part]["last-update-time"]
 
     def get_cached_backend_class(self):
-        if len(self.get_parts()) == 0:
-            return self._syncInfo.get("backend-class", "_elocal.CachedElementBackendBasic")
-        else:
-            return self._syncInfo.get("backend-class", "_elocal.CachedElementBackendWithParts")
+        return self._syncInfo.get("backend-class", "_elocal.CachedElementBackendBasic")

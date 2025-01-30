@@ -256,34 +256,42 @@ class CachedElementBackendBasic(ElementBackendBase):
 
     def __init__(self, element, element_path):
         super().__init__(element)
+
         self._path = element_path
+
+        self._info = None
+        if True:
+            # load self._info
+            with open(os.path.join(element_path, ".element-info")) as f:
+                self._info = json.load(f)
+        if True:
+            # check self._info
+            for p in self._info["parts"]:
+                assert isinstance(p, str)
+                assert isinstance(self._info["parts"][p].get("optional", False), bool)
+            assert "last-update-time" in self._info
+            assert len([p for p, v in self._info["parts"] if v.get("container-part", None) is None]) == 1
 
     @property
     def path(self):
         return self._path
 
-    def update(self):
-        assert False
-
-    def get_last_update_time(self):
-        try:
-            syncTimeFile = os.path.join(self._path, ".update-time")
-            buf = pathlib.Path(syncTimeFile).read_text()
-            return datetime.strptime(buf, "%Y-%m-%d %H:%M:%S")
-        except FileNotFoundError:
-            return None
-
     def get_parts(self):
-        return []
+        return list(self._info["parts"].keys())
 
     def part_is_optional(self, part):
-        assert False
+        return self._info["parts"][part].get("optional", False)
 
     def part_get_container_part(self, part):
-        assert False
+        return self._info["parts"][part].get("container-part", None)
+
+    def part_get_path(self, part):
+        assert part in self._info["parts"]
+        return self._path
 
     def part_get_last_update_time(self, part):
-        assert False
+        assert part in self._info["parts"]
+        return self._info["last-update-time"]
 
 
 class CachedElementBackendWithParts(ElementBackendBase):
@@ -295,14 +303,6 @@ class CachedElementBackendWithParts(ElementBackendBase):
     @property
     def path(self):
         return self._path
-
-    def get_last_update_time(self):
-        ret = None
-        for p in self.get_parts():
-            ptime = p.get_last_update_time()
-            if ret is None or ptime > ret:
-                ret = ptime
-        return ret
 
     def get_parts(self):
         return os.listdir(self._path)
