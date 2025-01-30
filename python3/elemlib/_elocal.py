@@ -149,9 +149,14 @@ class Library:
 
                 # check syncInfo compatiblility
                 oldSyncInfo = self._syncInfo[etype][(ed, ei)]
-                if oldSyncInfo["backend-class"] != syncInfo["backend-class"]:
+                if syncInfo["backend-class"] != oldSyncInfo["backend-class"]:
                     raise SyncError("data source(s) contains incompatible information for element %s" % (elementId))
-                # FIXME: more checks, merge parts
+                for p in syncInfo["parts"]:
+                    if p in oldSyncInfo["parts"]:
+                        if syncInfo["parts"][p] != oldSyncInfo["parts"][p]:
+                            raise SyncError("data source(s) contains incompatible information for element %s" % (elementId))
+                    else:
+                        oldSyncInfo["parts"][p] = syncInfo["parts"][p]
 
         # record last sync time
         syncTimeFile = os.path.join(self._paths[-1], etype, ".sync-time")
@@ -352,7 +357,7 @@ class CachedElementBackendSplittable(ElementBackendBase):
         # delete part directory
         Util.forceDelete(self.part_get_path(part))
 
-        # delete parts in self._info
+        # delete part and contained parts in self._info
         del self._info["parts"][part]
         for p in list(self._info["parts"].keys()):
             if self._info["parts"][p].get("container-part", None) == part:
