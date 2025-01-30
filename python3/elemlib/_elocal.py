@@ -169,8 +169,10 @@ class Library:
 
         # remove edatabase directory if neccessary
         fullfn = os.path.dirname(fullfn)
-        if len(os.listdir(fullfn)) == 0:
-            os.rmdir(fullfn)
+        Util.removeEmptyDir(fullfn)
+
+        # don't remove etype directory
+        pass
 
     def __enter__(self):
         return self

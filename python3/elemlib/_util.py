@@ -45,6 +45,10 @@ class Util:
         else:
             pass                        # path does not exist, do nothing
 
+    def removeEmptyDir(path):
+        if len(os.listdir(path)) == 0:
+            os.rmdir(path)
+
     @staticmethod
     def splitToTuple(s, d, count):
         ret = s.split(d)
