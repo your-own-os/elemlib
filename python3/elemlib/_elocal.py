@@ -192,7 +192,7 @@ class Library:
                 self._syncInfo[etype] = {}
 
 
-class CachedElementDefaultBackend(ElementBackendBase):
+class CachedElementBackendBasic(ElementBackendBase):
 
     def __init__(self, element, element_path):
         super().__init__(element)
@@ -204,6 +204,48 @@ class CachedElementDefaultBackend(ElementBackendBase):
 
     def update(self):
         assert False
+
+    def get_last_update_time(self):
+        try:
+            syncTimeFile = os.path.join(self._path, ".last-update-time")
+            buf = pathlib.Path(syncTimeFile).read_text()
+            return datetime.strptime(buf, "%Y-%m-%d %H:%M:%S")
+        except FileNotFoundError:
+            return None
+
+    def get_parts(self):
+        return []
+
+    def part_is_optional(self, part):
+        assert False
+
+    def part_get_container_part(self, part):
+        assert False
+
+    def part_get_last_update_time(self, part):
+        assert False
+
+
+class CachedElementBackendWithParts(ElementBackendBase):
+
+    def __init__(self, element, element_path):
+        super().__init__(element)
+        self._path = element_path
+
+    @property
+    def path(self):
+        return self._path
+
+    def update(self):
+        assert False
+
+    def get_last_update_time(self):
+        ret = None
+        for p in self.get_parts():
+            ptime = p.get_last_update_time()
+            if ret is None or ptime > ret:
+                ret = ptime
+        return ret
 
     def get_parts(self):
         return os.listdir(self._path)

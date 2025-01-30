@@ -49,12 +49,7 @@ class Element:
         return self._eindex
 
     def get_last_update_time(self):
-        ret = None
-        for p in self.get_parts():
-            ptime = p.get_last_update_time()
-            if ret is None or ptime > ret:
-                ret = ptime
-        return ret
+        return self._backend.get_last_update_time()
 
     def get_parts(self):
         return self._backend.get_parts()
@@ -98,6 +93,10 @@ class ElementBackendBase(abc.ABC):
 
     def __init__(self, element):
         self._elem = element
+
+    @abc.abstractmethod
+    def get_last_update_time(self):
+        pass
 
     @abc.abstractmethod
     def get_parts(self):
