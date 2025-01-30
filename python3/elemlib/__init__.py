@@ -32,7 +32,6 @@ __author__ = "fpemud@sina.com (Fpemud)"
 __version__ = "0.0.1"
 
 
-from ._ebase import Element
 from ._ebase import CacheOption
-
-from ._elocal import Context
+from ._ebase import Element
+from ._elocal import Library

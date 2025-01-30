@@ -33,7 +33,7 @@ from ._ebase import Element, ElementBackendBase
 from ._ecloud import ElementBackend
 
 
-class Context:
+class Library:
 
     class PriviledgeLevel(enum.Enum):
         SYSTEM = enum.auto()
