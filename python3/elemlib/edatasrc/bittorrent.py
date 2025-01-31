@@ -39,7 +39,7 @@ class DataSource(DataSourceBase):
 
     @property
     def homepage(self):
-        return "mirror://bittorrent"
+        return ""
 
     @property
     def priority(self):
