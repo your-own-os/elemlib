@@ -45,6 +45,7 @@ class Library:
     def __init__(self, privilege_level):
         assert isinstance(privilege_level, self.PriviledgeLevel)
 
+        selfDir = os.path.dirname(os.path.realpath(__file__))
         systemDir = "/usr/share/elements"
         systemCacheDir = "/var/cache/elements"
         userCacheDir = os.path.expanduser("~/.cache/elements")
@@ -69,7 +70,12 @@ class Library:
             assert False
 
         self._dataSrcList = []
-        # FIXME: init this list
+        for fn in os.listdir(os.path.join(selfDir, "edatasrc")):
+            if fn == "__init__.py" or not fn.endswith(".py"):
+                continue
+            modname = fn[:-3]    # remove ".py" extension
+            exec("from .edatasrc.%s import DataSource" % (modname))
+            self._dataSrcList.append(eval("DataSource()"))
 
         self._lastSyncTime = {}
         self._syncInfo = {}
