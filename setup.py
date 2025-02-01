@@ -25,21 +25,18 @@ classif = [
 
 # Do setup
 setup(
-    name='iptvwh',
+    name='elmlib',
     version='0.0.1',
-    description='Retro Game Warehouse',
+    description="It's an element library, literally.",
     author='Fpemud',
     author_email='fpemud@sina.com',
     license='GPLv3 License',
     platforms='Linux',
     classifiers=classif,
-    url='http://github.com/your-own-os/iptvwh',
+    url='http://github.com/your-own-os/elemlib',
     download_url='',
-    packages=['iptvwh'],
+    packages=['elemlib'],
     package_dir={
-        'iptvwh': 'python3/iptvwh',
-    },
-    # package_data={
-    #     'iptvwh': ['kernel-config-rules/*', 'script-helpers/*', 'script-helpers/*/*'],
-    # },
+        'elemlib': 'python3/elemlib',
+    }
 )
