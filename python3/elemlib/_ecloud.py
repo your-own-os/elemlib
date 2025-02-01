@@ -31,28 +31,28 @@ class DataSourceBase(abc.ABC):
     PRIORITY_DEFAULT = 5000
     PRIORITY_MAX = 9999
 
-    @abc.abstractmethod
     @property
+    @abc.abstractmethod
     def name(self):
         pass
 
-    @abc.abstractmethod
     @property
+    @abc.abstractmethod
     def description(self):
         pass
 
-    @abc.abstractmethod
     @property
+    @abc.abstractmethod
     def homepage(self):
         pass
 
-    @abc.abstractmethod
     @property
+    @abc.abstractmethod
     def priority(self):
         pass
 
-    @abc.abstractmethod
     @property
+    @abc.abstractmethod
     def supported_etypes(self):
         pass
 
