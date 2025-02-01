@@ -78,18 +78,18 @@ class Element:
 
 class ElementTypeSpecBase(abc.ABC):
 
-    @abc.abstractmethod
     @staticmethod
+    @abc.abstractmethod
     def name():
         pass
 
-    @abc.abstractmethod
     @staticmethod
+    @abc.abstractmethod
     def edatabases():
         pass
 
-    @abc.abstractmethod
     @staticmethod
+    @abc.abstractmethod
     def std_edatabase_and_eindex(edatabase, eindex):
         pass
 
