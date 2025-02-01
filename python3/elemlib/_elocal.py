@@ -102,8 +102,8 @@ class Library:
         del self._dataSrcList
         del self._paths
 
-    @functools.cache
     @property
+    @functools.cache
     def all_etypes(self):
         selfDir = os.path.dirname(os.path.realpath(__file__))
         ret = []
