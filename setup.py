@@ -35,8 +35,14 @@ setup(
     classifiers=classif,
     url='http://github.com/your-own-os/elemlib',
     download_url='',
-    packages=['elemlib'],
+    packages=[
+        'elemlib',
+        'elemlib.edatasrc',
+        'elemlib.etype',
+    ],
     package_dir={
         'elemlib': 'python3/elemlib',
+        'elemlib.edatasrc': 'python3/elemlib/edatasrc',
+        'elemlib.etype': 'python3/elemlib/etype',
     }
 )
