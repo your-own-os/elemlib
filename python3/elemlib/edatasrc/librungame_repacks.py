@@ -23,6 +23,9 @@
 
 import os
 import json
+import mrget
+import ftplib
+import urllib
 from datetime import datetime
 from .._ecloud import DataSourceBase
 
@@ -35,7 +38,7 @@ class DataSource(DataSourceBase):
 
     @property
     def description(self):
-        return ""
+        return "Game Repacks for librungame"
 
     @property
     def homepage(self):
@@ -53,8 +56,23 @@ class DataSource(DataSourceBase):
     def get_last_update_time(self):
         return datetime.min
 
-    def get_sync_info_for_elements(self, etype):
-        pass
+    def get_sync_info(self, etype):
+        assert etype == "game-data"
+
+        ret = {}
+
+        def __proc(line):
+            ret[line.split()[-1]] = None
+
+        urlList = mrget.target_urls("mirror://librungame-repacks", protocols=["ftp"], max_count=3)
+        parsedUrl = urllib.parse.urlparse(urlList[0])
+        ftp = ftplib.FTP(parsedUrl.hostname, parsedUrl.port)
+        try:
+            ftp.login()
+            ftp.cwd(parsedUrl.path)
+            ftp.retrlines('LIST', __proc)
+        finally:
+            ftp.quit()
 
     def retrieve_element_data(self, element_id, dst_dir, cache_option):
         pass

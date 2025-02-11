@@ -61,7 +61,7 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def get_sync_info_for_elements(self, etype):
+    def get_sync_info(self, etype):
         pass
 
     @abc.abstractmethod
