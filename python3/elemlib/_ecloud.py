@@ -65,7 +65,7 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def retrieve_element_data(self, element_id, dst_dir, cache_option):
+    def retrieve_element_part(self, element_id, part_id, dst_dir):
         pass
 
 
@@ -93,11 +93,6 @@ class ElementBackend(ElementBackendBase):
     def part_get_embed_part_ids(self, part_id):
         assert part._elem is self._elem
         return self._syncInfo["parts"][part_id].get("embed-parts", [])
-
-    def part_is_update_needed(self, part_id):
-        assert part._elem is self._elem
-        # FIXME
-        assert False
 
     def get_cached_backend_class(self):
         assert part._elem is self._elem
