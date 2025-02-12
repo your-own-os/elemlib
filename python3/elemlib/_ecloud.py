@@ -73,13 +73,13 @@ class ElementBackend(ElementBackendBase):
 
     def __init__(self, elem, syncInfo):
         super().__init__(elem)
-        self._syncInfo = syncInfo
+        self._syncData = syncInfo
 
     def get_parts(self):
-        return [self.get_part(x) for x in self._syncInfo["parts"]]
+        return [self.get_part(x) for x in self._syncData["parts"]]
 
     def has_part(self, part_id):
-        return part_id in self._syncInfo["parts"]
+        return part_id in self._syncData["parts"]
 
     @functools.cache
     def get_part(self, part_id):
@@ -88,12 +88,12 @@ class ElementBackend(ElementBackendBase):
 
     def part_is_optional(self, part_id):
         assert part._elem is self._elem
-        return self._syncInfo["parts"][part_id].get("optional", False)
+        return self._syncData["parts"][part_id].get("optional", False)
 
     def part_get_embed_part_ids(self, part_id):
         assert part._elem is self._elem
-        return self._syncInfo["parts"][part_id].get("embed-parts", [])
+        return self._syncData["parts"][part_id].get("embed-parts", [])
 
     def get_cached_backend_class(self):
         assert part._elem is self._elem
-        return self._syncInfo.get("backend-class", "_elocal.CachedElementBackendBasic")
+        return self._syncData.get("backend-class", "_elocal.CachedElementBackendBasic")

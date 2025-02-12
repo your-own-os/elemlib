@@ -77,17 +77,17 @@ class Library:
             exec("from .edatasrc.%s import DataSource" % (modname))
             self._dataSrcList.append(eval("DataSource()"))
 
-        self._lastSyncTime = {}
-        self._syncInfo = {}
+        self._syncDataLastSyncTime = {}
+        self._syncData = {}
 
         # clear old sync info files for every etype in my directory
         for etype in self.all_etypes:
-            syncInfoFile = os.path.join(self._paths[-1], etype, ".sync-info")
-            syncTimeFile = os.path.join(self._paths[-1], etype, ".sync-time")
+            syncInfoFile = os.path.join(self._paths[-1], etype, ".sync-data")
+            syncTimeFile = os.path.join(self._paths[-1], etype, ".sync-data-last-update-time")
             lastSyncTime = self.__readSyncTime(syncTimeFile)
             if lastSyncTime is not None:
                 for p in self._paths[:-1]:
-                    syncTimeFile2 = os.path.join(p, etype, ".sync-time")
+                    syncTimeFile2 = os.path.join(p, etype, ".sync-data-last-update-time")
                     lastSyncTime2 = self.__readSyncTime(syncTimeFile2)
                     if lastSyncTime2 is not None and lastSyncTime2 >= lastSyncTime:
                         Util.forceDelete(syncInfoFile, syncTimeFile)
@@ -97,8 +97,8 @@ class Library:
                 Util.forceDelete(syncInfoFile)
 
     def dispose(self):
-        del self._syncInfo
-        del self._lastSyncTime
+        del self._syncData
+        del self._syncDataLastSyncTime
         del self._dataSrcList
         del self._paths
 
@@ -116,18 +116,18 @@ class Library:
         return ret
 
     def get_last_sync_time(self, etype):
-        self._loadLastSyncTime(etype)
-        return self._lastSyncTime[etype]
+        self._loadSyncDataLastSyncTime(etype)
+        return self._syncDataLastSyncTime[etype]
 
     def is_sync_needed(self, etype):
-        self._loadLastSyncTime(etype)
+        self._loadSyncDataLastSyncTime(etype)
 
-        if self._lastSyncTime[etype] is None:
+        if self._syncDataLastSyncTime[etype] is None:
             return True
 
         for ds in self._dataSrcList:
             if etype in ds.supported_etypes:
-                if ds.retrieve_sync_data_last_update_time() > self._lastSyncTime[etype]:
+                if ds.retrieve_sync_data_last_update_time() > self._syncDataLastSyncTime[etype]:
                     return True
 
         return False
@@ -136,27 +136,27 @@ class Library:
         if not self.is_sync_needed(etype):
             return
 
-        self._lastSyncTime[etype] = datetime.min
-        self._syncInfo[etype] = {}
+        self._syncDataLastSyncTime[etype] = datetime.min
+        self._syncData[etype] = {}
 
         for ds in self._dataSrcList:
             if etype not in ds.supported_etypes:
                 continue
 
-            self._lastSyncTime[etype] = max(self._lastSyncTime[etype], ds.get_last_update_time())
+            self._syncDataLastSyncTime[etype] = max(self._syncDataLastSyncTime[etype], ds.get_last_update_time())
 
             for elementId, syncInfo in ds.retrieve_sync_data(etype):
                 et, ed, ei = Handy.splitElementId(elementId)
                 assert et == etype
 
-                if (ed, ei) not in self._syncInfo[etype]:
-                    self._syncInfo[etype][(ed, ei)] = syncInfo
+                if (ed, ei) not in self._syncData[etype]:
+                    self._syncData[etype][(ed, ei)] = syncInfo
                     for v in syncInfo["parts"].values():
                         v["data-source"] = ds.name
                     continue
 
                 # check syncInfo compatiblility
-                oldSyncInfo = self._syncInfo[etype][(ed, ei)]
+                oldSyncInfo = self._syncData[etype][(ed, ei)]
                 if syncInfo["backend-class"] != oldSyncInfo["backend-class"]:
                     raise SyncError("data source(s) contains incompatible information for element %s" % (elementId))
                 for p in syncInfo["parts"]:
@@ -169,28 +169,28 @@ class Library:
                         oldSyncInfo["parts"][p]["data-source"] = ds.name
 
         # save sync info and sync time
-        syncInfoFile = os.path.join(self._paths[-1], etype, ".sync-info")
-        syncTimeFile = os.path.join(self._paths[-1], etype, ".sync-time")
-        pathlib.Path(syncInfoFile).write_text(json.dumps(self._syncInfo[etype], indent=4))  # FIXME: change to xz compressed file
-        pathlib.Path(syncTimeFile).write_text(self._lastSyncTime[etype].strftime("%Y-%m-%d %H:%M:%S"))
+        syncInfoFile = os.path.join(self._paths[-1], etype, ".sync-data")
+        syncTimeFile = os.path.join(self._paths[-1], etype, ".sync-data-last-update-time")
+        pathlib.Path(syncInfoFile).write_text(json.dumps(self._syncData[etype], indent=4))  # FIXME: change to xz compressed file
+        pathlib.Path(syncTimeFile).write_text(self._syncDataLastSyncTime[etype].strftime("%Y-%m-%d %H:%M:%S"))
 
     def get_element(self, element_id):
         etype, edatabase, eindex = Handy.splitElementId(element_id)
-        self._loadSyncInfo(etype)
+        self._loadSyncData(etype)
 
         ret = Element(etype, edatabase, eindex)
-        ret._attach_backend(ElementBackend(ret, self._syncInfo[etype][(edatabase, eindex)]))
+        ret._attach_backend(ElementBackend(ret, self._syncData[etype][(edatabase, eindex)]))
         return ret
 
     def get_elements(self, element_wildcard):
         etype, edatabase, eindex = Handy.splitElementId(element_wildcard)
-        self._loadSyncInfo(etype)
+        self._loadSyncData(etype)
 
         ret = []
         for et in self.all_etypes:
             if not fnmatch.fnmatch(et, etype):
                 continue
-            for k, syncInfo in self._syncInfo[et].items():
+            for k, syncInfo in self._syncData[et].items():
                 if not fnmatch.fnmatch(k[0], edatabase) or not fnmatch.fnmatch(k[1], eindex):
                     continue
                 e = Element(et, k[0], k[1])
@@ -247,26 +247,26 @@ class Library:
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.dispose()
 
-    def _loadLastSyncTime(self, etype):
-        if etype in self._lastSyncTime:
+    def _loadSyncDataLastSyncTime(self, etype):
+        if etype in self._syncDataLastSyncTime:
             return
 
         # sync time in the latest storage directory is the latest one
         # fallback to parent storage directory if neccessary
         for p in reversed(self._paths):
-            syncTimeFile = os.path.join(p, etype, ".sync-time")
-            self._lastSyncTime[etype] = self.__readSyncTime(syncTimeFile)
-            if self._lastSyncTime[etype] is not None:
+            syncTimeFile = os.path.join(p, etype, ".sync-data-last-update-time")
+            self._syncDataLastSyncTime[etype] = self.__readSyncTime(syncTimeFile)
+            if self._syncDataLastSyncTime[etype] is not None:
                 break
 
-    def _loadSyncInfo(self, etype):
-        if etype not in self._syncInfo:
+    def _loadSyncData(self, etype):
+        if etype not in self._syncData:
             try:
-                syncInfoFile = os.path.join(self._paths[-1], etype, ".sync-info")
+                syncInfoFile = os.path.join(self._paths[-1], etype, ".sync-data")
                 with open(syncInfoFile, "r") as f:
-                    self._syncInfo[etype] = json.load(f)
+                    self._syncData[etype] = json.load(f)
             except FileNotFoundError:
-                self._syncInfo[etype] = {}
+                self._syncData[etype] = {}
 
     def __readSyncTime(self, syncTimeFile):
         try:
