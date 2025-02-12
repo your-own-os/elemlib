@@ -57,11 +57,11 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def get_last_update_time(self):
+    def retrieve_sync_data_last_update_time(self):
         pass
 
     @abc.abstractmethod
-    def get_sync_info(self, etype):
+    def retrieve_sync_data(self, etype):
         pass
 
     @abc.abstractmethod
@@ -71,21 +71,34 @@ class DataSourceBase(abc.ABC):
 
 class ElementBackend(ElementBackendBase):
 
-    def __init__(self, element, syncInfo):
-        super().__init__(element)
+    def __init__(self, elem, syncInfo):
+        super().__init__(elem)
         self._syncInfo = syncInfo
 
     def get_parts(self):
-        return list(self._syncInfo["parts"].keys())
+        return [self.get_part(x) for x in self._syncInfo["parts"]]
 
-    def part_is_optional(self, part):
-        return self._syncInfo["parts"][part].get("optional", False)
+    def has_part(self, part_id):
+        return part_id in self._syncInfo["parts"]
 
-    def part_get_container_part(self, part):
-        return self._syncInfo["parts"][part].get("container-part", None)
+    @functools.cache
+    def get_part(self, part_id):
+        assert self.has_part(part_id)
+        return ElementPart(self._elem, part_id)
 
-    def part_get_last_update_time(self, part):
-        return self._syncInfo["parts"][part]["last-update-time"]
+    def part_is_optional(self, part_id):
+        assert part._elem is self._elem
+        return self._syncInfo["parts"][part_id].get("optional", False)
+
+    def part_get_embed_part_ids(self, part_id):
+        assert part._elem is self._elem
+        return self._syncInfo["parts"][part_id].get("embed-parts", [])
+
+    def part_is_update_needed(self, part_id):
+        assert part._elem is self._elem
+        # FIXME
+        assert False
 
     def get_cached_backend_class(self):
+        assert part._elem is self._elem
         return self._syncInfo.get("backend-class", "_elocal.CachedElementBackendBasic")

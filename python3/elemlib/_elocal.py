@@ -127,7 +127,7 @@ class Library:
 
         for ds in self._dataSrcList:
             if etype in ds.supported_etypes:
-                if ds.get_last_update_time() > self._lastSyncTime[etype]:
+                if ds.retrieve_sync_data_last_update_time() > self._lastSyncTime[etype]:
                     return True
 
         return False
@@ -145,8 +145,8 @@ class Library:
 
             self._lastSyncTime[etype] = max(self._lastSyncTime[etype], ds.get_last_update_time())
 
-            for elementId, syncInfo in ds.get_sync_info(etype):
-                et, ed, ei = Handy.splitElementWildcardOrId(elementId)
+            for elementId, syncInfo in ds.retrieve_sync_data(etype):
+                et, ed, ei = Handy.splitElementId(elementId)
                 assert et == etype
 
                 if (ed, ei) not in self._syncInfo[etype]:
@@ -175,7 +175,7 @@ class Library:
         pathlib.Path(syncTimeFile).write_text(self._lastSyncTime[etype].strftime("%Y-%m-%d %H:%M:%S"))
 
     def get_element(self, element_id):
-        etype, edatabase, eindex = Handy.splitElementWildcardOrId(element_id)
+        etype, edatabase, eindex = Handy.splitElementId(element_id)
         self._loadSyncInfo(etype)
 
         ret = Element(etype, edatabase, eindex)
@@ -183,7 +183,7 @@ class Library:
         return ret
 
     def get_elements(self, element_wildcard):
-        etype, edatabase, eindex = Handy.splitElementWildcardOrId(element_wildcard)
+        etype, edatabase, eindex = Handy.splitElementId(element_wildcard)
         self._loadSyncInfo(etype)
 
         ret = []
@@ -199,7 +199,7 @@ class Library:
         return ret
 
     def get_cached_element(self, element_id, cache_option=None):
-        etype, edatabase, eindex = Handy.splitElementWildcardOrId(element_id)
+        etype, edatabase, eindex = Handy.splitElementId(element_id)
         fullfn = os.path.join(self._paths[-1], etype, edatabase, eindex)
         if not os.path.exists(fullfn):
             return None
@@ -214,7 +214,7 @@ class Library:
         ret = []
         for fullfn in glob.glob(os.path.join(self._paths[-1], element_wildcard)):
             element_id = fullfn.replace(self._paths[-1] + "/", "", 1)
-            e = Element(*Handy.splitElementWildcardOrId(element_id))
+            e = Element(*Handy.splitElementId(element_id))
             e._attach_backend(ElementBackend(e, fullfn))
             ret.append(e)
         return ret
@@ -276,7 +276,7 @@ class Library:
             return None
 
 
-class CachedElementBackendBasic(ElementBackendBase):
+class CachedElementBackendBasic(CachedElementBackendBase):
 
     def __init__(self, element, element_path):
         super().__init__(element)
@@ -294,7 +294,6 @@ class CachedElementBackendBasic(ElementBackendBase):
                 assert isinstance(p, str)
                 assert isinstance(self._info["parts"][p].get("optional", False), bool)
             assert "last-update-time" in self._info
-            assert len([p for p, v in self._info["parts"] if v.get("container-part", None) is None]) == 1
 
     @property
     def path(self):
@@ -303,22 +302,22 @@ class CachedElementBackendBasic(ElementBackendBase):
     def get_parts(self):
         return list(self._info["parts"].keys())
 
-    def part_is_optional(self, part):
-        return self._info["parts"][part].get("optional", False)
+    def part_is_optional(self, part_id):
+        return self._info["parts"][part_id].get("optional", False)
 
-    def part_get_container_part(self, part):
-        return self._info["parts"][part].get("container-part", None)
+    def part_get_embed_part_ids(self, part_id):
+        assert False
 
-    def part_get_path(self, part):
-        assert part in self._info["parts"]
+    def part_get_path(self, part_id):
+        assert part_id in self._info["parts"]
         return self._path
 
-    def part_get_last_update_time(self, part):
-        assert part in self._info["parts"]
+    def part_is_update_needed(self, part_id):
+        assert part_id in self._info["parts"]
         return self._info["last-update-time"]
 
 
-class CachedElementBackendSplittable(ElementBackendBase):
+class CachedElementBackendSplittable(CachedElementBackendBase):
 
     def __init__(self, element, element_path):
         super().__init__(element)
@@ -334,13 +333,11 @@ class CachedElementBackendSplittable(ElementBackendBase):
             # check self._info
             for p in self._info["parts"]:
                 bOptional = self._info["parts"][p].get("optional", False)
-                p2 = self._info["parts"][p].get("container-part", None)
                 assert isinstance(p, str)
                 assert isinstance(bOptional, bool)
                 if p2 is None:
                     assert "last-update-time" in self._info["parts"][p]
                 else:
-                    assert "container-part" not in self._info["parts"][p2]
                     if not bOptional:
                         assert not self._info["parts"][p2].get("optional", False)
 
@@ -351,30 +348,30 @@ class CachedElementBackendSplittable(ElementBackendBase):
     def get_parts(self):
         return list(self._info["parts"].keys())
 
-    def part_is_optional(self, part):
-        return self._info["parts"][part].get("optional", False)
+    def part_is_optional(self, part_id):
+        return self._info["parts"][part_id].get("optional", False)
 
-    def part_get_container_part(self, part):
-        return self._info["parts"][part].get("container-part", None)
+    def part_get_embed_part_ids(self, part_id):
+        assert False
 
-    def part_get_last_update_time(self, part):
-        part2 = self._info["parts"][part].get("container-part", None)
+    def part_is_update_needed(self, part_id):
+        part2 = self._info["parts"][part_id].get("container-part", None)
         if part2 is not None:
             part = part2
-        return self._info["parts"][part]["last-update-time"]
+        return self._info["parts"][part_id]["last-update-time"]
 
-    def part_get_path(self, part):
-        part2 = self._info["parts"][part].get("container-part", None)
+    def part_get_path(self, part_id):
+        part2 = self._info["parts"][part_id].get("container-part", None)
         if part2 is not None:
             part = part2
-        return os.path.join(self._path, "part-%s" % (part))
+        return os.path.join(self._path, "part-%s" % (part_id))
 
-    def part_remove(self, part):
-        assert self.part_is_optional(part)
-        assert self.part_get_container_part(part) is None
+    def part_remove(self, part_id):
+        assert self.part_is_optional(part_id)
+        # assert self.part_get_container_part(part) is None     FIXME
 
         # delete part directory
-        Util.forceDelete(self.part_get_path(part))
+        Util.forceDelete(self.part_get_path(part_id))
 
         # delete part and contained parts in self._info
         del self._info["parts"][part]

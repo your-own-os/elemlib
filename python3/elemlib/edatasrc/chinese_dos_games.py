@@ -50,10 +50,10 @@ class DataSource(DataSourceBase):
         return ["game-data"]
 
     @property
-    def get_last_update_time(self):
+    def retrieve_sync_data_last_update_time(self):
         return datetime.min
 
-    def get_sync_info(self, etype):
+    def retrieve_sync_data(self, etype):
         pass
 
     def retrieve_element_data(self, element_id, dst_dir, cache_option):

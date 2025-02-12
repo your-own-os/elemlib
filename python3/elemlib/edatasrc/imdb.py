@@ -50,10 +50,10 @@ class DataSource(DataSourceBase):
         return ["movie"]
 
     @property
-    def get_last_update_time(self):
+    def retrieve_sync_data_last_update_time(self):
         assert False
 
-    def get_sync_info(self, etype):
+    def retrieve_sync_data(self, etype):
         pass
 
     def retrieve_element_data(self, element_id, dst_dir, cache_option):

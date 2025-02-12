@@ -53,10 +53,10 @@ class DataSource(DataSourceBase):
         return ["game-data"]
 
     @property
-    def get_last_update_time(self):
+    def retrieve_sync_data_last_update_time(self):
         return datetime.min
 
-    def get_sync_info(self, etype):
+    def retrieve_sync_data(self, etype):
         assert etype == "game-data"
 
         ret = {}
@@ -64,7 +64,7 @@ class DataSource(DataSourceBase):
         def __proc(line):
             ret[line.split()[-1]] = None
 
-        urlList = mrget.target_urls("mirror://librungame-repacks", protocols=["ftp"], max_count=3)
+        urlList = mrget.target_urls("mirror://librungame-repacks", protocols=["ftp"], max_count=2)
         parsedUrl = urllib.parse.urlparse(urlList[0])
         ftp = ftplib.FTP(parsedUrl.hostname, parsedUrl.port)
         try:

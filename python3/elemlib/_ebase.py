@@ -22,6 +22,8 @@
 
 
 import abc
+import functools
+from ._handy import Handy
 
 
 class Element:
@@ -34,7 +36,7 @@ class Element:
 
     @property
     def id(self):
-        return self._etype + "/" + self._edatabase + "/" + self._eindex
+        return Handy.generateElementId(self._etype, self._edatabase, self._eindex)
 
     @property
     def etype(self):
@@ -48,32 +50,48 @@ class Element:
     def eindex(self):
         return self._eindex
 
-    def get_last_update_time(self):
-        ret = None
-        for p in self.get_parts():
-            ptime = self._backend.part_get_last_update_time(p)
-            if ret is None or ptime > ret:
-                ret = ptime
-        return ret
-
     def get_parts(self):
         return self._backend.get_parts()
 
-    def part_is_optional(self, part):
-        return self._backend.part_is_optional(part)
+    def has_part(self, part_id):
+        return self._backend.has_part(part_id)
 
-    def part_get_container_part(self, part):
-        # part should be separatable, but for some element or some data source, some parts are not separatable
-        # even optional part can be un-separatable, this is bad, but this is possible
-        return self._backend.part_get_container_part(part)
-
-    def part_get_last_update_time(self, part):
-        return self._backend.part_get_last_update_time(part)
+    def get_part(self, part_id):
+        return self._backend.get_part(part_id)
 
     def _attach_backend(self, backend):
         assert backend is not None
         assert self._backend is None
         self._backend = backend
+
+
+class ElementPart:
+
+    def __init__(self, elem, part_id):
+        self._elem = elem
+        self._id = part_id
+        self._pname, self._pversion = Handy.splitPartId(self._id)
+
+    @property
+    def id(self):
+        return self._id
+
+    @property
+    def pname(self):
+        return self._pname
+
+    @property
+    def pversion(self):
+        return self._pversion
+
+    @property
+    @functools.cache
+    def is_optional(self):
+        return self._elem._backend.part_is_optional(self._id)
+
+    @functools.cache
+    def get_embed_parts(self):
+        return [self._elem.get_part(x) for x in self._elem._backend.part_get_embed_part_ids(self._id)]
 
 
 class ElementTypeSpecBase(abc.ABC):
@@ -96,27 +114,41 @@ class ElementTypeSpecBase(abc.ABC):
 
 class ElementBackendBase(abc.ABC):
 
-    def __init__(self, element):
-        self._elem = element
+    def __init__(self, elem):
+        self._elem = elem
 
     @abc.abstractmethod
     def get_parts(self):
         pass
 
     @abc.abstractmethod
-    def part_is_optional(self, part):
+    def has_part(self, part_id):
         pass
 
     @abc.abstractmethod
-    def part_get_container_part(self, part):
+    def get_part(self, part_id):
         pass
 
     @abc.abstractmethod
-    def part_get_path(self, part):
+    def part_is_optional(self, part_id):
         pass
 
     @abc.abstractmethod
-    def part_get_last_update_time(self, part):
+    def part_get_embed_part_ids(self, part_id):
+        pass
+
+
+class CachedElementBackendBase(ElementBackendBase):
+
+    def __init__(self, elem):
+        super().__init__(elem)
+
+    @abc.abstractmethod
+    def part_get_path(self, part_id):
+        pass
+
+    @abc.abstractmethod
+    def part_is_update_needed(self, part_id):
         pass
 
 

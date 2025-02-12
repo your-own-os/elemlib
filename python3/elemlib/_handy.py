@@ -51,7 +51,19 @@ class UninstallError(Exception):
 class Handy:
 
     @staticmethod
-    def splitElementWildcardOrId(element_wildcard_or_element_id):
-        assert "**" not in element_wildcard_or_element_id
-        assert "?" not in element_wildcard_or_element_id
-        return Util.splitToTuple(element_wildcard_or_element_id, "/", 3)
+    def splitElementId(element_id):
+        return Util.splitToTuple(element_id, "/", 3)
+
+    @staticmethod
+    def generateElementId(etype, edatabase, eindex):
+        return etype + "/" + edatabase + "/" + eindex
+
+    @staticmethod
+    def splitPartId(part_id):
+        idx = part_id.rfind("-")
+        assert idx >= 0
+        return (part_id[:idx], part_id[idx+1:])     # return as part-name, part-version
+
+    @staticmethod
+    def generatePartId(pname, pversion):
+        return pname + "-" + pversion
