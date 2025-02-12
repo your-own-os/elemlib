@@ -283,24 +283,54 @@ class CachedElementBackendBasic(CachedElementBackendBase):
 
         self._path = element_path
 
-        self._info = None
-        if True:
-            # load self._info
-            with open(os.path.join(element_path, ".element-info")) as f:
-                self._info = json.load(f)
-        if True:
-            # check self._info
-            for p in self._info["parts"]:
-                assert isinstance(p, str)
-                assert isinstance(self._info["parts"][p].get("optional", False), bool)
-            assert "last-update-time" in self._info
+        # load self._info
+        self._info = {}
+        with open(os.path.join(self._path, ".element-info")) as f:
+            self._info = json.load(f)
 
-    @property
-    def path(self):
-        return self._path
+        # check self._info
+        if len(self._info["parts"]) < 1:
+            raise InvalidCachedElement("no part")
+
+        # check self._info
+        for partId, partData in self._info["parts"].items():
+            if not Handy.checkPartId(k):
+                raise InvalidCachedElement("invalid part-id exists")
+
+            if partData.get("optional", False):
+                raise InvalidCachedElement("optional part exists")
+
+            for embedPartId in partData.get("embed-parts", []):
+                if embedPartId == partId:
+                    raise InvalidCachedElement("invalid embed-part-id exists")
+                if embedPartId not in self._info["parts"]:
+                    raise InvalidCachedElement("invalid embed-part-id exists")
+
+        # check self._info
+        if len(self._info["parts"]) > 1:
+
+        else:
+            partId, partData = Util.dictSingleGet(self._info["parts"])
+
+            if partData.get("optional", False):
+                raise InvalidCachedElement("all parts are optional")
+
+
+
+
+
+        assert(len([v for v in self._info["parts"].values() if len(v.get("embed-parts", [])) == 0]) == 1)
 
     def get_parts(self):
-        return list(self._info["parts"].keys())
+        return [self.get_part(x) for x in self._info["parts"]]
+
+    def has_part(self, part_id):
+        return part_id in self._info["parts"]
+
+    @functools.cache
+    def get_part(self, part_id):
+        assert self.has_part(part_id)
+        return ElementPart(self._elem, part_id)
 
     def part_is_optional(self, part_id):
         return self._info["parts"][part_id].get("optional", False)
@@ -308,13 +338,16 @@ class CachedElementBackendBasic(CachedElementBackendBase):
     def part_get_embed_part_ids(self, part_id):
         assert False
 
+    def get_path(self):
+        return self._path
+
     def part_get_path(self, part_id):
         assert part_id in self._info["parts"]
         return self._path
 
     def part_is_update_needed(self, part_id):
         assert part_id in self._info["parts"]
-        return self._info["last-update-time"]
+        return False
 
 
 class CachedElementBackendSplittable(CachedElementBackendBase):

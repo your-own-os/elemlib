@@ -71,8 +71,8 @@ class DataSourceBase(abc.ABC):
 
 class ElementBackend(ElementBackendBase):
 
-    def __init__(self, elem, syncInfo):
-        super().__init__(elem)
+    def __init__(self, element, syncInfo):
+        super().__init__(element)
         self._syncData = syncInfo
 
     def get_parts(self):
@@ -87,13 +87,10 @@ class ElementBackend(ElementBackendBase):
         return ElementPart(self._elem, part_id)
 
     def part_is_optional(self, part_id):
-        assert part._elem is self._elem
         return self._syncData["parts"][part_id].get("optional", False)
 
     def part_get_embed_part_ids(self, part_id):
-        assert part._elem is self._elem
         return self._syncData["parts"][part_id].get("embed-parts", [])
 
     def get_cached_backend_class(self):
-        assert part._elem is self._elem
         return self._syncData.get("backend-class", "_elocal.CachedElementBackendBasic")

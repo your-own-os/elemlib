@@ -28,6 +28,11 @@ import shutil
 class Util:
 
     @staticmethod
+    def dictSingleGet(dictObj):
+        for k, v in dictObj.items():
+            return (k, v)
+
+    @staticmethod
     def forceDelete(*pathList):
         for path in pathList:
             if os.path.islink(path):

@@ -67,8 +67,8 @@ class Element:
 
 class ElementPart:
 
-    def __init__(self, elem, part_id):
-        self._elem = elem
+    def __init__(self, element, part_id):
+        self._elem = element
         self._id = part_id
         self._pname, self._pversion = Handy.splitPartId(self._id)
 
@@ -114,8 +114,8 @@ class ElementTypeSpecBase(abc.ABC):
 
 class ElementBackendBase(abc.ABC):
 
-    def __init__(self, elem):
-        self._elem = elem
+    def __init__(self, element):
+        self._elem = element
 
     @abc.abstractmethod
     def get_parts(self):
@@ -140,8 +140,12 @@ class ElementBackendBase(abc.ABC):
 
 class CachedElementBackendBase(ElementBackendBase):
 
-    def __init__(self, elem):
-        super().__init__(elem)
+    def __init__(self, element):
+        super().__init__(element)
+
+    @abc.abstractmethod
+    def get_path(self):
+        pass
 
     @abc.abstractmethod
     def part_get_path(self, part_id):

@@ -40,7 +40,7 @@ class FetchError(Exception):
     pass
 
 
-class InstallError(Exception):
+class InvalidCachedElement(Exception):
     pass
 
 
@@ -51,12 +51,26 @@ class UninstallError(Exception):
 class Handy:
 
     @staticmethod
+    def checkElementId(element_id):
+        # FIXME
+        if not isinstance(element_id, str):
+            return False
+        return True
+
+    @staticmethod
     def splitElementId(element_id):
         return Util.splitToTuple(element_id, "/", 3)
 
     @staticmethod
     def generateElementId(etype, edatabase, eindex):
         return etype + "/" + edatabase + "/" + eindex
+
+    @staticmethod
+    def checkPartId(part_id):
+        # FIXME
+        if not isinstance(part_id, str):
+            return False
+        return True
 
     @staticmethod
     def splitPartId(part_id):
