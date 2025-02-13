@@ -208,7 +208,7 @@ class Library:
         for fulldn in glob.glob(os.path.join(self._paths[-1], element_wildcard)):
             element_id = fulldn.replace(self._paths[-1] + "/", "", 1)
             e = Element(*Handy.splitElementId(element_id))
-            e._attach_backend(ElementBackend(e, fulldn))
+            e._attach_backend(DefaultCachedElementBackend(e, fulldn))
             ret.append(e)
         return ret
 
@@ -217,8 +217,20 @@ class Library:
         if cloudElem is None:
             raise ValueError("element \"%s\" not found" % (element_id))
 
-        dstDir = os.path.join(self._paths[-1], element_id)
-        os.makedirs(dstDir, exist_ok=True)
+        # FIXME
+        try:
+            localElem = Element(*Handy.splitElementId(element_id))
+
+
+
+            localElem = self.get_cached_element(element_id)
+
+
+        elementDir = os.path.join(self._paths[-1], element_id)
+
+
+        os.makedirs(elementDir, exist_ok=True)
+
 
         # FIXME: get parts from every data source
         for ds in self._dataSrcList:
@@ -226,7 +238,7 @@ class Library:
 
     def remove_cached_element(self, element_id):
         # remove element directory
-        fulldn = os.path.join(self._path[-1], element_id)
+        fulldn = os.path.join(self._paths[-1], element_id)
         Util.forceDelete(fulldn)
 
         # remove edatabase directory if neccessary
@@ -301,15 +313,32 @@ class Library:
 
 class DefaultCachedElementBackend(CachedElementBackendBase):
 
-    def __init__(self, element, element_path):
-        super().__init__(element)
+    @classmethod
+    def init_dir(cls, dir, upstream_element):
+        info = {}
 
-        self._path = element_path
+        if upstream_element.description != "":
+            info["description"] = upstream_element.description
+
+        info["parts"] = {}
+        for p in upstream_element.get_parts():
+            info["parts"][p.id] = {}
+            if not p.is_exclusive_part():
+                info["parts"][p.id]["exclusive"] = False
+            if p.is_void_part():
+                info["parts"][p.id]["void"] = True
+            if len(p.get_embed_part_ids()) > 0:
+                info["parts"][p.id]["embed-parts"] = p.get_embed_part_ids()
+
+        cls._writeInfoFile(dir, info)
+
+    def __init__(self, element, element_dir):
+        super().__init__(element, element_dir)
 
         # load self._info
         self._info = {}
         try:
-            with open(os.path.join(self._path, ".info")) as f:
+            with open(os.path.join(self._dir, ".info")) as f:
                 self._info = json.load(f)
         except FileNotFoundError:
             raise InvalidCachedElement("no \".info\" file")
@@ -333,7 +362,7 @@ class DefaultCachedElementBackend(CachedElementBackendBase):
 
             for embedPartId in partData.get("embed-parts", []):
                 if embedPartId not in self._info["parts"]:
-                    raise InvalidCachedElement("invalid embed-part-id")
+                    raise InvalidCachedElement("invalid embed part")
                 if self._info["parts"][embedPartId].get("exclusive", True):
                     raise InvalidCachedElement("can not embed an exclusive part")
                 if len(self._info["parts"][embedPartId].get("embed-parts", [])) > 0:
@@ -362,14 +391,14 @@ class DefaultCachedElementBackend(CachedElementBackendBase):
     def part_get_embed_part_ids(self, part_id):
         return self._info["parts"][part_id].get("embed-parts", [])
 
-    def get_path(self):
-        return self._path
+    def get_dir(self):
+        return self._dir
 
-    def part_get_path(self, part_id):
+    def part_get_dir(self, part_id):
         if self.part_is_exclusive_part(part_id):
-            return self._path
+            return self._dir
         else:
-            return os.path.join(self._path, "part-" + part_id)
+            return os.path.join(self._dir, "part-" + part_id)
 
     def part_is_update_needed(self, part_id):
         assert self.has_part(part_id)
@@ -383,7 +412,7 @@ class DefaultCachedElementBackend(CachedElementBackendBase):
             if part_id in v.get("embed-parts", []):
                 raise ValueError("can not removed part that has been embedded")
 
-        Util.forceDelete(self.part_get_path(part_id))
+        Util.forceDelete(self.part_get_dir(part_id))
 
         # remove part
         # remove embed void parts that are not used any more
@@ -397,8 +426,9 @@ class DefaultCachedElementBackend(CachedElementBackendBase):
                         break
                 if not bFound:
                     del self._info["parts"][pId]
-        self._writeInfoFile()
+        self._writeInfoFile(self._dir, self._info)
 
-    def _writeInfoFile(self):
-        fullfn = os.path.join(self._path, ".info")
-        pathlib.Path(fullfn).write_text(json.dumps(self._info, indent=4))  # FIXME: change to xz compressed file
+    @staticmethod
+    def _writeInfoFile(elementDir, elementInfo):
+        fullfn = os.path.join(elementDir, ".info")
+        pathlib.Path(fullfn).write_text(json.dumps(elementInfo, indent=4))  # FIXME: change to xz compressed file

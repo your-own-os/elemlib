@@ -158,15 +158,20 @@ class ElementBackendBase(abc.ABC):
 
 class CachedElementBackendBase(ElementBackendBase):
 
-    def __init__(self, element):
-        super().__init__(element)
-
     @abc.abstractmethod
-    def get_path(self):
+    @classmethod
+    def init_dir(cls, path, upstream_element):
         pass
 
+    def __init__(self, element, element_dir):
+        super().__init__(element)
+        self._dir = element_dir
+
+    def get_dir(self):
+        self._dir
+
     @abc.abstractmethod
-    def part_get_path(self, part_id):
+    def part_get_dir(self, part_id):
         pass
 
     @abc.abstractmethod
