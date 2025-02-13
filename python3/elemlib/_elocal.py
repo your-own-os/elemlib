@@ -30,8 +30,8 @@ import fnmatch
 import functools
 from datetime import datetime
 from ._util import Util
-from ._handy import Handy, SyncError
-from ._ebase import Element, CachedElementBackendBase
+from ._handy import Handy, SyncError, InvalidCachedElement
+from ._ebase import Element, ElementPart, CachedElementBackendBase
 from ._ecloud import ElementBackend
 
 
@@ -305,41 +305,36 @@ class DefaultCachedElementBackend(CachedElementBackendBase):
 
         # load self._info
         self._info = {}
-        with open(os.path.join(self._path, ".element-info")) as f:
-            self._info = json.load(f)
+        try:
+            with open(os.path.join(self._path, ".info")) as f:
+                self._info = json.load(f)
+        except FileNotFoundError:
+            raise InvalidCachedElement("no \".info\" file")
 
         # check self._info
-        if len(self._info["parts"]) < 1:
+        if len(self._info["parts"]) == 0:
             raise InvalidCachedElement("no part")
 
         # check self._info
-        for partId, partData in self._info["parts"].items():
-            if not Handy.checkPartId(k):
-                raise InvalidCachedElement("invalid part-id exists")
+        for i, v in enumerate(self._info["parts"].items()):
+            partId, partData = v
 
-            if partData.get("void", False):
-                raise InvalidCachedElement("optional part exists")
+            if not Handy.checkPartId(partId):
+                raise InvalidCachedElement("invalid part-id")
+
+            if partData.get("exclusive", True) and i > 0:
+                raise InvalidCachedElement("exclusive part must be the first part")
+
+            if partData.get("void", False) and len(partData.get("embed-parts", [])) > 0:
+                raise InvalidCachedElement("void part can not have embed parts")
 
             for embedPartId in partData.get("embed-parts", []):
-                if embedPartId == partId:
-                    raise InvalidCachedElement("invalid embed-part-id exists")
                 if embedPartId not in self._info["parts"]:
-                    raise InvalidCachedElement("invalid embed-part-id exists")
-
-        # check self._info
-        if len(self._info["parts"]) > 1:
-
-        else:
-            partId, partData = Util.dictSingleGet(self._info["parts"])
-
-            if partData.get("void", False):
-                raise InvalidCachedElement("all parts are optional")
-
-
-
-
-
-        assert(len([v for v in self._info["parts"].values() if len(v.get("embed-parts", [])) == 0]) == 1)
+                    raise InvalidCachedElement("invalid embed-part-id")
+                if self._info["parts"][embedPartId].get("exclusive", True):
+                    raise InvalidCachedElement("can not embed an exclusive part")
+                if len(self._info["parts"][embedPartId].get("embed-parts", [])) > 0:
+                    raise InvalidCachedElement("can not embed an part that has embed parts")
 
     def get_description(self):
         return self._info.get("description", "")
@@ -362,82 +357,22 @@ class DefaultCachedElementBackend(CachedElementBackendBase):
         return self._info["parts"][part_id].get("void", False)
 
     def part_get_embed_part_ids(self, part_id):
-        assert False
+        return self._info["parts"][part_id].get("embed-parts", [])
 
     def get_path(self):
         return self._path
 
     def part_get_path(self, part_id):
-        assert part_id in self._info["parts"]
-        return self._path
+        if self.part_is_exclusive_part(part_id):
+            return self._path
+        else:
+            return os.path.join(self._path, "part-" + part_id)
 
     def part_is_update_needed(self, part_id):
         assert part_id in self._info["parts"]
         return False
 
-
-# deprecated
-class CachedElementBackendSplittable(CachedElementBackendBase):
-
-    def __init__(self, element, element_path):
-        super().__init__(element)
-
-        self._path = element_path
-
-        self._info = None
-        if True:
-            # load self._info
-            with open(os.path.join(element_path, ".element-info")) as f:
-                self._info = json.load(f)
-        if True:
-            # check self._info
-            for p in self._info["parts"]:
-                bOptional = self._info["parts"][p].get("void", False)
-                assert isinstance(p, str)
-                assert isinstance(bOptional, bool)
-                if p2 is None:
-                    assert "last-update-time" in self._info["parts"][p]
-                else:
-                    if not bOptional:
-                        assert not self._info["parts"][p2].get("void", False)
-
-    @property
-    def path(self):
-        return self._path
-
-    def get_parts(self):
-        return list(self._info["parts"].keys())
-
-    def part_is_exclusive_part(self, part_id):
-        return self._info["parts"][part_id].get("exclusive", True)
-
-    def part_is_void_part(self, part_id):
-        return self._info["parts"][part_id].get("void", False)
-
-    def part_get_embed_part_ids(self, part_id):
-        assert False
-
-    def part_is_update_needed(self, part_id):
-        part2 = self._info["parts"][part_id].get("container-part", None)
-        if part2 is not None:
-            part = part2
-        return self._info["parts"][part_id]["last-update-time"]
-
-    def part_get_path(self, part_id):
-        part2 = self._info["parts"][part_id].get("container-part", None)
-        if part2 is not None:
-            part = part2
-        return os.path.join(self._path, "part-%s" % (part_id))
-
     def part_remove(self, part_id):
-        assert self.part_is_void_part(part_id)
-        # assert self.part_get_container_part(part) is None     FIXME
-
-        # delete part directory
+        assert not self.part_is_exclusive_part(part_id)
+        assert not self.part_is_void_part(part_id)
         Util.forceDelete(self.part_get_path(part_id))
-
-        # delete part and contained parts in self._info
-        del self._info["parts"][part]
-        for p in list(self._info["parts"].keys()):
-            if self._info["parts"][p].get("container-part", None) == part:
-                del self._info["parts"][p]
