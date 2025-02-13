@@ -332,6 +332,9 @@ class CachedElementBackendBasic(CachedElementBackendBase):
         assert self.has_part(part_id)
         return ElementPart(self._elem, part_id)
 
+    def part_is_exclusive_part(self, part_id):
+        return self._info["parts"][part_id].get("exclusive", True)
+
     def part_is_void_part(self, part_id):
         return self._info["parts"][part_id].get("void", False)
 
@@ -380,6 +383,9 @@ class CachedElementBackendSplittable(CachedElementBackendBase):
 
     def get_parts(self):
         return list(self._info["parts"].keys())
+
+    def part_is_exclusive_part(self, part_id):
+        return self._info["parts"][part_id].get("exclusive", True)
 
     def part_is_void_part(self, part_id):
         return self._info["parts"][part_id].get("void", False)

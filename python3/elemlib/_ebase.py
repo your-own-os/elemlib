@@ -85,6 +85,10 @@ class ElementPart:
         return self._pversion
 
     @functools.cache
+    def is_exclusive_part(self):
+        return self._elem._backend.part_is_exclusive_part(self._id)
+
+    @functools.cache
     def is_void_part(self):
         return self._elem._backend.part_is_void_part(self._id)
 
@@ -126,6 +130,10 @@ class ElementBackendBase(abc.ABC):
 
     @abc.abstractmethod
     def get_part(self, part_id):
+        pass
+
+    @abc.abstractmethod
+    def part_is_exclusive_part(self, part_id):
         pass
 
     @abc.abstractmethod
