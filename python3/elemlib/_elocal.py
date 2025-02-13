@@ -162,11 +162,9 @@ class Library:
                         oldSyncInfo["parts"][p] = syncInfo["parts"][p]
                         oldSyncInfo["parts"][p]["data-source"] = ds.name
 
-        # save sync info and sync time
-        syncInfoFile = os.path.join(self._paths[-1], etype, ".sync-data")
-        syncTimeFile = os.path.join(self._paths[-1], etype, ".sync-data-last-update-time")
-        pathlib.Path(syncInfoFile).write_text(json.dumps(self._syncData[etype], indent=4))  # FIXME: change to xz compressed file
-        pathlib.Path(syncTimeFile).write_text(self._syncDataLastUpdateTime[etype].strftime("%Y-%m-%d %H:%M:%S"))
+        # save sync files
+        self.__writeSyncDataFile(self._paths[-1], etype, self._syncData[etype])
+        self.__writeSyncDataLastUpdateTimeFile(self._paths[-1], etype, self._syncDataLastUpdateTime[etype])
 
     def get_element(self, element_id):
         etype, edatabase, eindex = Handy.splitElementId(element_id)
@@ -262,16 +260,24 @@ class Library:
                 self._syncData[etype] = {}
 
     def __readSyncDataLastUpdateTimeFile(self, path, etype):
-        syncTimeFile = os.path.join(path, etype, ".sync-data-last-update-time")
+        fullfn = os.path.join(path, etype, ".sync-data-last-update-time")
         try:
-            buf = pathlib.Path(syncTimeFile).read_text()
+            buf = pathlib.Path(fullfn).read_text()
             return datetime.strptime(buf, "%Y-%m-%d %H:%M:%S")
         except FileNotFoundError:
             return None
 
+    def __writeSyncDataLastUpdateTimeFile(self, path, etype, value):
+        fullfn = os.path.join(path, etype, ".sync-data-last-update-time")
+        pathlib.Path(fullfn).write_text(value.strftime("%Y-%m-%d %H:%M:%S"))
+
     def __deleteSyncDataLastUpdateTimeFile(self, path, etype):
         fullfn = os.path.join(path, etype, ".sync-data-last-update-time")
         Util.forceDelete(fullfn)
+
+    def __writeSyncDataFile(self, path, etype, data):
+        fullfn = os.path.join(path, etype, ".sync-data")
+        pathlib.Path(fullfn).write_text(json.dumps(data, indent=4))  # FIXME: change to xz compressed file
 
     def __deleteSyncDataFile(self, path, etype):
         fullfn = os.path.join(path, etype, ".sync-data")
