@@ -243,7 +243,7 @@ class Library:
         if etype in self._syncDataLastUpdateTime:
             return
 
-        # sync time in the latest storage directory is the latest one
+        # data in the latest storage directory is the latest one
         # fallback to parent storage directory if neccessary
         for p in reversed(self._paths):
             ret = self.__readSyncDataLastUpdateTimeFile(p)
@@ -255,7 +255,7 @@ class Library:
         if etype in self._syncData:
             return
 
-        # sync data in the latest storage directory is the latest one
+        # data in the latest storage directory is the latest one
         # fallback to parent storage directory if neccessary
         for p in reversed(self._paths):
             ret = self.__readSyncDataFile(p, etype)
