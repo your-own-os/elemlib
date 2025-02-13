@@ -22,7 +22,8 @@
 
 
 import abc
-from ._ebase import ElementBackendBase
+import functools
+from ._ebase import ElementBackendBase, ElementPart
 
 
 class DataSourceBase(abc.ABC):
@@ -71,9 +72,9 @@ class DataSourceBase(abc.ABC):
 
 class ElementBackend(ElementBackendBase):
 
-    def __init__(self, element, syncInfo):
+    def __init__(self, element, syncData):
         super().__init__(element)
-        self._syncData = syncInfo
+        self._syncData = syncData
 
     def get_parts(self):
         return [self.get_part(x) for x in self._syncData["parts"]]
@@ -87,7 +88,7 @@ class ElementBackend(ElementBackendBase):
         return ElementPart(self._elem, part_id)
 
     def part_is_void_part(self, part_id):
-        return self._syncData["parts"][part_id].get("optional", False)
+        return self._syncData["parts"][part_id].get("void", False)
 
     def part_get_embed_part_ids(self, part_id):
         return self._syncData["parts"][part_id].get("embed-parts", [])

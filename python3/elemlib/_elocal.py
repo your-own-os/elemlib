@@ -297,7 +297,7 @@ class CachedElementBackendBasic(CachedElementBackendBase):
             if not Handy.checkPartId(k):
                 raise InvalidCachedElement("invalid part-id exists")
 
-            if partData.get("optional", False):
+            if partData.get("void", False):
                 raise InvalidCachedElement("optional part exists")
 
             for embedPartId in partData.get("embed-parts", []):
@@ -312,7 +312,7 @@ class CachedElementBackendBasic(CachedElementBackendBase):
         else:
             partId, partData = Util.dictSingleGet(self._info["parts"])
 
-            if partData.get("optional", False):
+            if partData.get("void", False):
                 raise InvalidCachedElement("all parts are optional")
 
 
@@ -333,7 +333,7 @@ class CachedElementBackendBasic(CachedElementBackendBase):
         return ElementPart(self._elem, part_id)
 
     def part_is_void_part(self, part_id):
-        return self._info["parts"][part_id].get("optional", False)
+        return self._info["parts"][part_id].get("void", False)
 
     def part_get_embed_part_ids(self, part_id):
         assert False
@@ -365,14 +365,14 @@ class CachedElementBackendSplittable(CachedElementBackendBase):
         if True:
             # check self._info
             for p in self._info["parts"]:
-                bOptional = self._info["parts"][p].get("optional", False)
+                bOptional = self._info["parts"][p].get("void", False)
                 assert isinstance(p, str)
                 assert isinstance(bOptional, bool)
                 if p2 is None:
                     assert "last-update-time" in self._info["parts"][p]
                 else:
                     if not bOptional:
-                        assert not self._info["parts"][p2].get("optional", False)
+                        assert not self._info["parts"][p2].get("void", False)
 
     @property
     def path(self):
@@ -382,7 +382,7 @@ class CachedElementBackendSplittable(CachedElementBackendBase):
         return list(self._info["parts"].keys())
 
     def part_is_void_part(self, part_id):
-        return self._info["parts"][part_id].get("optional", False)
+        return self._info["parts"][part_id].get("void", False)
 
     def part_get_embed_part_ids(self, part_id):
         assert False
