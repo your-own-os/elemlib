@@ -86,8 +86,8 @@ class ElementPart:
 
     @property
     @functools.cache
-    def is_optional(self):
-        return self._elem._backend.part_is_optional(self._id)
+    def is_void(self):
+        return self._elem._backend.part_is_void(self._id)
 
     @functools.cache
     def get_embed_parts(self):
@@ -130,7 +130,7 @@ class ElementBackendBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def part_is_optional(self, part_id):
+    def part_is_void(self, part_id):
         pass
 
     @abc.abstractmethod

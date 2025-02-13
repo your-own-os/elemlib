@@ -332,7 +332,7 @@ class CachedElementBackendBasic(CachedElementBackendBase):
         assert self.has_part(part_id)
         return ElementPart(self._elem, part_id)
 
-    def part_is_optional(self, part_id):
+    def part_is_void(self, part_id):
         return self._info["parts"][part_id].get("optional", False)
 
     def part_get_embed_part_ids(self, part_id):
@@ -381,7 +381,7 @@ class CachedElementBackendSplittable(CachedElementBackendBase):
     def get_parts(self):
         return list(self._info["parts"].keys())
 
-    def part_is_optional(self, part_id):
+    def part_is_void(self, part_id):
         return self._info["parts"][part_id].get("optional", False)
 
     def part_get_embed_part_ids(self, part_id):
@@ -400,7 +400,7 @@ class CachedElementBackendSplittable(CachedElementBackendBase):
         return os.path.join(self._path, "part-%s" % (part_id))
 
     def part_remove(self, part_id):
-        assert self.part_is_optional(part_id)
+        assert self.part_is_void(part_id)
         # assert self.part_get_container_part(part) is None     FIXME
 
         # delete part directory
