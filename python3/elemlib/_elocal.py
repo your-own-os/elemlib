@@ -113,10 +113,6 @@ class Library:
             ret.append(fn[:-3].replace("_", "-"))
         return ret
 
-    def get_last_sync_time(self, etype):
-        self._loadSyncDataLastSyncTime(etype)
-        return self._syncDataLastUpdateTime[etype]
-
     def is_sync_needed(self, etype):
         self._loadSyncDataLastSyncTime(etype)
 
