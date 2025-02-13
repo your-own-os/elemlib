@@ -23,7 +23,7 @@
 
 import abc
 import functools
-from ._ebase import ElementBackendBase, ElementPart
+from ._ebase import ElementPart, ElementBackendBase
 
 
 class DataSourceBase(abc.ABC):

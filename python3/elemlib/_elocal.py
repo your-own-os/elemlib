@@ -82,19 +82,17 @@ class Library:
 
         # clear old sync info files for every etype in my directory
         for etype in self.all_etypes:
-            syncInfoFile = os.path.join(self._paths[-1], etype, ".sync-data")
-            syncTimeFile = os.path.join(self._paths[-1], etype, ".sync-data-last-update-time")
-            lastSyncTime = self.__readSyncTime(syncTimeFile)
+            lastSyncTime = self.__readSyncDataLastSyncTimeFile(self._paths[-1])
             if lastSyncTime is not None:
                 for p in self._paths[:-1]:
-                    syncTimeFile2 = os.path.join(p, etype, ".sync-data-last-update-time")
-                    lastSyncTime2 = self.__readSyncTime(syncTimeFile2)
+                    lastSyncTime2 = self.__readSyncDataLastSyncTimeFile(p)
                     if lastSyncTime2 is not None and lastSyncTime2 >= lastSyncTime:
-                        Util.forceDelete(syncInfoFile, syncTimeFile)
+                        self.__deleteSyncDataFile(self._paths[-1])
+                        self.__deleteSyncDataLastSyncTimeFile(self._paths[-1])
                         break
             else:
                 # ensure that directory is totally clear
-                Util.forceDelete(syncInfoFile)
+                self.__deleteSyncDataFile(self._paths[-1])
 
     def dispose(self):
         del self._syncData
@@ -254,8 +252,7 @@ class Library:
         # sync time in the latest storage directory is the latest one
         # fallback to parent storage directory if neccessary
         for p in reversed(self._paths):
-            syncTimeFile = os.path.join(p, etype, ".sync-data-last-update-time")
-            self._syncDataLastSyncTime[etype] = self.__readSyncTime(syncTimeFile)
+            self._syncDataLastSyncTime[etype] = self.__readSyncDataLastSyncTimeFile(p)
             if self._syncDataLastSyncTime[etype] is not None:
                 break
 
@@ -268,12 +265,21 @@ class Library:
             except FileNotFoundError:
                 self._syncData[etype] = {}
 
-    def __readSyncTime(self, syncTimeFile):
+    def __readSyncDataLastSyncTimeFile(self, path, etype):
+        syncTimeFile = os.path.join(path, etype, ".sync-data-last-update-time")
         try:
             buf = pathlib.Path(syncTimeFile).read_text()
             return datetime.strptime(buf, "%Y-%m-%d %H:%M:%S")
         except FileNotFoundError:
             return None
+
+    def __deleteSyncDataLastSyncTimeFile(self, path, etype):
+        fullfn = os.path.join(path, etype, ".sync-data-last-update-time")
+        Util.forceDelete(fullfn)
+
+    def __deleteSyncDataFile(self, path, etype):
+        fullfn = os.path.join(path, etype, ".sync-data")
+        Util.forceDelete(fullfn)
 
 
 class CachedElementBackendBasic(CachedElementBackendBase):
