@@ -31,7 +31,7 @@ import functools
 from datetime import datetime
 from ._util import Util
 from ._handy import Handy, SyncError
-from ._ebase import Element, ElementBackendBase
+from ._ebase import Element, CachedElementBackendBase
 from ._ecloud import ElementBackend
 
 
@@ -190,45 +190,45 @@ class Library:
                 ret.append(e)
         return ret
 
-    def get_cached_element(self, element_id, cache_option=None):
+    def get_cached_element(self, element_id):
         etype, edatabase, eindex = Handy.splitElementId(element_id)
-        fullfn = os.path.join(self._paths[-1], etype, edatabase, eindex)
-        if not os.path.exists(fullfn):
+        fulldn = os.path.join(self._paths[-1], etype, edatabase, eindex)
+        if os.path.exists(fulldn):
+            ret = Element(etype, edatabase, eindex)
+            ret._attach_backend(DefaultCachedElementBackend(ret, fulldn))
+            return ret
+        else:
             return None
 
-        ret = Element(etype, edatabase, eindex)
-        ret._attach_backend(CachedElementDefaultBackend(ret, fullfn))
-        # FIXME: check if the element complies with cache_option
-
-        return ret
-
-    def get_cached_elements(self, element_wildcard, cache_option=None):
+    def get_cached_elements(self, element_wildcard):
         ret = []
-        for fullfn in glob.glob(os.path.join(self._paths[-1], element_wildcard)):
-            element_id = fullfn.replace(self._paths[-1] + "/", "", 1)
+        for fulldn in glob.glob(os.path.join(self._paths[-1], element_wildcard)):
+            element_id = fulldn.replace(self._paths[-1] + "/", "", 1)
             e = Element(*Handy.splitElementId(element_id))
-            e._attach_backend(ElementBackend(e, fullfn))
+            e._attach_backend(ElementBackend(e, fulldn))
             ret.append(e)
         return ret
 
     def cache_element(self, element_id, cacheOption):
         cloudElem = self.get_element(element_id)
-        assert cloudElem is not None
+        if cloudElem is None:
+            raise ValueError("element \"%s\" not found" % (element_id))
 
         dstDir = os.path.join(self._paths[-1], element_id)
         os.makedirs(dstDir, exist_ok=True)
 
+        # FIXME: get parts from every data source
         for ds in self._dataSrcList:
-            ds.retrieve_element_data(element_id, dstDir, cacheOption)
+            ds.retrieve_element_part(element_id, dstDir, cacheOption)
 
     def remove_cached_element(self, element_id):
         # remove element directory
-        fullfn = os.path.join(self._path[-1], element_id)
-        Util.forceDelete(fullfn)
+        fulldn = os.path.join(self._path[-1], element_id)
+        Util.forceDelete(fulldn)
 
         # remove edatabase directory if neccessary
-        fullfn = os.path.dirname(fullfn)
-        Util.removeEmptyDir(fullfn)
+        fulldn = os.path.dirname(fulldn)
+        Util.removeEmptyDir(fulldn)
 
         # don't remove etype directory
         pass
@@ -246,18 +246,22 @@ class Library:
         # sync time in the latest storage directory is the latest one
         # fallback to parent storage directory if neccessary
         for p in reversed(self._paths):
-            self._syncDataLastUpdateTime[etype] = self.__readSyncDataLastUpdateTimeFile(p)
-            if self._syncDataLastUpdateTime[etype] is not None:
-                break
+            ret = self.__readSyncDataLastUpdateTimeFile(p)
+            if ret is not None:
+                self._syncDataLastUpdateTime[etype] = ret
+                return
 
     def _loadSyncData(self, etype):
-        if etype not in self._syncData:
-            try:
-                syncInfoFile = os.path.join(self._paths[-1], etype, ".sync-data")
-                with open(syncInfoFile, "r") as f:
-                    self._syncData[etype] = json.load(f)
-            except FileNotFoundError:
-                self._syncData[etype] = {}
+        if etype in self._syncData:
+            return
+
+        # sync data in the latest storage directory is the latest one
+        # fallback to parent storage directory if neccessary
+        for p in reversed(self._paths):
+            ret = self.__readSyncDataFile(p, etype)
+            if ret is not None:
+                self._syncData[etype] = ret
+                return
 
     def __readSyncDataLastUpdateTimeFile(self, path, etype):
         fullfn = os.path.join(path, etype, ".sync-data-last-update-time")
@@ -275,6 +279,14 @@ class Library:
         fullfn = os.path.join(path, etype, ".sync-data-last-update-time")
         Util.forceDelete(fullfn)
 
+    def __readSyncDataFile(self, path, etype):
+        fullfn = os.path.join(path, etype, ".sync-data")
+        try:
+            with open(fullfn, "r") as f:
+                return json.load(f)
+        except FileNotFoundError:
+            return None
+
     def __writeSyncDataFile(self, path, etype, data):
         fullfn = os.path.join(path, etype, ".sync-data")
         pathlib.Path(fullfn).write_text(json.dumps(data, indent=4))  # FIXME: change to xz compressed file
@@ -284,7 +296,7 @@ class Library:
         Util.forceDelete(fullfn)
 
 
-class CachedElementBackendBasic(CachedElementBackendBase):
+class DefaultCachedElementBackend(CachedElementBackendBase):
 
     def __init__(self, element, element_path):
         super().__init__(element)

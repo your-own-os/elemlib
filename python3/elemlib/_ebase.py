@@ -67,8 +67,8 @@ class Element:
         return self._backend.get_part(part_id)
 
     def _attach_backend(self, backend):
-        assert backend is not None
         assert self._backend is None
+        assert backend is not None and backend._elem is self
         self._backend = backend
 
 
