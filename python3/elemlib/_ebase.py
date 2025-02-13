@@ -84,10 +84,9 @@ class ElementPart:
     def pversion(self):
         return self._pversion
 
-    @property
     @functools.cache
-    def is_void(self):
-        return self._elem._backend.part_is_void(self._id)
+    def is_void_part(self):
+        return self._elem._backend.part_is_void_part(self._id)
 
     @functools.cache
     def get_embed_parts(self):
@@ -130,7 +129,7 @@ class ElementBackendBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def part_is_void(self, part_id):
+    def part_is_void_part(self, part_id):
         pass
 
     @abc.abstractmethod

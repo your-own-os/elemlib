@@ -86,7 +86,7 @@ class ElementBackend(ElementBackendBase):
         assert self.has_part(part_id)
         return ElementPart(self._elem, part_id)
 
-    def part_is_void(self, part_id):
+    def part_is_void_part(self, part_id):
         return self._syncData["parts"][part_id].get("optional", False)
 
     def part_get_embed_part_ids(self, part_id):
