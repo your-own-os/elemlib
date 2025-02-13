@@ -376,10 +376,27 @@ class DefaultCachedElementBackend(CachedElementBackendBase):
         return False
 
     def part_remove(self, part_id):
-        assert not self.part_is_exclusive_part(part_id)
-        assert not self.part_is_void_part(part_id)
+        if self.part_is_exclusive_part(part_id):
+            raise ValueError("can not removed exclusive part")
+
+        for v in self._info["parts"].values():
+            if part_id in v.get("embed-parts", []):
+                raise ValueError("can not removed part that has been embedded")
+
         Util.forceDelete(self.part_get_path(part_id))
-        del self._info["parts"][part_id]
+
+        # remove part
+        # remove embed void parts that are not used any more
+        partData = self._info["parts"].pop(part_id)
+        for pId in partData.get("embed-parts", []):
+            if self.part_is_void_part(pId):
+                bFound = False
+                for v in self._info["parts"].values():
+                    if pId in v.get("embed-parts", []):
+                        bFound = True
+                        break
+                if not bFound:
+                    del self._info["parts"][pId]
         self._writeInfoFile()
 
     def _writeInfoFile(self):
