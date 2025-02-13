@@ -379,3 +379,9 @@ class DefaultCachedElementBackend(CachedElementBackendBase):
         assert not self.part_is_exclusive_part(part_id)
         assert not self.part_is_void_part(part_id)
         Util.forceDelete(self.part_get_path(part_id))
+        del self._info["parts"][part_id]
+        self._writeInfoFile()
+
+    def _writeInfoFile(self):
+        fullfn = os.path.join(self._path, ".info")
+        pathlib.Path(fullfn).write_text(json.dumps(self._info, indent=4))  # FIXME: change to xz compressed file
