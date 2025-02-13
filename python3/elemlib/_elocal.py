@@ -372,7 +372,7 @@ class DefaultCachedElementBackend(CachedElementBackendBase):
             return os.path.join(self._path, "part-" + part_id)
 
     def part_is_update_needed(self, part_id):
-        assert part_id in self._info["parts"]
+        assert self.has_part(part_id)
         return False
 
     def part_remove(self, part_id):
