@@ -50,6 +50,7 @@ class Library:
         systemCacheDir = "/var/cache/elements"
         userCacheDir = os.path.expanduser("~/.cache/elements")
 
+        # self._paths
         if privilege_level == self.PriviledgeLevel.SYSTEM:
             self._paths = [systemDir]
             if not os.path.exists(systemDir):
@@ -69,6 +70,7 @@ class Library:
         else:
             assert False
 
+        # self._dataSrcList
         self._dataSrcList = []
         for fn in os.listdir(os.path.join(selfDir, "edatasrc")):
             if fn == "__init__.py" or not fn.endswith(".py"):
@@ -77,6 +79,7 @@ class Library:
             exec("from .edatasrc.%s import DataSource" % (modname))
             self._dataSrcList.append(eval("DataSource()"))
 
+        # self._syncDataLastUpdateTime & self._syncData
         self._syncDataLastUpdateTime = {}
         self._syncData = {}
 
