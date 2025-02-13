@@ -82,17 +82,17 @@ class Library:
 
         # clear old sync info files for every etype in my directory
         for etype in self.all_etypes:
-            lastSyncTime = self.__readSyncDataLastSyncTimeFile(self._paths[-1])
+            lastSyncTime = self.__readSyncDataLastSyncTimeFile(self._paths[-1], etype)
             if lastSyncTime is not None:
                 for p in self._paths[:-1]:
-                    lastSyncTime2 = self.__readSyncDataLastSyncTimeFile(p)
+                    lastSyncTime2 = self.__readSyncDataLastSyncTimeFile(p, etype)
                     if lastSyncTime2 is not None and lastSyncTime2 >= lastSyncTime:
-                        self.__deleteSyncDataFile(self._paths[-1])
-                        self.__deleteSyncDataLastSyncTimeFile(self._paths[-1])
+                        self.__deleteSyncDataFile(self._paths[-1], etype)
+                        self.__deleteSyncDataLastSyncTimeFile(self._paths[-1], etype)
                         break
             else:
                 # ensure that directory is totally clear
-                self.__deleteSyncDataFile(self._paths[-1])
+                self.__deleteSyncDataFile(self._paths[-1], etype)
 
     def dispose(self):
         del self._syncData
