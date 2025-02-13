@@ -80,7 +80,7 @@ class Library:
         self._syncDataLastSyncTime = {}
         self._syncData = {}
 
-        # clear old sync info files for every etype in my directory
+        # clear old sync data files for every etype in my directory
         for etype in self.all_etypes:
             lastSyncTime = self.__readSyncDataLastUpdateTimeFile(self._paths[-1], etype)
             if lastSyncTime is not None:
