@@ -76,6 +76,9 @@ class ElementBackend(ElementBackendBase):
         super().__init__(element)
         self._syncData = syncData
 
+    def get_description(self):
+        return self._syncData.get("description", "")
+
     def get_parts(self):
         return [self.get_part(x) for x in self._syncData["parts"]]
 

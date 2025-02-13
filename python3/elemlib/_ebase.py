@@ -29,14 +29,16 @@ from ._handy import Handy
 class Element:
 
     def __init__(self, etype, edatabase, eindex):
+        self._id = Handy.generateElementId(etype, edatabase, eindex)
         self._etype = etype
         self._edatabase = edatabase
         self._eindex = eindex
+
         self._backend = None
 
     @property
     def id(self):
-        return Handy.generateElementId(self._etype, self._edatabase, self._eindex)
+        return self._id
 
     @property
     def etype(self):
@@ -49,6 +51,11 @@ class Element:
     @property
     def eindex(self):
         return self._eindex
+
+    @property
+    @functools.cache
+    def description(self):
+        return self._backend.get_description()
 
     def get_parts(self):
         return self._backend.get_parts()
@@ -119,6 +126,10 @@ class ElementBackendBase(abc.ABC):
 
     def __init__(self, element):
         self._elem = element
+
+    @abc.abstractmethod
+    def get_description(self):
+        pass
 
     @abc.abstractmethod
     def get_parts(self):

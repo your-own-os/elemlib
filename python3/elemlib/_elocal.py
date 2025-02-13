@@ -321,6 +321,9 @@ class CachedElementBackendBasic(CachedElementBackendBase):
 
         assert(len([v for v in self._info["parts"].values() if len(v.get("embed-parts", [])) == 0]) == 1)
 
+    def get_description(self):
+        return self._info.get("description", "")
+
     def get_parts(self):
         return [self.get_part(x) for x in self._info["parts"]]
 
@@ -353,6 +356,7 @@ class CachedElementBackendBasic(CachedElementBackendBase):
         return False
 
 
+# deprecated
 class CachedElementBackendSplittable(CachedElementBackendBase):
 
     def __init__(self, element, element_path):
