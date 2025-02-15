@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from .._ecloud import DataSourceBase
+from .._edatasrc import DataSourceBase
 
 
 class DataSource(DataSourceBase):
@@ -41,6 +41,18 @@ class DataSource(DataSourceBase):
     @property
     def priority(self):
         return self.PRIORITY_MAX
+
+    @property
+    def supported_etypes(self):
+        return ["game-data"]
+
+    @property
+    def supported_dir_types(self):
+        return [DirType.SYSTEM, DirType.USER]
+
+    @property
+    def sync_interval(self):
+        return Util.toSeconds("4w")
 
     def get_element(self, element_id):
         pass

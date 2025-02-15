@@ -24,7 +24,7 @@
 import os
 import json
 from datetime import datetime
-from .._ecloud import DataSourceBase
+from .._edatasrc import DataSourceBase
 
 
 class DataSource(DataSourceBase):
@@ -48,6 +48,14 @@ class DataSource(DataSourceBase):
     @property
     def supported_etypes(self):
         return ["game-data"]
+
+    @property
+    def supported_dir_types(self):
+        return [DirType.SYSTEM, DirType.USER]
+
+    @property
+    def sync_interval(self):
+        return Util.toSeconds("4w")
 
     @property
     def retrieve_sync_data_last_update_time(self):

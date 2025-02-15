@@ -21,6 +21,8 @@
 # THE SOFTWARE.
 
 
+import os
+import enum
 from ._util import Util
 
 
@@ -46,6 +48,28 @@ class InvalidCachedElement(Exception):
 
 class UninstallError(Exception):
     pass
+
+
+class DirType(enum.Enum):
+    SYSTEM = enum.auto()
+    USER = enum.auto()
+    SYSTEM_CUSTOM = enum.auto()
+    USER_CUSTOM = enum.auto()
+
+    @staticmethod
+    def getDirPath(dir_type):
+        if dir_type == DirType.SYSTEM:
+            return "/usr/share/elements"
+        elif dir_type == DirType.USER:
+            return os.path.expanduser("~/.cache/elements")
+        elif dir_type == DirType.SYSTEM_CUSTOM:
+            # there's no standard directory for this
+            assert False
+        elif dir_type == DirType.USER_CUSTOM:
+            # there's no standard directory for this
+            assert False
+        else:
+            assert False
 
 
 class Handy:

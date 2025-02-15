@@ -50,6 +50,14 @@ class ProviderImpl(EwProvider):
     def supported_element_types(self):
         return ["wallpaper"]
 
+    @property
+    def supported_dir_types(self):
+        return [DirType.SYSTEM, DirType.USER]
+
+    @property
+    def sync_interval(self):
+        return Util.toSeconds("4w")
+
     def sync(self, common):
         pass
 

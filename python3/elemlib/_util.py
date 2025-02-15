@@ -28,6 +28,27 @@ import shutil
 class Util:
 
     @staticmethod
+    def toSeconds(desc):
+        if re.fullmatch("[0-9]+s", desc):
+            # seconds
+            return int(desc)
+        elif re.fullmatch("[0-9]+m", desc):
+            # minutes
+            return int(desc) * 60
+        elif re.fullmatch("[0-9]+h", desc):
+            # hours
+            return int(desc) * 3600
+        elif re.fullmatch("[0-9]+d", desc):
+            # days
+            return int(desc) * 3600 * 24
+        elif re.fullmatch("[0-9]+w", desc):
+            # weeks
+            return int(desc) * 3600 * 24 * 7
+        else:
+            # no months, years, they can't be converted to seconds easily
+            assert False
+
+    @staticmethod
     def dictSingleGet(dictObj):
         for k, v in dictObj.items():
             return (k, v)
