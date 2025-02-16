@@ -75,7 +75,7 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def create_element_part_instance(self, element_id, part_id):
+    def create_cached_element_part_instance(self, element_id, part_id):
         pass
 
 
