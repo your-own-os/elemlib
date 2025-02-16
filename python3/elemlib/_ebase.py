@@ -30,9 +30,7 @@ class Element:
 
     def __init__(self, etype, edatabase, eindex):
         self._id = Handy.generateElementId(etype, edatabase, eindex)
-        self._etype = etype
-        self._edatabase = edatabase
-        self._eindex = eindex
+        self._etype, self._edatabase, self._eindex = etype, edatabase, eindex
 
         self._backend = None
 
@@ -76,6 +74,7 @@ class ElementPart:
 
     def __init__(self, element, part_id):
         self._elem = element
+
         self._id = part_id
         self._pname, self._pversion = Handy.splitPartId(self._id)
 
