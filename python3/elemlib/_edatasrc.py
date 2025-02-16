@@ -74,6 +74,10 @@ class DataSourceBase(abc.ABC):
     def retrieve_element_part(self, element_id, part_id, dst_dir):
         pass
 
+    @abc.abstractmethod
+    def create_element_part_instance(self, element_id, part_id):
+        pass
+
 
 class ElementBackend(ElementBackendBase):
 
