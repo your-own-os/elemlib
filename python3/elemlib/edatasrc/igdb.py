@@ -51,7 +51,7 @@ class DataSource(DataSourceBase):
         return [DirType.SYSTEM, DirType.USER]
 
     @property
-    def sync_interval(self):
+    def age_time(self):
         return Util.toSeconds("4w")
 
     def get_element(self, element_id):

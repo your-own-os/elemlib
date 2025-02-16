@@ -64,7 +64,7 @@ class DataSourceBase(abc.ABC):
 
     @property
     @abc.abstractmethod
-    def sync_interval(self):
+    def age_time(self):
         # unit: seconds, 0 means don't sync to local directories
         pass
 
