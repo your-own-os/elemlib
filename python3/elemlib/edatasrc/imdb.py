@@ -54,10 +54,6 @@ class DataSource(DataSourceBase):
         return [DirType.SYSTEM, DirType.USER]
 
     @property
-    def age_time(self):
-        return Util.toSeconds("4w")
-
-    @property
     def retrieve_sync_data_last_update_time(self):
         assert False
 

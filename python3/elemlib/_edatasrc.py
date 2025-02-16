@@ -62,12 +62,6 @@ class DataSourceBase(abc.ABC):
     def supported_dir_types(self):
         pass
 
-    @property
-    @abc.abstractmethod
-    def age_time(self):
-        # unit: seconds, 0 means don't sync to local directories
-        pass
-
     @abc.abstractmethod
     def retrieve_sync_data_last_update_time(self):
         pass

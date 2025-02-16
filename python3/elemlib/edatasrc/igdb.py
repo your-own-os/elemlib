@@ -50,10 +50,6 @@ class DataSource(DataSourceBase):
     def supported_dir_types(self):
         return [DirType.SYSTEM, DirType.USER]
 
-    @property
-    def age_time(self):
-        return Util.toSeconds("4w")
-
     def get_element(self, element_id):
         pass
 

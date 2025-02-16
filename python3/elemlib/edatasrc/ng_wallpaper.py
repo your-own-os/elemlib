@@ -54,10 +54,6 @@ class ProviderImpl(EwProvider):
     def supported_dir_types(self):
         return [DirType.SYSTEM, DirType.USER]
 
-    @property
-    def age_time(self):
-        return Util.toSeconds("4w")
-
     def sync(self, common):
         pass
 

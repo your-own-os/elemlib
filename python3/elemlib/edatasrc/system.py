@@ -54,10 +54,6 @@ class DataSource(DataSourceBase):
         return [DirType.SYSTEM]
 
     @property
-    def age_time(self):
-        return 0
-
-    @property
     def retrieve_sync_data_last_update_time(self):
         return datetime.min
 
