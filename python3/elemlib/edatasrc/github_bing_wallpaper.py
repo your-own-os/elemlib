@@ -57,7 +57,7 @@ class DataSource(DataSourceBase):
     def retrieve_sync_data_last_update_time(self):
         assert False
 
-    def retrieve_sync_data(self, etype):
+    def retrieve_sync_data(self, etype, db_connection):
         pass
 
     def retrieve_element_part(self, element_id, part_id, dst_dir):

@@ -2,4 +2,5 @@ what is element?
 1. element should be files
 2. element should not be executable itself
 3. element should have no dependencies
-4. human user should know, understand and use elements
+4. element must have a source
+5. human user should know, understand and use elements

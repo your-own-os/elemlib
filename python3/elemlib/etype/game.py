@@ -37,6 +37,7 @@ class ElementTypeSpec(ElementTypeSpecBase):
             "gog",
             "mame",
             "myabandonware",
+            "protondb",
         ]
 
     @staticmethod

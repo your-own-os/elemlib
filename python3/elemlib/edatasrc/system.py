@@ -58,12 +58,12 @@ class DataSource(DataSourceBase):
     @property
     def retrieve_sync_data_last_update_time(self):
         ret = datetime.min
-        for fullfn in self._dirs_for_gentoo().values():
+        for fullfn in self._pkgsGentoo():
             if os.path.exists(fullfn):
                 ret = max(ret, datetime.fromtimestamp(os.stat(fullfn).st_mtime))
         return ret
 
-    def retrieve_sync_data(self, etype):
+    def retrieve_sync_data(self, etype, db_connection):
         pass
 
     def retrieve_element_part(self, element_id, part_id, dst_dir):
@@ -72,11 +72,12 @@ class DataSource(DataSourceBase):
     def get_cached_element_part(self, elemenet, part_id):
         ret = CachedElementPart(elemenet, part_id)
 
-    def _dirs_for_gentoo(self):
+    def _pkgsGentoo(self):
         return {
-            "": "",
-            "": "",
-            "": "",
+            "/opt/Raft"          : "protondb/648800",       # games-action/Raft
+            "/opt/braid/"        : "gog/1461061433",        # games-puzzle/braid-gog, games-puzzle/braid-hb
+            "/opt/brutal-legend" : "gog/1207659253",        # games-puzzle/brutal-legend-gog
+            "/opt/world-of-goo"  : "gog/1421855536",        # games-puzzle/world-of-goo-gog, games-puzzle/world-of-goo-hb
         }
 
 

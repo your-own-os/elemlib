@@ -60,7 +60,7 @@ class DataSource(DataSourceBase):
     def retrieve_sync_data_last_update_time(self):
         return datetime.min
 
-    def retrieve_sync_data(self, etype):
+    def retrieve_sync_data(self, etype, db_connection):
         assert etype == "game-data"
 
         ret = {}
