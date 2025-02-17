@@ -268,53 +268,18 @@ class Library:
         with conn.cursor() as c:
             c.execute('''
                 CREATE TABLE last_update_time (
-                    source TEXT NOT NULL,
-                    datatype TEXT NOT NULL,
-                    last_updated TIMESTAMP NOT NULL,
-                    PRIMARY KEY (source, datatype)
-                );
+                    datasrc TEXT NOT NULL,
+                    last_update_time TIMESTAMP NOT NULL,
+                    PRIMARY KEY datasrc
+                )
             ''')
-
-# 创建 last_update_time 表
-last_update_time_table = 
-cursor.execute(last_update_time_table)
-
-# 创建 data 表
-data_table = '''
-CREATE TABLE IF NOT EXISTS data (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    source TEXT NOT NULL,
-    datatype TEXT NOT NULL,
-    content TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-'''
-cursor.execute(data_table)
-
-# 提交事务
-conn.commit()
-
-# 关闭连接
-conn.close()
-
-
-
-
-CREATE TABLE IF NOT EXISTS last_update_time (
-    source TEXT NOT NULL,  -- 数据源名称，不可为空
-    datatype TEXT NOT NULL,  -- 数据类型，不可为空
-    last_updated TIMESTAMP NOT NULL,  -- 最后更新时间，不可为空
-    PRIMARY KEY (source, datatype)  -- 组合主键，确保每个数据源和数据类型组合唯一
-);
--- 创建 data 表
-CREATE TABLE IF NOT EXISTS data (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,  -- 自增的唯一标识符
-    source TEXT NOT NULL,  -- 数据源名称，不可为空
-    datatype TEXT NOT NULL,  -- 数据类型，不可为空
-    content TEXT,  -- 实际数据内容，可以为空
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP  -- 数据创建时间，默认为当前时间
-);
-
+            c.execute('''
+                CREATE TABLE element (
+                    id TEXT PRIMARY KEY,
+                    description TEXT NOT NULL,
+                    datasrc TEXT NOT NULL
+                )
+            ''')
 
     def _loadSyncDataLastSyncTime(self, etype):
         if etype in self._syncDataLastUpdateTime:
