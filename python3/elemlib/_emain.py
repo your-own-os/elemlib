@@ -266,39 +266,40 @@ class Library:
 
         fullfn = os.path.join(self._paths[-1], etype, ".sync-data")
         if os.path.exists(fullfn):
-            self._dbConnDict[etype] = sqlite3.connect(fullfn)
-            return
+            conn = sqlite3.connect(fullfn)
+            if Util.sqliteHasTables(conn, "last_update_time", "elements", "element_parts"):
+                self._dbConnDict[etype] = conn
+                return
+            else:
+                conn.close()
+                Util.forceDelete(fullfn)
 
         conn = sqlite3.connect(fullfn)
-        with conn.cursor() as c:
-            c.execute('''
-                CREATE TABLE last_update_time (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    datasrc TEXT NOT NULL,
-                    last_update_time TIMESTAMP NOT NULL,
-                )
-            ''')
-            c.execute('''
-                CREATE TABLE element (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    edatabase TEXT NOT NULL,
-                    eindex TEXT NOT NULL,
-                    description TEXT,
-                    from_datasrc TEXT NOT NULL
-                )
-            ''')
-            c.execute('''
-                CREATE TABLE element_part (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    pname TEXT NOT NULL,
-                    pversion TEXT NOT NULL,
-                    is_exclusive BOOL NOT NULL,
-                    is_void BOOL NOT NULL,
-                    embed_parts TEXT NOT NULL,
-                    from_datasrc TEXT NOT NULL
-                )
-            ''')
-
+        conn.executescript('''
+            CREATE TABLE last_update_time (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                datasrc TEXT NOT NULL,
+                last_update_time TIMESTAMP NOT NULL,
+            );
+            CREATE TABLE elements (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                edatabase TEXT NOT NULL,
+                eindex TEXT NOT NULL,
+                description TEXT,
+                from_datasrc TEXT NOT NULL
+            )
+            CREATE TABLE element_parts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                pname TEXT NOT NULL,
+                pversion TEXT NOT NULL,
+                is_exclusive BOOL NOT NULL,
+                is_void BOOL NOT NULL,
+                embed_parts TEXT NOT NULL,
+                element_id INTEGER NOT NULL,
+                from_datasrc TEXT NOT NULL,
+                FOREIGN KEY (element_id) REFERENCES elements (id)
+            )
+        ''')
         self._dbConnDict[etype] = conn
 
     def _loadSyncDataLastSyncTime(self, etype):

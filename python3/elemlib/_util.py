@@ -22,10 +22,20 @@
 
 
 import os
+import re
 import shutil
 
 
 class Util:
+
+    @staticmethod
+    def sqliteHasTables(dbConn, *tableNames):
+        c = dbConn.cursor()
+        for tableName in tableNames:
+            c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name=?", (tableName,))
+            if c.fetchone() is None:
+                return False
+        return True
 
     @staticmethod
     def toSeconds(desc):

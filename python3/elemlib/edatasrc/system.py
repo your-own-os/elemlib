@@ -24,6 +24,7 @@
 import os
 import json
 from datetime import datetime
+from .._handy import DirType
 from .._ebase import CachedElementPartBase
 from .._edatasrc import DataSourceBase
 
@@ -56,7 +57,11 @@ class DataSource(DataSourceBase):
 
     @property
     def retrieve_sync_data_last_update_time(self):
-        return datetime.min
+        ret = datetime.min
+        for fullfn in self._dirs_for_gentoo().values():
+            if os.path.exists(fullfn):
+                ret = max(ret, datetime.fromtimestamp(os.stat(fullfn).st_mtime))
+        return ret
 
     def retrieve_sync_data(self, etype):
         pass
