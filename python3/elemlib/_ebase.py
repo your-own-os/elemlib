@@ -28,10 +28,10 @@ from ._handy import Handy
 
 class Element:
 
-    def __init__(self, etype, edatabase, eindex, db_conn):
+    def __init__(self, etype, edatabase, eindex, db_connection):
         self._id = Handy.generateElementId(etype, edatabase, eindex)
         self._etype, self._edatabase, self._eindex = etype, edatabase, eindex
-        self._dbConn = db_conn
+        self._dbConn = db_connection
 
     @property
     def id(self):

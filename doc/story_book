@@ -3,3 +3,10 @@ isbn
 author
 authors
 
+1. Element should base on sync data (Element merges all data from every data source in real time)
+2. ElementPartBase  -> ElementPart
+                    -> CachedElementPart (multiple class created by data source, there's a default)
+
+3. even local data source must write sync data into database
+4. Element knows database structure
+5. every data source knows database structure

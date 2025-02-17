@@ -63,11 +63,11 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def retrieve_sync_data_last_update_time(self):
+    def retrieve_sync_data_last_update_time(self, etype):
         pass
 
     @abc.abstractmethod
-    def retrieve_sync_data(self, etype):
+    def retrieve_sync_data(self, etype, db_connection):
         pass
 
     @abc.abstractmethod
@@ -75,7 +75,7 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def create_cached_element_part_instance(self, element_id, part_id):
+    def get_cached_element_part(self, elemenet, part_id):
         pass
 
 
