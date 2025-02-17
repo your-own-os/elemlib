@@ -38,37 +38,30 @@ from ._edatasrc import ElementBackend
 
 class Library:
 
-    class PriviledgeLevel(enum.Enum):
+    class Type(enum.Enum):
         SYSTEM = enum.auto()
         SYSTEM_CACHE = enum.auto()
         USER_CACHE = enum.auto()
 
-    def __init__(self, privilege_level):
-        assert isinstance(privilege_level, self.PriviledgeLevel)
-
-        systemDir = "/usr/share/elements"
-        systemCacheDir = "/var/cache/elements"
-        userCacheDir = os.path.expanduser("~/.cache/elements")
+    def __init__(self, library_type):
+        assert isinstance(library_type, self.Type)
 
         # self._paths
-        if privilege_level == self.PriviledgeLevel.SYSTEM:
-            self._paths = [systemDir]
-            if not os.path.exists(systemDir):
-                os.makedirs(systemDir)
-                # FIXME: should ensure mode
-        elif privilege_level == self.PriviledgeLevel.SYSTEM_CACHE:
-            self._paths = [systemDir, systemCacheDir]
-            if not os.path.exists(systemCacheDir):
-                os.makedirs(systemCacheDir)
-                # FIXME: should ensure mode
-                # FIXME: should ensure owner/group to elemlib/elemlib
-        elif privilege_level == self.PriviledgeLevel.USER_CACHE:
-            self._paths = [systemDir, systemCacheDir, userCacheDir]
-            if not os.path.exists(userCacheDir):
-                os.makedirs(userCacheDir)
-                # FIXME: should ensure mode
-        else:
-            assert False
+        if True:
+            systemDir = DirType.getDirPath(DirType.SYSTEM)
+            userCacheDir = DirType.getDirPath(DirType.USER)
+            if library_type == self.Type.SYSTEM:
+                self._paths = [systemDir]
+                if not os.path.exists(systemDir):
+                    os.makedirs(systemDir)
+                    # FIXME: should ensure mode
+            elif library_type == self.Type.USER_CACHE:
+                self._paths = [systemDir, userCacheDir]
+                if not os.path.exists(userCacheDir):
+                    os.makedirs(userCacheDir)
+                    # FIXME: should ensure mode
+            else:
+                assert False
 
         # self._dataSrcList
         self._dataSrcList = []
@@ -123,7 +116,7 @@ class Library:
         return ret
 
     def is_sync_needed(self, etype):
-        self._loadSyncDataLastSyncTime(etype)
+        self._loadDbConn(etype)
 
         if self._syncDataLastUpdateTime[etype] is None:
             return True
@@ -270,9 +263,8 @@ class Library:
             if Util.sqliteHasTables(conn, "last_update_time", "elements", "element_parts"):
                 self._dbConnDict[etype] = conn
                 return
-            else:
-                conn.close()
-                Util.forceDelete(fullfn)
+            conn.close()
+            Util.forceDelete(fullfn)
 
         conn = sqlite3.connect(fullfn)
         conn.executescript('''
@@ -287,7 +279,7 @@ class Library:
                 eindex TEXT NOT NULL,
                 description TEXT,
                 from_datasrc TEXT NOT NULL
-            )
+            );
             CREATE TABLE element_parts (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 pname TEXT NOT NULL,
@@ -298,7 +290,7 @@ class Library:
                 element_id INTEGER NOT NULL,
                 from_datasrc TEXT NOT NULL,
                 FOREIGN KEY (element_id) REFERENCES elements (id)
-            )
+            );
         ''')
         self._dbConnDict[etype] = conn
 
