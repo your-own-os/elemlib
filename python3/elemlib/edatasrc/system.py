@@ -24,7 +24,7 @@
 import os
 import json
 from datetime import datetime
-from .._ebase import ElementPartBase
+from .._ebase import CachedElementPartBase
 from .._edatasrc import DataSourceBase
 
 
@@ -67,11 +67,19 @@ class DataSource(DataSourceBase):
     def get_cached_element_part(self, elemenet, part_id):
         ret = CachedElementPart(elemenet, part_id)
 
+    def _dirs_for_gentoo(self):
+        return {
+            "": "",
+            "": "",
+            "": "",
+        }
 
-class CachedElementPart(ElementPartBase):
 
-    def __init__(self, element, part_id):
+class CachedElementPart(CachedElementPartBase):
+
+    def __init__(self, element, part_id, dir):
         super().__init__(element, part_id)
+        self._dir = dir
 
     def is_exclusive_part(self):
         return True
@@ -81,3 +89,9 @@ class CachedElementPart(ElementPartBase):
 
     def get_embed_parts(self):
         return []
+
+    def get_dir(self):
+        return self._dir
+
+    def is_update_needed(self):
+        return False

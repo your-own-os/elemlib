@@ -101,6 +101,17 @@ class ElementPartBase(abc.ABC):
         pass
 
 
+class CachedElementPartBase(abc.ABC):
+
+    @abc.abstractmethod
+    def get_dir(self):
+        pass
+
+    @abc.abstractmethod
+    def is_update_needed(self):
+        pass
+
+
 class ElementTypeSpecBase(abc.ABC):
 
     @staticmethod
