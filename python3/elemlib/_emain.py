@@ -268,18 +268,33 @@ class Library:
         with conn.cursor() as c:
             c.execute('''
                 CREATE TABLE last_update_time (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
                     datasrc TEXT NOT NULL,
                     last_update_time TIMESTAMP NOT NULL,
-                    PRIMARY KEY datasrc
                 )
             ''')
             c.execute('''
                 CREATE TABLE element (
-                    id TEXT PRIMARY KEY,
-                    description TEXT NOT NULL,
-                    datasrc TEXT NOT NULL
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    edatabase TEXT NOT NULL,
+                    eindex TEXT NOT NULL,
+                    description TEXT,
+                    from_datasrc TEXT NOT NULL
                 )
             ''')
+            c.execute('''
+                CREATE TABLE element_part (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    pname TEXT NOT NULL,
+                    pversion TEXT NOT NULL,
+                    is_exclusive BOOL NOT NULL,
+                    is_void BOOL NOT NULL,
+                    embed_parts TEXT NOT NULL,
+                    from_datasrc TEXT NOT NULL
+                )
+            ''')
+
+        self._dbConnDict[etype] = conn
 
     def _loadSyncDataLastSyncTime(self, etype):
         if etype in self._syncDataLastUpdateTime:
