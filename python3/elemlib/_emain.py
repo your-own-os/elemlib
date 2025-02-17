@@ -264,7 +264,12 @@ class Library:
         if etype in self._dbConnDict:
             return
 
-        conn = sqlite3.connect(os.path.join(self._paths[-1], etype, ".sync-data"))
+        fullfn = os.path.join(self._paths[-1], etype, ".sync-data")
+        if os.path.exists(fullfn):
+            self._dbConnDict[etype] = sqlite3.connect(fullfn)
+            return
+
+        conn = sqlite3.connect(fullfn)
         with conn.cursor() as c:
             c.execute('''
                 CREATE TABLE last_update_time (
