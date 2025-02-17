@@ -74,10 +74,32 @@ class DataSource(DataSourceBase):
 
     def _pkgsGentoo(self):
         return {
-            "/opt/Raft"          : "protondb/648800",       # games-action/Raft
-            "/opt/braid/"        : "gog/1461061433",        # games-puzzle/braid-gog, games-puzzle/braid-hb
-            "/opt/brutal-legend" : "gog/1207659253",        # games-puzzle/brutal-legend-gog
-            "/opt/world-of-goo"  : "gog/1421855536",        # games-puzzle/world-of-goo-gog, games-puzzle/world-of-goo-hb
+            # games-action/Raft
+            "protondb/648800": [
+                "/opt/Raft/***",
+            ],
+            # games-puzzle/braid-gog, games-puzzle/braid-hb
+            "gog/1461061433": [
+                "/opt/braid/***",
+            ],
+            # games-puzzle/brutal-legend-gog
+            "gog/1207659253": [
+                "/opt/brutal-legend/***",
+            ],
+            # games-puzzle/world-of-goo-gog, games-puzzle/world-of-goo-hb
+            "gog/1421855536": [
+                "/opt/world-of-goo/***",
+            ],
+            # games-fps/doom-data, games-fps/doom-data-gog
+            "gog/1440164514": [
+                "/usr/share/doom/doom.wad",
+                "/usr/share/doom/udoom.wad",
+            ],
+            # games-fps/doom2-data-gog
+            "gog/1435848814": [
+                "/usr/share/doom/doom2.wad",
+                "/usr/share/doom/master/***",
+            ]
         }
 
 
