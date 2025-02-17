@@ -40,28 +40,10 @@ class Library:
 
     class Type(enum.Enum):
         SYSTEM = enum.auto()
-        SYSTEM_CACHE = enum.auto()
-        USER_CACHE = enum.auto()
+        USER = enum.auto()
 
     def __init__(self, library_type):
         assert isinstance(library_type, self.Type)
-
-        # self._paths
-        if True:
-            systemDir = DirType.getDirPath(DirType.SYSTEM)
-            userCacheDir = DirType.getDirPath(DirType.USER)
-            if library_type == self.Type.SYSTEM:
-                self._paths = [systemDir]
-                if not os.path.exists(systemDir):
-                    os.makedirs(systemDir)
-                    # FIXME: should ensure mode
-            elif library_type == self.Type.USER_CACHE:
-                self._paths = [systemDir, userCacheDir]
-                if not os.path.exists(userCacheDir):
-                    os.makedirs(userCacheDir)
-                    # FIXME: should ensure mode
-            else:
-                assert False
 
         # self._dataSrcList
         self._dataSrcList = []
@@ -74,33 +56,47 @@ class Library:
                 exec("from .edatasrc.%s import DataSource" % (modname))
                 self._dataSrcList.append(eval("DataSource()"))
 
+        # self._paths
+        if True:
+            systemDir = DirType.getDirPath(DirType.SYSTEM)
+            userDir = DirType.getDirPath(DirType.USER)
+            if library_type == self.Type.SYSTEM:
+                self._paths = [systemDir]
+                if not os.path.exists(systemDir):
+                    os.makedirs(systemDir)
+                    # FIXME: should ensure mode
+            elif library_type == self.Type.USER:
+                self._paths = [systemDir, userDir]
+                if not os.path.exists(userDir):
+                    os.makedirs(userDir)
+                    # FIXME: should ensure mode
+            else:
+                assert False
+
         # self._dbConnDict
         self._dbConnDict = {}
 
-        # self._syncDataLastUpdateTime & self._syncData
-        self._syncDataLastUpdateTime = {}
-        self._syncData = {}
-
         # clear old sync files in every etype in my directory
         for etype in self.all_etypes:
-            lastSyncTime = self.__readSyncDataLastUpdateTimeFile(self._paths[-1], etype)
-            if lastSyncTime is not None:
-                for p in self._paths[:-1]:
-                    lastSyncTime2 = self.__readSyncDataLastUpdateTimeFile(p, etype)
-                    if lastSyncTime2 is not None and lastSyncTime2 >= lastSyncTime:
-                        self.__deleteSyncDataFile(self._paths[-1], etype)
-                        self.__deleteSyncDataLastUpdateTimeFile(self._paths[-1], etype)
-                        break
-            else:
-                # ensure that directory is totally clear
-                self.__deleteSyncDataFile(self._paths[-1], etype)
+            for p in self._paths[:-1]:
+                tConn = self.__getDbConn(p, etype)
+                if tConn is None:
+                    continue
+                try:
+                    if etype not in self._dbConnDict:
+                        mConn = self.__getDbConn(self._paths[-1], etype, False)
+                        if mConn is None:
+                            continue
+                        self._dbConnDict[etype] = mConn
+                    if self.__readSyncDataLastUpdateTime(self._dbConnDict[etype]) <= self.__readSyncDataLastUpdateTime(tConn):
+                        self._deleteDb(etype)
+                finally:
+                    tConn.close()
 
     def dispose(self):
-        del self._syncData
-        del self._syncDataLastUpdateTime
         del self._dbConnDict
-        del self._dataSrcList
         del self._paths
+        del self._dataSrcList
 
     @property
     @functools.cache
@@ -116,7 +112,7 @@ class Library:
         return ret
 
     def is_sync_needed(self, etype):
-        self._loadDbConn(etype)
+        self._loadDb(etype)
 
         if self._syncDataLastUpdateTime[etype] is None:
             return True
@@ -253,18 +249,39 @@ class Library:
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.dispose()
 
-    def _loadDbConn(self, etype):
+    def _loadDb(self, etype):
         if etype in self._dbConnDict:
             return
 
-        fullfn = os.path.join(self._paths[-1], etype, ".sync-data")
+        # data in the latest storage directory is the latest one
+        # fallback to parent storage directory if neccessary
+        for i, p in reversed(enumerate(self._paths)):
+            ret = self.__getDbConn(p, etype, (i == 0))
+            if ret is not None:
+                self._dbConnDict[etype] = ret
+                return
+        
+        assert False
+
+    def _deleteDb(self, etype):
+        if etype in self._dbConnDict:
+            self._dbConnDict[etype].close()
+            del self._dbConnDict[etype]
+
+        fullfn = os.path.join(path, etype, ".sync-data")
+        Util.forceDelete(fullfn)
+
+    def __getDbConn(self, path, etype, bCreate):
+        fullfn = os.path.join(path, etype, ".sync-data")
         if os.path.exists(fullfn):
             conn = sqlite3.connect(fullfn)
             if Util.sqliteHasTables(conn, "last_update_time", "elements", "element_parts"):
-                self._dbConnDict[etype] = conn
-                return
+                return conn
             conn.close()
             Util.forceDelete(fullfn)
+
+        if not bCreate:
+            return None
 
         conn = sqlite3.connect(fullfn)
         conn.executescript('''
@@ -292,7 +309,27 @@ class Library:
                 FOREIGN KEY (element_id) REFERENCES elements (id)
             );
         ''')
-        self._dbConnDict[etype] = conn
+        return conn
+
+    def __readSyncDataLastUpdateTime(self, dbConn):
+        c = dbConn.cursor()
+        c.execute('SELECT max(last_update_time) FROM last_update_time')
+        ret = c.fetchall()
+        if len(ret) > 0:
+            return datetime.fromtimestamp(ret[0][0])
+        else:
+            return datetime.min
+
+
+
+
+
+
+
+
+
+
+
 
     def _loadSyncDataLastSyncTime(self, etype):
         if etype in self._syncDataLastUpdateTime:
