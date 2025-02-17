@@ -22,8 +22,7 @@
 
 
 import abc
-import functools
-from ._ebase import ElementPart, ElementBackendBase
+from ._ebase import ElementPartBase
 
 
 class DataSourceBase(abc.ABC):
@@ -79,34 +78,49 @@ class DataSourceBase(abc.ABC):
         pass
 
 
-class ElementBackend(ElementBackendBase):
+class CachedElementPart(ElementPartBase):
 
-    def __init__(self, element, syncData):
-        super().__init__(element)
-        self._syncData = syncData
+    def __init__(self, element, part_id):
+        super().__init__(element, part_id)
 
-    def get_description(self):
-        return self._syncData.get("description", "")
+    def is_exclusive_part(self):
+        return True
 
-    def get_parts(self):
-        return [self.get_part(x) for x in self._syncData["parts"]]
+    def is_void_part(self):
+        return False
 
-    def has_part(self, part_id):
-        return part_id in self._syncData["parts"]
+    def get_embed_parts(self):
+        return []
 
-    @functools.cache
-    def get_part(self, part_id):
-        assert self.has_part(part_id)
-        return ElementPart(self._elem, part_id)
 
-    def part_is_exclusive_part(self, part_id):
-        return self._syncData["parts"][part_id].get("exclusive", True)
+# class ElementBackend(ElementBackendBase):
 
-    def part_is_void_part(self, part_id):
-        return self._syncData["parts"][part_id].get("void", False)
+#     def __init__(self, element, syncData):
+#         super().__init__(element)
+#         self._syncData = syncData
 
-    def part_get_embed_part_ids(self, part_id):
-        return self._syncData["parts"][part_id].get("embed-parts", [])
+#     def get_description(self):
+#         return self._syncData.get("description", "")
 
-    def get_cached_backend_class(self):
-        return self._syncData.get("backend-class", "_elocal.CachedElementBackendBasic")
+#     def get_parts(self):
+#         return [self.get_part(x) for x in self._syncData["parts"]]
+
+#     def has_part(self, part_id):
+#         return part_id in self._syncData["parts"]
+
+#     @functools.cache
+#     def get_part(self, part_id):
+#         assert self.has_part(part_id)
+#         return ElementPart(self._elem, part_id)
+
+#     def part_is_exclusive_part(self, part_id):
+#         return self._syncData["parts"][part_id].get("exclusive", True)
+
+#     def part_is_void_part(self, part_id):
+#         return self._syncData["parts"][part_id].get("void", False)
+
+#     def part_get_embed_part_ids(self, part_id):
+#         return self._syncData["parts"][part_id].get("embed-parts", [])
+
+#     def get_cached_backend_class(self):
+#         return self._syncData.get("backend-class", "_elocal.CachedElementBackendBasic")

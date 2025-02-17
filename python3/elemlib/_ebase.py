@@ -69,11 +69,10 @@ class Element:
         self._backend = backend
 
 
-class ElementPart:
+class ElementPartBase(abc.ABC):
 
     def __init__(self, element, part_id):
         self._elem = element
-
         self._id = part_id
         self._pname, self._pversion = Handy.splitPartId(self._id)
 
@@ -89,17 +88,17 @@ class ElementPart:
     def pversion(self):
         return self._pversion
 
-    @functools.cache
+    @abc.abstractmethod
     def is_exclusive_part(self):
-        return self._elem._backend.part_is_exclusive_part(self._id)
+        pass
 
-    @functools.cache
+    @abc.abstractmethod
     def is_void_part(self):
-        return self._elem._backend.part_is_void_part(self._id)
+        pass
 
-    @functools.cache
+    @abc.abstractmethod
     def get_embed_parts(self):
-        return [self._elem.get_part(x) for x in self._elem._backend.part_get_embed_part_ids(self._id)]
+        pass
 
 
 class ElementTypeSpecBase(abc.ABC):

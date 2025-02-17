@@ -24,6 +24,7 @@
 import os
 import json
 from datetime import datetime
+from .._ebase import ElementPartBase
 from .._edatasrc import DataSourceBase
 
 
@@ -62,3 +63,21 @@ class DataSource(DataSourceBase):
 
     def retrieve_element_part(self, element_id, part_id, dst_dir):
         pass
+
+    def get_cached_element_part(self, elemenet, part_id):
+        ret = CachedElementPart(elemenet, part_id)
+
+
+class CachedElementPart(ElementPartBase):
+
+    def __init__(self, element, part_id):
+        super().__init__(element, part_id)
+
+    def is_exclusive_part(self):
+        return True
+
+    def is_void_part(self):
+        return False
+
+    def get_embed_parts(self):
+        return []
