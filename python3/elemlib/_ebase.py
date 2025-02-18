@@ -63,13 +63,15 @@ class Element:
     def get_part(self, part_id):
         return self._backend.get_part(part_id)
 
-    def _attach_backend(self, backend):
-        assert self._backend is None
-        assert backend is not None and backend._elem is self
-        self._backend = backend
 
 
 class ElementPartBase(abc.ABC):
+
+    class CacheStatus(enum.Enum):
+        NOT_USABLE = enum.auto()        # part content is not cached at all
+        NEED_UPDATE = enum.auto()       # the cached part content is not the newest
+        GOOD = enum.auto()              # part is cached, but is not from the data source with the highest priority
+        PERFECT = enum.auto()           # part is cached from the data source with the highest priority
 
     def __init__(self, element, part_id):
         self._elem = element
@@ -100,15 +102,12 @@ class ElementPartBase(abc.ABC):
     def get_embed_parts(self):
         pass
 
-
-class CachedElementPartBase(abc.ABC):
-
     @abc.abstractmethod
-    def get_dir(self):
+    def get_cache_status(self):
         pass
 
     @abc.abstractmethod
-    def is_update_needed(self):
+    def get_dir(self):
         pass
 
 
@@ -161,29 +160,6 @@ class ElementBackendBase(abc.ABC):
 
     @abc.abstractmethod
     def part_get_embed_part_ids(self, part_id):
-        pass
-
-
-class CachedElementBackendBase(ElementBackendBase):
-
-    @abc.abstractmethod
-    @classmethod
-    def init_dir(cls, path, upstream_element):
-        pass
-
-    def __init__(self, element, element_dir):
-        super().__init__(element)
-        self._dir = element_dir
-
-    def get_dir(self):
-        self._dir
-
-    @abc.abstractmethod
-    def part_get_dir(self, part_id):
-        pass
-
-    @abc.abstractmethod
-    def part_is_update_needed(self, part_id):
         pass
 
 

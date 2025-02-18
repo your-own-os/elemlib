@@ -81,7 +81,8 @@ class Library:
         return ret
 
     def is_sync_needed(self, etype):
-        self.__ensureDbConn(etype)
+        self._ensureDbConn(etype)
+
         for ds in self._dataSrcList:
             if etype in ds.supported_etypes:
                 if ds.retrieve_sync_data_last_update_time() > self.__readSyncDataLastUpdateTime(etype, ds.name):
@@ -89,104 +90,70 @@ class Library:
         return False
 
     def sync(self, etype):
-        self.__ensureDbConn(etype)
+        self._ensureDbConn(etype)
+
         for ds in self._dataSrcList:
             if etype in ds.supported_etypes:
                 dt = ds.retrieve_sync_data_last_update_time()
                 if dt > self.__readSyncDataLastUpdateTime(etype, ds.name):
                     ds.retrieve_sync_data(etype, self._dbConnDict[etype])
+                    self.__writeSyncDataLastUpdateTime(etype, ds.name, dt)
 
-    def get_element(self, element_id):
+    def get_element(self, element_id, cache_constraint=None):
         etype, edatabase, eindex = Handy.splitElementId(element_id)
-        self.__ensureDbConn(etype)
-        return Element(etype, edatabase, eindex, self._dbConnDict[etype])
+        self._ensureDbConn(etype)
 
-    def get_elements(self, element_wildcard):
+        e = Element(etype, edatabase, eindex, self._dbConnDict[etype])
+        for partId in self._iterateNeededParts(etype, edatabase, eindex, cache_constraint):
+            if e.get_part(partId).get_cache_status() == ElementPart.CacheStatus.NOT_USABLE:
+                return None
+        return e
+
+    def get_elements(self, element_wildcard, cache_constraint=None):
         etype, edatabase, eindex = Handy.splitElementId(element_wildcard)
-        self.__ensureDbConn(etype)
+        self._ensureDbConn(etype)
 
         ret = []
         for et in self.all_etypes:
             if not fnmatch.fnmatch(et, etype):
                 continue
-
-
-
-
-
-            for k, syncInfo in self._syncData[et].items():
-                if not fnmatch.fnmatch(k[0], edatabase) or not fnmatch.fnmatch(k[1], eindex):
+            for ed, ei in self.__iterateSyncDataElementIds(et):
+                if not fnmatch.fnmatch(ed, edatabase) or not fnmatch.fnmatch(ei, eindex):
                     continue
-                e = Element(et, k[0], k[1])
-                e._attach_backend(ElementBackend(e, syncInfo))
-                ret.append(e)
+                if not self._iterateNeededParts(et, ed, ei, cache_constraint):
+                    continue
+                e = Element(et, ed, ei, self._dbConnDict[et])
+                for partId in self._iterateNeededParts(etype, edatabase, eindex, cache_constraint):
+                    if e.get_part(partId).get_cache_status() == ElementPart.CacheStatus.NOT_USABLE:
+                        e = None
+                        break
+                if e is not None:
+                    ret.append(e)
         return ret
 
-    def get_cached_element(self, element_id):
-        etype, edatabase, eindex = Handy.splitElementId(element_id)
-        fulldn = os.path.join(self._paths[-1], etype, edatabase, eindex)
-        if os.path.exists(fulldn):
-            ret = Element(etype, edatabase, eindex)
-            ret._attach_backend(DefaultCachedElementBackend(ret, fulldn))
-            return ret
-        else:
-            return None
-
-    def get_cached_elements(self, element_wildcard):
-        ret = []
-        for fulldn in glob.glob(os.path.join(self._paths[-1], element_wildcard)):
-            element_id = fulldn.replace(self._paths[-1] + "/", "", 1)
-            e = Element(*Handy.splitElementId(element_id))
-            e._attach_backend(DefaultCachedElementBackend(e, fulldn))
-            ret.append(e)
-        return ret
-
-    def cache_element(self, element_id, cacheOption):
-        cloudElem = self.get_element(element_id)
-        if cloudElem is None:
+    def cache_element(self, element_id, cache_constraint):
+        elem = self.get_element(element_id)
+        if elem is None:
             raise ValueError("element \"%s\" not found" % (element_id))
 
         # FIXME
-        try:
-            localElem = Element(*Handy.splitElementId(element_id))
-
-
-
-            localElem = self.get_cached_element(element_id)
-
-
-        elementDir = os.path.join(self._paths[-1], element_id)
-
-
-        os.makedirs(elementDir, exist_ok=True)
-
-
-        # FIXME: get parts from every data source
-        for ds in self._dataSrcList:
-            ds.retrieve_element_part(element_id, dstDir, cacheOption)
+        for partId in self._iterateNeededParts(elem.etype, elem.edatabase, elem.eindex, cache_constraint):
+            for ds in self._dataSrcList:
+                ds.retrieve_element_part(element_id, dstDir, cache_constraint)
 
     def remove_cached_element(self, element_id):
-        # remove element directory
-        fulldn = os.path.join(self._paths[-1], element_id)
-        Util.forceDelete(fulldn)
-
-        # remove edatabase directory if neccessary
-        fulldn = os.path.dirname(fulldn)
-        Util.removeEmptyDir(fulldn)
-
-        # don't remove etype directory
-        pass
+        assert False
 
     def clean(self):
         # clear old sync files in every etype in my directory
         for etype in self.all_etypes:
             for p in self._paths[:-1]:
-                tConn = self.__ensureDbConn(p, etype)
+                tConn = self._ensureDbConn(p, etype)
                 if tConn is None:
                     continue
                 try:
                     if etype not in self._dbConnDict:
-                        mConn = self.__ensureDbConn(self._paths[-1], etype, False)
+                        mConn = self._ensureDbConn(self._paths[-1], etype, False)
                         if mConn is None:
                             continue
                         self._dbConnDict[etype] = mConn
@@ -201,7 +168,7 @@ class Library:
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.dispose()
 
-    def __ensureDir(self, etype):
+    def _ensureDir(self, etype):
         if self._libType == self.Type.SYSTEM:
             dtype = DirType.SYSTEM
         elif self._libType == self.Type.USER:
@@ -218,38 +185,38 @@ class Library:
                 os.makedirs(path)
                 # FIXME: should ensure mode
 
-    def __ensureDbConn(self, etype):
+    def _ensureDbConn(self, etype):
         if etype in self._dbConnDict:
             return
 
         createTableSql = '''
-            CREATE TABLE %s.last_update_time (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                datasrc TEXT NOT NULL,
+            CREATE TABLE %s.datasrc (
+                name TEXT,
                 last_update_time TIMESTAMP NOT NULL,
+                PRIMARY KEY (name)
             );
-            CREATE TABLE %s.elements (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+            CREATE TABLE %s.element (
                 edatabase TEXT NOT NULL,
                 eindex TEXT NOT NULL,
                 description TEXT,
-                from_datasrc TEXT NOT NULL
+                from_datasrc TEXT NOT NULL,
+                PRIMARY KEY (edatabase, eindex, from_datasrc)
             );
-            CREATE TABLE %s.element_parts (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+            CREATE TABLE %s.element_part (
+                edatabase TEXT NOT NULL,
+                eindex TEXT NOT NULL,
                 pname TEXT NOT NULL,
                 pversion TEXT NOT NULL,
                 is_exclusive BOOL NOT NULL,
                 is_void BOOL NOT NULL,
-                embed_parts TEXT NOT NULL,
-                element_id INTEGER NOT NULL,
+                embed_parts TEXT NOT NULL DEFAULT "",
                 from_datasrc TEXT NOT NULL,
-                FOREIGN KEY (element_id) REFERENCES elements (id)
+                PRIMARY KEY (edatabase, eindex, pname, pversion, from_datasrc)
             );
         '''
 
         # current directory
-        self.__ensureDir(etype)
+        self._ensureDir(etype)
 
         # current database
         conn = None
@@ -265,7 +232,7 @@ class Library:
             fullfn = os.path.join(DirType.getDirPath(dirType), etype, ".sync-data")
             if os.path.exists(fullfn):
                 conn = sqlite3.connect(fullfn)
-                if Util.sqliteHasTables(conn, "last_update_time", "elements", "element_parts"):
+                if Util.sqliteHasTables(conn, "datasrc", "element", "element_part"):
                     break
                 else:
                     conn.close()
@@ -293,69 +260,66 @@ class Library:
 
         self._dbConnDict[etype] = conn
 
+    def _iterateNeededParts(self, etype, edatabase, eindex, cache_constraint):
+        if cache_constraint is None:
+            return True
+        # FIXME
+        return False
+
     def __readSyncDataLastUpdateTime(self, etype, datasrc):
         c = self._dbConnDict[etype].cursor()
         c.execute('''
-                SELECT max(last_update_time)
-                FROM main.last_update_time, sys.last_update_time
-                WHERE main.datasrc = ? AND sys.datasrc = ?
-            ''', (datasrc, datasrc, ))
-        ret = c.fetchall()
-        if len(ret) > 0:
-            assert len(ret) == 1
-            return datetime.fromtimestamp(ret[0][0])
+            SELECT MAX(last_update_time)
+                FROM (
+                    SELECT last_update_time FROM sys.datasrc WHERE datasrc = ?
+                    UNION
+                    SELECT last_update_time FROM main.datasrc WHERE datasrc = ?
+                )
+        ''', (datasrc, datasrc, ))
+        rows = c.fetchall()
+        if len(rows) > 0:
+            assert len(rows) == 1
+            return datetime.fromtimestamp(rows[0]['last_update_time'])
         else:
             return datetime.min
 
     def __writeSyncDataLastUpdateTime(self, etype, datasrc, value):
-        assert False
+        c = self._dbConnDict[etype].cursor()
+        c.execute('''
+            UPSERT INTO main.datasrc (datasrc, last_update_time)
+                VALUES (?, ?)
+        ''', (datasrc, value.timestamp(), ))
 
-    def __listSyncDataElements(self, etype, datasrc):
+    def __iterateSyncDataElementIds(self, etype):
+        c = self._dbConnDict[etype].cursor()
+        c.execute('''
+            WITH
+                tmp1 AS (
+                    SELECT edatabase, eindex, datasrc, last_update_time, db
+                        FROM (
+                            SELECT edatabase, eindex, sys.datasrc.name AS datasrc, sys.datasrc.last_update_time AS last_update_time, 'sys' AS db
+                                FROM sys.element, sys.datasrc
+                                WHERE sys.element.from_datasrc = sys.datasrc.name
+                            UNION
+                            SELECT edatabase, eindex, main.datasrc.name AS datasrc, main.datasrc.last_update_time AS last_update_time, 'main' AS db
+                                FROM main.element, main.datasrc
+                                WHERE main.element.from_datasrc = main.datasrc.name
+                        )
+                ),
+                tmp2 AS (
+                    SELECT datasrc, db, MAX(last_update_time)
+                        FROM tmp1
+                        GROUP BY datasrc, db
+                )
+            SELECT DISTINCT edatabase, eindex
+                FROM tmp1
+                WHERE (datasrc, db, last_update_time) IN tmp2
+        ''')
+        row = c.fetchone()
+        while row:
+            yield (row['edatabase'], row['eindex'])
+            row = c.fetchone()
 
-
-    def _loadSyncData(self, etype):
-        if etype in self._syncData:
-            return
-
-        # data in the latest storage directory is the latest one
-        # fallback to parent storage directory if neccessary
-        for p in reversed(self._paths):
-            ret = self.__readSyncDataFile(p, etype)
-            if ret is not None:
-                self._syncData[etype] = ret
-                return
-
-    def __readSyncDataLastUpdateTimeFile(self, path, etype):
-        fullfn = os.path.join(path, etype, ".sync-data-last-update-time")
-        try:
-            buf = pathlib.Path(fullfn).read_text()
-            return datetime.strptime(buf, "%Y-%m-%d %H:%M:%S")
-        except FileNotFoundError:
-            return None
-
-    def __writeSyncDataLastUpdateTimeFile(self, path, etype, value):
-        fullfn = os.path.join(path, etype, ".sync-data-last-update-time")
-        pathlib.Path(fullfn).write_text(value.strftime("%Y-%m-%d %H:%M:%S"))
-
-    def __deleteSyncDataLastUpdateTimeFile(self, path, etype):
-        fullfn = os.path.join(path, etype, ".sync-data-last-update-time")
-        Util.forceDelete(fullfn)
-
-    def __readSyncDataFile(self, path, etype):
-        fullfn = os.path.join(path, etype, ".sync-data")
-        try:
-            with open(fullfn, "r") as f:
-                return json.load(f)
-        except FileNotFoundError:
-            return None
-
-    def __writeSyncDataFile(self, path, etype, data):
-        fullfn = os.path.join(path, etype, ".sync-data")
-        pathlib.Path(fullfn).write_text(json.dumps(data, indent=4))  # FIXME: change to xz compressed file
-
-    def __deleteSyncDataFile(self, path, etype):
-        fullfn = os.path.join(path, etype, ".sync-data")
-        Util.forceDelete(fullfn)
 
 
 class DefaultCachedElementBackend(CachedElementBackendBase):
