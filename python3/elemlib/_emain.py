@@ -243,7 +243,7 @@ class Library:
             ''')
             break
 
-        # parent database
+        # parent database and unioned view
         while True:
             if self._libType == self.Type.USER:
                 fullfn = os.path.join(DirType.getDirPath(DirType.SYSTEM), etype, ".sync-data")
