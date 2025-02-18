@@ -31,7 +31,7 @@ import fnmatch
 import functools
 from datetime import datetime
 from ._util import Util
-from ._handy import Handy, SyncError, InvalidCachedElement
+from ._handy import DirType, Handy, SyncError, InvalidCachedElement
 from ._ebase import Element, ElementPart, CachedElementBackendBase
 from ._edatasrc import ElementBackend
 
