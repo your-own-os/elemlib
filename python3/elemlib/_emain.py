@@ -257,10 +257,14 @@ class Library:
         else:
             assert False
 
-        path = os.path.join(path, DirType.getDirPath(dtype))
-        if not os.path.exists(path):
-            os.makedirs(path)
-            # FIXME: should ensure mode of "path" and "path/etype"
+        pathList = []
+        pathList.append(DirType.getDirPath(dtype))
+        pathList.append(os.path.join(pathList[0], etype))
+
+        for path in pathList:
+            if not os.path.exists(path):
+                os.makedirs(path)
+                # FIXME: should ensure mode
 
     def __ensureDbConn(self, etype):
         fullfn = os.path.join(path, etype, ".sync-data")
