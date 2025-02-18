@@ -62,23 +62,6 @@ class Library:
         # self._dbConnDict
         self._dbConnDict = {}
 
-        # clear old sync files in every etype in my directory
-        for etype in self.all_etypes:
-            for p in self._paths[:-1]:
-                tConn = self.__ensureDbConn(p, etype)
-                if tConn is None:
-                    continue
-                try:
-                    if etype not in self._dbConnDict:
-                        mConn = self.__ensureDbConn(self._paths[-1], etype, False)
-                        if mConn is None:
-                            continue
-                        self._dbConnDict[etype] = mConn
-                    if self.__readSyncDataLastUpdateTime(self._dbConnDict[etype]) <= self.__readSyncDataLastUpdateTime(tConn):
-                        self._deleteDb(etype)
-                finally:
-                    tConn.close()
-
     def dispose(self):
         del self._dbConnDict
         del self._paths
@@ -229,27 +212,106 @@ class Library:
         # don't remove etype directory
         pass
 
+    def clean(self):
+        # clear old sync files in every etype in my directory
+        for etype in self.all_etypes:
+            for p in self._paths[:-1]:
+                tConn = self.__ensureDbConn(p, etype)
+                if tConn is None:
+                    continue
+                try:
+                    if etype not in self._dbConnDict:
+                        mConn = self.__ensureDbConn(self._paths[-1], etype, False)
+                        if mConn is None:
+                            continue
+                        self._dbConnDict[etype] = mConn
+                    if self.__readSyncDataLastUpdateTime(self._dbConnDict[etype]) <= self.__readSyncDataLastUpdateTime(tConn):
+                        self._deleteDb(etype)
+                finally:
+                    tConn.close()
+
     def __enter__(self):
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.dispose()
 
-    def _loadDb(self, etype):
+    def _ensureDbConn(self, etype):
         if etype in self._dbConnDict:
             return
 
-        # data in the latest storage directory is the latest one
-        # fallback to parent storage directory if neccessary
-        for i, p in reversed(enumerate(self._paths)):
-            ret = self.__ensureDbConn(p, etype, (i == 0))
-            if ret is not None:
-                self._dbConnDict[etype] = ret
-                return
-        
-        assert False
+        # current directory
+        self._ensureDir(etype)
 
-    def __ensureDir(self, etype):
+        # current database
+        conn = None
+        cursor = None
+        while True:
+            if self._libType == self.Type.SYSTEM:
+                dirType = DirType.SYSTEM
+            elif self._libType == self.Type.USER:
+                dirType = DirType.USER
+            else:
+                assert False
+
+            createTableSql = '''
+                CREATE TABLE %s.last_update_time (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    datasrc TEXT NOT NULL,
+                    last_update_time TIMESTAMP NOT NULL,
+                );
+                CREATE TABLE %s.elements (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    edatabase TEXT NOT NULL,
+                    eindex TEXT NOT NULL,
+                    description TEXT,
+                    from_datasrc TEXT NOT NULL
+                );
+                CREATE TABLE %s.element_parts (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    pname TEXT NOT NULL,
+                    pversion TEXT NOT NULL,
+                    is_exclusive BOOL NOT NULL,
+                    is_void BOOL NOT NULL,
+                    embed_parts TEXT NOT NULL,
+                    element_id INTEGER NOT NULL,
+                    from_datasrc TEXT NOT NULL,
+                    FOREIGN KEY (element_id) REFERENCES elements (id)
+                );
+            '''
+
+            fullfn = os.path.join(DirType.getDirPath(dirType), etype, ".sync-data")
+            if os.path.exists(fullfn):
+                conn = sqlite3.connect(fullfn)
+                if Util.sqliteHasTables(conn, "last_update_time", "elements", "element_parts"):
+                    break
+                else:
+                    conn.close()
+                    if self._bReadOnly:
+                        raise DataError("invalid database file \"%s\"" % (fullfn))
+                    Util.forceDelete(fullfn)
+
+            conn = sqlite3.connect("file:%s%s" % (fullfn, "?mode=ro" if self._bReadOnly else ""), uri=True)
+            cursor = conn.cursor()
+            cursor.executescript(createTableSql % ("main"))
+            break
+
+        # parent database
+        while True:
+            if self._libType == self.Type.USER:
+                fullfn = os.path.join(DirType.getDirPath(DirType.SYSTEM), etype, ".sync-data")
+                if os.path.exists(fullfn):
+                    cursor.execute("ATTACH DATABASE '%s' AS sys" % (fullfn))
+                    break
+
+            # attach an in-memory database as "sys" so that the code can be simpler
+            cursor.execute("ATTACH DATABASE ':memory:' AS sys")
+            cursor.executescript(createTableSql % ("sys"))
+            break
+
+        self._dbConnDict[etype] = conn
+
+    def _ensureDir(self, etype):
         if self._libType == self.Type.SYSTEM:
             dtype = DirType.SYSTEM
         elif self._libType == self.Type.USER:
@@ -265,45 +327,6 @@ class Library:
             if not os.path.exists(path):
                 os.makedirs(path)
                 # FIXME: should ensure mode
-
-    def __ensureDbConn(self, etype):
-        fullfn = os.path.join(path, etype, ".sync-data")
-        if os.path.exists(fullfn):
-            conn = sqlite3.connect(fullfn)
-            if Util.sqliteHasTables(conn, "last_update_time", "elements", "element_parts"):
-                return conn
-            if self._bReadOnly:
-                raise DataError("invalid database file \"%s\"" % (fullfn))
-            conn.close()
-            Util.forceDelete(fullfn)
-
-        conn = sqlite3.connect("file:%s%s" % (fullfn, "?mode=ro" if self._bReadOnly else ""), uri=True)
-        conn.executescript('''
-            CREATE TABLE last_update_time (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                datasrc TEXT NOT NULL,
-                last_update_time TIMESTAMP NOT NULL,
-            );
-            CREATE TABLE elements (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                edatabase TEXT NOT NULL,
-                eindex TEXT NOT NULL,
-                description TEXT,
-                from_datasrc TEXT NOT NULL
-            );
-            CREATE TABLE element_parts (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                pname TEXT NOT NULL,
-                pversion TEXT NOT NULL,
-                is_exclusive BOOL NOT NULL,
-                is_void BOOL NOT NULL,
-                embed_parts TEXT NOT NULL,
-                element_id INTEGER NOT NULL,
-                from_datasrc TEXT NOT NULL,
-                FOREIGN KEY (element_id) REFERENCES elements (id)
-            );
-        ''')
-        return conn
 
     def __readSyncDataLastUpdateTime(self, dbConn):
         c = dbConn.cursor()
