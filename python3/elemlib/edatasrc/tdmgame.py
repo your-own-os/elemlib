@@ -51,7 +51,7 @@ class DataSource(DataSourceBase):
 
     @property
     def supported_etypes(self):
-        return ["game-data"]
+        return ["game"]
 
     @property
     def supported_dir_types(self):

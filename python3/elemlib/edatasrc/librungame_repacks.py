@@ -50,7 +50,7 @@ class DataSource(DataSourceBase):
 
     @property
     def supported_etypes(self):
-        return ["game-data"]
+        return ["game"]
 
     @property
     def supported_dir_types(self):
@@ -61,7 +61,7 @@ class DataSource(DataSourceBase):
         return datetime.min
 
     def retrieve_sync_data(self, etype, db_connection):
-        assert etype == "game-data"
+        assert etype == "game"
 
         ret = {}
 
