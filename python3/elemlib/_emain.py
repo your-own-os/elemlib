@@ -48,8 +48,8 @@ class Library:
         self._libType = library_type
         self._bReadOnly = read_only
 
-        # self._dataSrcList
-        self._dataSrcList = []
+        # self._dataSrcDict
+        self._dataSrcDict = {}
         if True:
             selfDir = os.path.dirname(os.path.realpath(__file__))
             for fn in os.listdir(os.path.join(selfDir, "edatasrc")):
@@ -57,7 +57,7 @@ class Library:
                     continue
                 modname = fn[:-3]    # remove ".py" extension
                 exec("from .edatasrc.%s import DataSource" % (modname))
-                self._dataSrcList.append(eval("DataSource()"))
+                self._dataSrcDict[modname] = eval("DataSource()")
 
         # self._dbConnDict
         self._dbConnDict = {}
@@ -65,7 +65,7 @@ class Library:
     def dispose(self):
         del self._dbConnDict
         del self._paths
-        del self._dataSrcList
+        del self._dataSrcDict
 
     @property
     @functools.cache
@@ -83,27 +83,27 @@ class Library:
     def is_sync_needed(self, etype):
         self._ensureDbConn(etype)
 
-        for ds in self._dataSrcList:
-            if etype in ds.supported_etypes:
-                if ds.retrieve_sync_data_last_update_time() > self.__readSyncDataLastUpdateTime(etype, ds.name):
+        for obj in self._dataSrcDict.values():
+            if etype in obj.supported_etypes:
+                if obj.retrieve_sync_data_last_update_time() > self.__readSyncDataLastUpdateTime(etype, obj.name):
                     return True
         return False
 
     def sync(self, etype):
         self._ensureDbConn(etype)
 
-        for ds in self._dataSrcList:
-            if etype in ds.supported_etypes:
-                dt = ds.retrieve_sync_data_last_update_time()
-                if dt > self.__readSyncDataLastUpdateTime(etype, ds.name):
-                    ds.retrieve_sync_data(etype, self._dbConnDict[etype])
-                    self.__writeSyncDataLastUpdateTime(etype, ds.name, dt)
+        for obj in self._dataSrcDict.values():
+            if etype in obj.supported_etypes:
+                dt = obj.retrieve_sync_data_last_update_time()
+                if dt > self.__readSyncDataLastUpdateTime(etype, obj.name):
+                    obj.retrieve_sync_data(etype, self._dbConnDict[etype])
+                    self.__writeSyncDataLastUpdateTime(etype, obj.name, dt)
 
     def get_element(self, element_id, cache_constraint=None):
         etype, edatabase, eindex = Handy.splitElementId(element_id)
         self._ensureDbConn(etype)
 
-        e = Element(etype, edatabase, eindex, self._dbConnDict[etype])
+        e = Element(self, etype, edatabase, eindex)
         for partId in self._iterateNeededParts(etype, edatabase, eindex, cache_constraint):
             if e.get_part(partId).get_cache_status() == ElementPart.CacheStatus.NOT_USABLE:
                 return None
@@ -117,12 +117,12 @@ class Library:
         for et in self.all_etypes:
             if not fnmatch.fnmatch(et, etype):
                 continue
-            for ed, ei in self.__iterateSyncDataElementIds(et):
+            for ed, ei in self._iterateSyncDataElementIds(et):
                 if not fnmatch.fnmatch(ed, edatabase) or not fnmatch.fnmatch(ei, eindex):
                     continue
                 if not self._iterateNeededParts(et, ed, ei, cache_constraint):
                     continue
-                e = Element(et, ed, ei, self._dbConnDict[et])
+                e = Element(self, et, ed, ei)
                 for partId in self._iterateNeededParts(etype, edatabase, eindex, cache_constraint):
                     if e.get_part(partId).get_cache_status() == ElementPart.CacheStatus.NOT_USABLE:
                         e = None
@@ -138,8 +138,8 @@ class Library:
 
         # FIXME
         for partId in self._iterateNeededParts(elem.etype, elem.edatabase, elem.eindex, cache_constraint):
-            for ds in self._dataSrcList:
-                ds.retrieve_element_part(element_id, dstDir, cache_constraint)
+            for obj in self._dataSrcDict.values():
+                obj.retrieve_element_part(element_id, dstDir, cache_constraint)
 
     def remove_cached_element(self, element_id):
         assert False
@@ -260,6 +260,29 @@ class Library:
 
         self._dbConnDict[etype] = conn
 
+    def _iterateSyncDataElementIds(self, etype):
+        c = self._dbConnDict[etype].cursor()
+        c.execute(self.__getCteStr() + '''
+            SELECT DISTINCT edatabase, eindex
+                FROM (
+                    SELECT edatabase, eindex, datasrc, db, last_update_time
+                        FROM (
+                            SELECT edatabase, eindex, sys.datasrc.name AS datasrc, sys.datasrc.last_update_time AS last_update_time, 'sys' AS db
+                                FROM sys.element, sys.datasrc
+                                WHERE sys.element.from_datasrc = sys.datasrc.name
+                            UNION ALL
+                            SELECT edatabase, eindex, main.datasrc.name AS datasrc, main.datasrc.last_update_time AS last_update_time, 'main' AS db
+                                FROM main.element, main.datasrc
+                                WHERE main.element.from_datasrc = main.datasrc.name
+                        )
+                )
+                WHERE (datasrc, db, last_update_time) IN tmp_datasrc_db_tm
+        ''')
+        row = c.fetchone()
+        while row:
+            yield (row['edatabase'], row['eindex'])
+            row = c.fetchone()
+
     def _iterateNeededParts(self, etype, edatabase, eindex, cache_constraint):
         if cache_constraint is None:
             return True
@@ -272,7 +295,7 @@ class Library:
             SELECT MAX(last_update_time)
                 FROM (
                     SELECT last_update_time FROM sys.datasrc WHERE datasrc = ?
-                    UNION
+                    UNION ALL
                     SELECT last_update_time FROM main.datasrc WHERE datasrc = ?
                 )
         ''', (datasrc, datasrc, ))
@@ -290,36 +313,27 @@ class Library:
                 VALUES (?, ?)
         ''', (datasrc, value.timestamp(), ))
 
-    def __iterateSyncDataElementIds(self, etype):
-        c = self._dbConnDict[etype].cursor()
-        c.execute('''
-            WITH
-                tmp1 AS (
-                    SELECT edatabase, eindex, datasrc, last_update_time, db
-                        FROM (
-                            SELECT edatabase, eindex, sys.datasrc.name AS datasrc, sys.datasrc.last_update_time AS last_update_time, 'sys' AS db
-                                FROM sys.element, sys.datasrc
-                                WHERE sys.element.from_datasrc = sys.datasrc.name
-                            UNION
-                            SELECT edatabase, eindex, main.datasrc.name AS datasrc, main.datasrc.last_update_time AS last_update_time, 'main' AS db
-                                FROM main.element, main.datasrc
-                                WHERE main.element.from_datasrc = main.datasrc.name
-                        )
-                ),
-                tmp2 AS (
-                    SELECT datasrc, db, MAX(last_update_time)
-                        FROM tmp1
-                        GROUP BY datasrc, db
-                )
-            SELECT DISTINCT edatabase, eindex
-                FROM tmp1
-                WHERE (datasrc, db, last_update_time) IN tmp2
-        ''')
-        row = c.fetchone()
-        while row:
-            yield (row['edatabase'], row['eindex'])
-            row = c.fetchone()
+    def __getCteStr(self):
+        ret = '''
+            WITH tmp_datasrc_db_tm AS (
+                SELECT datasrc, db, MAX(last_update_time) AS tm
+                    FROM (
+                        SELECT datasrc, db, last_update_time FROM sys.datasrc
+                        UNION ALL
+                        SELECT datasrc, db, last_update_time FROM main.datasrc
+                    )
+                    GROUP BY datasrc, db
+            ),
+        '''
 
+        tlist = []
+        for obj in self._dataSrcDict.values():
+            tlist.append("SELECT '%s' AS datasrc, %d AS priority\n" % (obj.name, obj.priority))
+        ret += "WITH tmp_datasrc_priority AS (\n"
+        ret += "UNION ALL\n".join(tlist)
+        ret += ")\n"
+
+        return ret
 
 
 class DefaultCachedElementBackend(CachedElementBackendBase):

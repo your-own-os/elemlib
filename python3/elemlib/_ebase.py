@@ -28,10 +28,10 @@ from ._handy import Handy
 
 class Element:
 
-    def __init__(self, etype, edatabase, eindex, db_connections):
+    def __init__(self, parent, etype, edatabase, eindex):
+        self._parent = parent
         self._id = Handy.generateElementId(etype, edatabase, eindex)
         self._etype, self._edatabase, self._eindex = etype, edatabase, eindex
-        self._dbConnList = db_connections
 
     @property
     def id(self):
@@ -52,7 +52,36 @@ class Element:
     @property
     @functools.cache
     def description(self):
-        return self._backend.get_description()
+        c = self._parent._dbConn[etype].cursor()
+        c.execute(self.__getCteStr() + '''
+            SELECT description, datasrc
+                FROM (
+                    SELECT edatabase, eindex, description, datasrc, db, last_update_time
+                        FROM (
+                            SELECT description, sys.datasrc.name AS datasrc, sys.datasrc.last_update_time AS last_update_time, 'sys' AS db
+                                FROM sys.element, sys.datasrc
+                                WHERE sys.element.from_datasrc = sys.datasrc.name
+                            UNION ALL
+                            SELECT description, main.datasrc.name AS datasrc, main.datasrc.last_update_time AS last_update_time, 'main' AS db
+                                FROM main.element, main.datasrc
+                                WHERE main.element.from_datasrc = main.datasrc.name
+                        )
+                        WHERE edatabase = ? AND eindex = ?
+                )
+                WHERE (datasrc, db, last_update_time) IN tmp_datasrc_db_tm AND 
+        ''', (self._edatabase, self._eindex, ))
+
+
+        row = c.fetchone()
+        retRow = row
+        while row:
+            if self._parent._dataSrcDict[retRow['datasrc']].priority < self._parent._dataSrcDict[row['datasrc']].priority:
+                retRow = row
+
+        if retRow["description"] is not None:
+            return retRow["description"]
+        else:
+            return ""
 
     def get_parts(self):
         return self._backend.get_parts()
@@ -62,7 +91,6 @@ class Element:
 
     def get_part(self, part_id):
         return self._backend.get_part(part_id)
-
 
 
 class ElementPartBase(abc.ABC):
@@ -129,45 +157,11 @@ class ElementTypeSpecBase(abc.ABC):
         pass
 
 
-class ElementBackendBase(abc.ABC):
-
-    def __init__(self, element):
-        self._elem = element
-
-    @abc.abstractmethod
-    def get_description(self):
-        pass
-
-    @abc.abstractmethod
-    def get_parts(self):
-        pass
-
-    @abc.abstractmethod
-    def has_part(self, part_id):
-        pass
-
-    @abc.abstractmethod
-    def get_part(self, part_id):
-        pass
-
-    @abc.abstractmethod
-    def part_is_exclusive_part(self, part_id):
-        pass
-
-    @abc.abstractmethod
-    def part_is_void_part(self, part_id):
-        pass
-
-    @abc.abstractmethod
-    def part_get_embed_part_ids(self, part_id):
-        pass
-
-
-class CacheOption:
+class CacheConstraint:
 
     def __init__(self, parts):
         self._parts = parts
 
     @property
-    def parts(self):
+    def needed_parts(self):
         return self._parts

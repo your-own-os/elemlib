@@ -32,6 +32,6 @@ __author__ = "fpemud@sina.com (Fpemud)"
 __version__ = "0.0.1"
 
 
-from ._ebase import CacheOption
+from ._ebase import CacheConstraint
 from ._ebase import Element
 from ._emain import Library

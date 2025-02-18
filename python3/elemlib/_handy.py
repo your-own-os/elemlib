@@ -105,3 +105,7 @@ class Handy:
     @staticmethod
     def generatePartId(pname, pversion):
         return pname + "-" + pversion
+
+    @staticmethod
+    def getDataSourceObj(datasrc):
+        exec("from .edatasrc.%s import DataSource" % (datasrc))
