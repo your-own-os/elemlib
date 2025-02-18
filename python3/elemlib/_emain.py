@@ -81,74 +81,39 @@ class Library:
         return ret
 
     def is_sync_needed(self, etype):
-        self._loadDb(etype)
-
-        if self._syncDataLastUpdateTime[etype] is None:
-            return True
-
+        self.__ensureDbConn(etype)
         for ds in self._dataSrcList:
             if etype in ds.supported_etypes:
-                if ds.retrieve_sync_data_last_update_time() > self._syncDataLastUpdateTime[etype]:
+                if ds.retrieve_sync_data_last_update_time() > self.__readSyncDataLastUpdateTime(etype, ds.name):
                     return True
-
         return False
 
     def sync(self, etype):
-        if not self.is_sync_needed(etype):
-            return
-
-        self._syncDataLastUpdateTime[etype] = datetime.min
-        self._syncData[etype] = {}
-
+        self.__ensureDbConn(etype)
         for ds in self._dataSrcList:
-            if etype not in ds.supported_etypes:
-                continue
-
-            self._syncDataLastUpdateTime[etype] = max(self._syncDataLastUpdateTime[etype], ds.get_last_update_time())
-
-            for elementId, syncInfo in ds.retrieve_sync_data(etype):
-                et, ed, ei = Handy.splitElementId(elementId)
-                assert et == etype
-
-                if (ed, ei) not in self._syncData[etype]:
-                    self._syncData[etype][(ed, ei)] = syncInfo
-                    for v in syncInfo["parts"].values():
-                        v["data-source"] = ds.name
-                    continue
-
-                # check syncInfo compatiblility
-                oldSyncInfo = self._syncData[etype][(ed, ei)]
-                if syncInfo["backend-class"] != oldSyncInfo["backend-class"]:
-                    raise SyncError("data source(s) contains incompatible information for element %s" % (elementId))
-                for p in syncInfo["parts"]:
-                    if p in oldSyncInfo["parts"]:
-                        if syncInfo["parts"][p] != oldSyncInfo["parts"][p]:
-                            raise SyncError("data source(s) contains incompatible information for element %s" % (elementId))
-                    else:
-                        # merge parts
-                        oldSyncInfo["parts"][p] = syncInfo["parts"][p]
-                        oldSyncInfo["parts"][p]["data-source"] = ds.name
-
-        # save sync files
-        self.__writeSyncDataFile(self._paths[-1], etype, self._syncData[etype])
-        self.__writeSyncDataLastUpdateTimeFile(self._paths[-1], etype, self._syncDataLastUpdateTime[etype])
+            if etype in ds.supported_etypes:
+                dt = ds.retrieve_sync_data_last_update_time()
+                if dt > self.__readSyncDataLastUpdateTime(etype, ds.name):
+                    ds.retrieve_sync_data(etype, self._dbConnDict[etype])
 
     def get_element(self, element_id):
         etype, edatabase, eindex = Handy.splitElementId(element_id)
-        self._loadSyncData(etype)
-
-        ret = Element(etype, edatabase, eindex)
-        ret._attach_backend(ElementBackend(ret, self._syncData[etype][(edatabase, eindex)]))
-        return ret
+        self.__ensureDbConn(etype)
+        return Element(etype, edatabase, eindex, self._dbConnDict[etype])
 
     def get_elements(self, element_wildcard):
         etype, edatabase, eindex = Handy.splitElementId(element_wildcard)
-        self._loadSyncData(etype)
+        self.__ensureDbConn(etype)
 
         ret = []
         for et in self.all_etypes:
             if not fnmatch.fnmatch(et, etype):
                 continue
+
+
+
+
+
             for k, syncInfo in self._syncData[et].items():
                 if not fnmatch.fnmatch(k[0], edatabase) or not fnmatch.fnmatch(k[1], eindex):
                     continue
@@ -236,12 +201,55 @@ class Library:
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.dispose()
 
-    def _ensureDbConn(self, etype):
+    def __ensureDir(self, etype):
+        if self._libType == self.Type.SYSTEM:
+            dtype = DirType.SYSTEM
+        elif self._libType == self.Type.USER:
+            dtype = DirType.USER
+        else:
+            assert False
+
+        pathList = []
+        pathList.append(DirType.getDirPath(dtype))
+        pathList.append(os.path.join(pathList[0], etype))
+
+        for path in pathList:
+            if not os.path.exists(path):
+                os.makedirs(path)
+                # FIXME: should ensure mode
+
+    def __ensureDbConn(self, etype):
         if etype in self._dbConnDict:
             return
 
+        createTableSql = '''
+            CREATE TABLE %s.last_update_time (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                datasrc TEXT NOT NULL,
+                last_update_time TIMESTAMP NOT NULL,
+            );
+            CREATE TABLE %s.elements (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                edatabase TEXT NOT NULL,
+                eindex TEXT NOT NULL,
+                description TEXT,
+                from_datasrc TEXT NOT NULL
+            );
+            CREATE TABLE %s.element_parts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                pname TEXT NOT NULL,
+                pversion TEXT NOT NULL,
+                is_exclusive BOOL NOT NULL,
+                is_void BOOL NOT NULL,
+                embed_parts TEXT NOT NULL,
+                element_id INTEGER NOT NULL,
+                from_datasrc TEXT NOT NULL,
+                FOREIGN KEY (element_id) REFERENCES elements (id)
+            );
+        '''
+
         # current directory
-        self._ensureDir(etype)
+        self.__ensureDir(etype)
 
         # current database
         conn = None
@@ -253,32 +261,6 @@ class Library:
                 dirType = DirType.USER
             else:
                 assert False
-
-            createTableSql = '''
-                CREATE TABLE %s.last_update_time (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    datasrc TEXT NOT NULL,
-                    last_update_time TIMESTAMP NOT NULL,
-                );
-                CREATE TABLE %s.elements (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    edatabase TEXT NOT NULL,
-                    eindex TEXT NOT NULL,
-                    description TEXT,
-                    from_datasrc TEXT NOT NULL
-                );
-                CREATE TABLE %s.element_parts (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    pname TEXT NOT NULL,
-                    pversion TEXT NOT NULL,
-                    is_exclusive BOOL NOT NULL,
-                    is_void BOOL NOT NULL,
-                    embed_parts TEXT NOT NULL,
-                    element_id INTEGER NOT NULL,
-                    from_datasrc TEXT NOT NULL,
-                    FOREIGN KEY (element_id) REFERENCES elements (id)
-                );
-            '''
 
             fullfn = os.path.join(DirType.getDirPath(dirType), etype, ".sync-data")
             if os.path.exists(fullfn):
@@ -311,53 +293,25 @@ class Library:
 
         self._dbConnDict[etype] = conn
 
-    def _ensureDir(self, etype):
-        if self._libType == self.Type.SYSTEM:
-            dtype = DirType.SYSTEM
-        elif self._libType == self.Type.USER:
-            dtype = DirType.USER
-        else:
-            assert False
-
-        pathList = []
-        pathList.append(DirType.getDirPath(dtype))
-        pathList.append(os.path.join(pathList[0], etype))
-
-        for path in pathList:
-            if not os.path.exists(path):
-                os.makedirs(path)
-                # FIXME: should ensure mode
-
-    def __readSyncDataLastUpdateTime(self, dbConn):
-        c = dbConn.cursor()
-        c.execute('SELECT max(last_update_time) FROM last_update_time')
+    def __readSyncDataLastUpdateTime(self, etype, datasrc):
+        c = self._dbConnDict[etype].cursor()
+        c.execute('''
+                SELECT max(last_update_time)
+                FROM main.last_update_time, sys.last_update_time
+                WHERE main.datasrc = ? AND sys.datasrc = ?
+            ''', (datasrc, datasrc, ))
         ret = c.fetchall()
         if len(ret) > 0:
+            assert len(ret) == 1
             return datetime.fromtimestamp(ret[0][0])
         else:
             return datetime.min
 
+    def __writeSyncDataLastUpdateTime(self, etype, datasrc, value):
+        assert False
 
+    def __listSyncDataElements(self, etype, datasrc):
 
-
-
-
-
-
-
-
-
-    def _loadSyncDataLastSyncTime(self, etype):
-        if etype in self._syncDataLastUpdateTime:
-            return
-
-        # data in the latest storage directory is the latest one
-        # fallback to parent storage directory if neccessary
-        for p in reversed(self._paths):
-            ret = self.__readSyncDataLastUpdateTimeFile(p)
-            if ret is not None:
-                self._syncDataLastUpdateTime[etype] = ret
-                return
 
     def _loadSyncData(self, etype):
         if etype in self._syncData:

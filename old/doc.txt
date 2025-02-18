@@ -24,3 +24,41 @@ query language (sql):
 1. None
 for convinence
 1. https://github.com/kayak/pypika
+
+
+
+
+
+
+
+        self._syncDataLastUpdateTime[etype] = datetime.min
+        self._syncData[etype] = {}
+
+        for ds in self._dataSrcList:
+            if etype not in ds.supported_etypes:
+                continue
+
+            self._syncDataLastUpdateTime[etype] = max(self._syncDataLastUpdateTime[etype], ds.get_last_update_time())
+
+            for elementId, syncInfo in ds.retrieve_sync_data(etype):
+                et, ed, ei = Handy.splitElementId(elementId)
+                assert et == etype
+
+                if (ed, ei) not in self._syncData[etype]:
+                    self._syncData[etype][(ed, ei)] = syncInfo
+                    for v in syncInfo["parts"].values():
+                        v["data-source"] = ds.name
+                    continue
+
+                # check syncInfo compatiblility
+                oldSyncInfo = self._syncData[etype][(ed, ei)]
+                if syncInfo["backend-class"] != oldSyncInfo["backend-class"]:
+                    raise SyncError("data source(s) contains incompatible information for element %s" % (elementId))
+                for p in syncInfo["parts"]:
+                    if p in oldSyncInfo["parts"]:
+                        if syncInfo["parts"][p] != oldSyncInfo["parts"][p]:
+                            raise SyncError("data source(s) contains incompatible information for element %s" % (elementId))
+                    else:
+                        # merge parts
+                        oldSyncInfo["parts"][p] = syncInfo["parts"][p]
+                        oldSyncInfo["parts"][p]["data-source"] = ds.name
