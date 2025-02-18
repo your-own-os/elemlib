@@ -31,7 +31,7 @@ import fnmatch
 import functools
 from datetime import datetime
 from ._util import Util
-from ._handy import DirType, Handy, SyncError, InvalidCachedElement
+from ._handy import DirType, Handy, DataError, SyncError, InvalidCachedElement
 from ._ebase import Element, ElementPart, CachedElementBackendBase
 from ._edatasrc import ElementBackend
 
@@ -42,8 +42,11 @@ class Library:
         SYSTEM = enum.auto()
         USER = enum.auto()
 
-    def __init__(self, library_type):
+    def __init__(self, library_type, read_only=False):
         assert isinstance(library_type, self.Type)
+
+        self._libType = library_type
+        self._bReadOnly = read_only
 
         # self._dataSrcList
         self._dataSrcList = []
@@ -56,35 +59,18 @@ class Library:
                 exec("from .edatasrc.%s import DataSource" % (modname))
                 self._dataSrcList.append(eval("DataSource()"))
 
-        # self._paths
-        if True:
-            systemDir = DirType.getDirPath(DirType.SYSTEM)
-            userDir = DirType.getDirPath(DirType.USER)
-            if library_type == self.Type.SYSTEM:
-                self._paths = [systemDir]
-                if not os.path.exists(systemDir):
-                    os.makedirs(systemDir)
-                    # FIXME: should ensure mode
-            elif library_type == self.Type.USER:
-                self._paths = [systemDir, userDir]
-                if not os.path.exists(userDir):
-                    os.makedirs(userDir)
-                    # FIXME: should ensure mode
-            else:
-                assert False
-
         # self._dbConnDict
         self._dbConnDict = {}
 
         # clear old sync files in every etype in my directory
         for etype in self.all_etypes:
             for p in self._paths[:-1]:
-                tConn = self.__getDbConn(p, etype)
+                tConn = self.__ensureDbConn(p, etype)
                 if tConn is None:
                     continue
                 try:
                     if etype not in self._dbConnDict:
-                        mConn = self.__getDbConn(self._paths[-1], etype, False)
+                        mConn = self.__ensureDbConn(self._paths[-1], etype, False)
                         if mConn is None:
                             continue
                         self._dbConnDict[etype] = mConn
@@ -256,34 +242,38 @@ class Library:
         # data in the latest storage directory is the latest one
         # fallback to parent storage directory if neccessary
         for i, p in reversed(enumerate(self._paths)):
-            ret = self.__getDbConn(p, etype, (i == 0))
+            ret = self.__ensureDbConn(p, etype, (i == 0))
             if ret is not None:
                 self._dbConnDict[etype] = ret
                 return
         
         assert False
 
-    def _deleteDb(self, etype):
-        if etype in self._dbConnDict:
-            self._dbConnDict[etype].close()
-            del self._dbConnDict[etype]
+    def __ensureDir(self, etype):
+        if self._libType == self.Type.SYSTEM:
+            dtype = DirType.SYSTEM
+        elif self._libType == self.Type.USER:
+            dtype = DirType.USER
+        else:
+            assert False
 
-        fullfn = os.path.join(path, etype, ".sync-data")
-        Util.forceDelete(fullfn)
+        path = os.path.join(path, DirType.getDirPath(dtype))
+        if not os.path.exists(path):
+            os.makedirs(path)
+            # FIXME: should ensure mode of "path" and "path/etype"
 
-    def __getDbConn(self, path, etype, bCreate):
+    def __ensureDbConn(self, etype):
         fullfn = os.path.join(path, etype, ".sync-data")
         if os.path.exists(fullfn):
             conn = sqlite3.connect(fullfn)
             if Util.sqliteHasTables(conn, "last_update_time", "elements", "element_parts"):
                 return conn
+            if self._bReadOnly:
+                raise DataError("invalid database file \"%s\"" % (fullfn))
             conn.close()
             Util.forceDelete(fullfn)
 
-        if not bCreate:
-            return None
-
-        conn = sqlite3.connect(fullfn)
+        conn = sqlite3.connect("file:%s%s" % (fullfn, "?mode=ro" if self._bReadOnly else ""), uri=True)
         conn.executescript('''
             CREATE TABLE last_update_time (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -319,7 +309,6 @@ class Library:
             return datetime.fromtimestamp(ret[0][0])
         else:
             return datetime.min
-
 
 
 

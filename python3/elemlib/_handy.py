@@ -46,7 +46,7 @@ class InvalidCachedElement(Exception):
     pass
 
 
-class UninstallError(Exception):
+class DataError(Exception):
     pass
 
 
