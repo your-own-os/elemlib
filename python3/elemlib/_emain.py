@@ -189,32 +189,6 @@ class Library:
         if etype in self._dbConnDict:
             return
 
-        createTableSql = '''
-            CREATE TABLE %s.datasrc (
-                name TEXT,
-                last_update_time TIMESTAMP NOT NULL,
-                PRIMARY KEY (name)
-            );
-            CREATE TABLE %s.element (
-                edatabase TEXT NOT NULL,
-                eindex TEXT NOT NULL,
-                description TEXT,
-                from_datasrc TEXT NOT NULL,
-                PRIMARY KEY (edatabase, eindex, from_datasrc)
-            );
-            CREATE TABLE %s.element_part (
-                edatabase TEXT NOT NULL,
-                eindex TEXT NOT NULL,
-                pname TEXT NOT NULL,
-                pversion TEXT NOT NULL,
-                is_exclusive BOOL NOT NULL,
-                is_void BOOL NOT NULL,
-                embed_parts TEXT NOT NULL DEFAULT "",
-                from_datasrc TEXT NOT NULL,
-                PRIMARY KEY (edatabase, eindex, pname, pversion, from_datasrc)
-            );
-        '''
-
         # current directory
         self._ensureDir(etype)
 
@@ -242,7 +216,31 @@ class Library:
 
             conn = sqlite3.connect("file:%s%s" % (fullfn, "?mode=ro" if self._bReadOnly else ""), uri=True)
             cursor = conn.cursor()
-            cursor.executescript(createTableSql % ("main"))
+            cursor.executescript('''
+                CREATE TABLE datasrc (
+                    name TEXT,
+                    last_update_time TIMESTAMP NOT NULL,
+                    PRIMARY KEY (name)
+                );
+                CREATE TABLE element (
+                    edatabase TEXT NOT NULL,
+                    eindex TEXT NOT NULL,
+                    description TEXT,
+                    from_datasrc TEXT NOT NULL,
+                    PRIMARY KEY (edatabase, eindex, from_datasrc)
+                );
+                CREATE TABLE element_part (
+                    edatabase TEXT NOT NULL,
+                    eindex TEXT NOT NULL,
+                    pname TEXT NOT NULL,
+                    pversion TEXT NOT NULL,
+                    is_exclusive BOOL NOT NULL,
+                    is_void BOOL NOT NULL,
+                    embed_parts TEXT NOT NULL DEFAULT "",
+                    from_datasrc TEXT NOT NULL,
+                    PRIMARY KEY (edatabase, eindex, pname, pversion, from_datasrc)
+                );
+            ''')
             break
 
         # parent database
@@ -251,11 +249,31 @@ class Library:
                 fullfn = os.path.join(DirType.getDirPath(DirType.SYSTEM), etype, ".sync-data")
                 if os.path.exists(fullfn):
                     cursor.execute("ATTACH DATABASE '%s' AS sys" % (fullfn))
+                    cursor.executescript('''
+                        CREATE TEMP VIEW tmp.datasrc AS
+                            SELECT *, 'sys' AS db FROM sys.datasrc
+                            UNION ALL
+                            SELECT *, 'main' AS db FROM main.datasrc;
+                        CREATE TEMP VIEW tmp.element AS
+                            SELECT *, 'sys' AS db FROM sys.element
+                            UNION ALL
+                            SELECT *, 'main' AS db FROM main.element;
+                        CREATE TEMP VIEW tmp.element_part AS
+                            SELECT *, 'sys' AS db FROM sys.element_part
+                            UNION ALL
+                            SELECT *, 'main' AS db FROM main.element_part;
+                    ''')
                     break
 
-            # attach an in-memory database as "sys" so that the code can be simpler
-            cursor.execute("ATTACH DATABASE ':memory:' AS sys")
-            cursor.executescript(createTableSql % ("sys"))
+            # all select should happen in tmp.*
+            cursor.executescript('''
+                CREATE TEMP VIEW tmp.datasrc AS
+                    SELECT *, 'sys' AS db FROM sys.datasrc;
+                CREATE TEMP VIEW tmp.element AS
+                    SELECT *, 'sys' AS db FROM sys.element;
+                CREATE TEMP VIEW tmp.element_part AS
+                    SELECT *, 'sys' AS db FROM sys.element_part;
+            ''')
             break
 
         self._dbConnDict[etype] = conn
