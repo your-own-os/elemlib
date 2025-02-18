@@ -266,6 +266,7 @@ class Library:
                     break
 
             # all select should happen in tmp.*
+            # FIXME: join priority
             cursor.executescript('''
                 CREATE TEMP VIEW tmp.datasrc AS
                     SELECT *, 'sys' AS db FROM sys.datasrc;
