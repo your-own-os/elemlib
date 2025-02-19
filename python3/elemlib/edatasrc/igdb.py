@@ -50,7 +50,7 @@ class DataSource(DataSourceBase):
     def supported_dir_types(self):
         return [DirType.SYSTEM, DirType.USER]
 
-    def get_element(self, element_id):
+    def get_element(self, etype, edatabase, eindex):
         pass
 
     def get_elements(self, query):

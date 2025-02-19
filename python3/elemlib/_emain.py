@@ -96,8 +96,7 @@ class Library:
                     obj.retrieve_sync_data(etype, self._dbConnDict[etype])
                     self.__writeSyncDataLastUpdateTime(etype, obj.name, dt)
 
-    def get_element(self, element_id, cache_constraint=None):
-        etype, edatabase, eindex = Handy.splitElementId(element_id)
+    def get_element(self, etype, edatabase, eindex, cache_constraint=None):
         self._ensureDbConn(etype)
 
         e = Element(self, etype, edatabase, eindex)
@@ -106,15 +105,14 @@ class Library:
                 return None
         return e
 
-    def get_elements(self, element_wildcard, cache_constraint=None):
-        etype, edatabase, eindex = Handy.splitElementId(element_wildcard)
+    def get_elements(self, etype, edatabase, eindex, cache_constraint=None):
         self._ensureDbConn(etype)
 
         ret = []
         for et in self.all_etypes:
             if not fnmatch.fnmatch(et, etype):
                 continue
-            for ed, ei in self._iterateSyncDataElementIds(et):
+            for ed, ei in self._iterateSyncDataElements(et):
                 if not fnmatch.fnmatch(ed, edatabase) or not fnmatch.fnmatch(ei, eindex):
                     continue
                 if not self._iterateNeededParts(et, ed, ei, cache_constraint):
@@ -128,17 +126,17 @@ class Library:
                     ret.append(e)
         return ret
 
-    def cache_element(self, element_id, cache_constraint):
-        elem = self.get_element(element_id)
+    def cache_element(self, etype, edatabase, eindex, cache_constraint):
+        elem = self.get_element(etype, edatabase, eindex)
         if elem is None:
-            raise ValueError("element \"%s\" not found" % (element_id))
+            raise ValueError("element not found")
 
         # FIXME
         for partId in self._iterateNeededParts(elem.etype, elem.edatabase, elem.eindex, cache_constraint):
             for obj in self._dataSrcDict.values():
-                obj.retrieve_element_part(element_id, partId, dstDir, cache_constraint)
+                obj.retrieve_element_part(etype, edatabase, eindex, partId, dstDir, cache_constraint)
 
-    def remove_cached_element(self, element_id):
+    def remove_cached_element(self, etype, edatabase, eindex):
         assert False
 
     def clean(self):
@@ -305,7 +303,7 @@ class Library:
 
         self._dbConnDict[etype] = conn
 
-    def _iterateSyncDataElementIds(self, etype):
+    def _iterateSyncDataElements(self, etype):
         c = self._dbConnDict[etype].cursor()
         c.execute('''
             SELECT DISTINCT e.edatabase, e.eindex

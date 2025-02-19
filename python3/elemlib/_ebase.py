@@ -31,12 +31,9 @@ class Element:
 
     def __init__(self, parent, etype, edatabase, eindex):
         self._parent = parent
-        self._id = Handy.generateElementId(etype, edatabase, eindex)
-        self._etype, self._edatabase, self._eindex = etype, edatabase, eindex
-
-    @property
-    def id(self):
-        return self._id
+        self._etype = etype
+        self._edatabase = edatabase
+        self._eindex = eindex
 
     @property
     def etype(self):

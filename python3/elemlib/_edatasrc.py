@@ -70,7 +70,7 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def retrieve_element_part(self, element_id, part_id, element_dir):
+    def retrieve_element_part(self, etype, edatabase, eindex, part_id, element_dir):
         pass
 
 
