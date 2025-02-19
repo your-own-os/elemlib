@@ -30,9 +30,6 @@ class DefaultCachedElementPart(CachedElementPartBase):
         super().__init__(element, part_id)
         self._dir = dir
 
-    def is_exclusive_part(self):
-        return True
-
     def is_void_part(self):
         return False
 

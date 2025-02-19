@@ -22,6 +22,7 @@
 
 
 import abc
+import enum
 import functools
 from ._handy import Handy
 
@@ -58,6 +59,7 @@ class Element:
                 FROM tmp.element AS e, tmp.datasrc AS d
                 WHERE e.from_datasrc = d.name AND e.db = d.db AND e.edatabase = ? AND e.eindex = ? AND e.description IS NOT NULL
                 ORDER BY d.priority DESC
+                LIMIT 1
         ''', (self._edatabase, self._eindex, ))
         row = c.fetchone()
         if row:
@@ -66,13 +68,13 @@ class Element:
             return ""
 
     def get_parts(self):
-        return self._backend.get_parts()
+        assert False
 
     def has_part(self, part_id):
-        return self._backend.has_part(part_id)
+        assert False
 
     def get_part(self, part_id):
-        return self._backend.get_part(part_id)
+        assert False
 
 
 class ElementPartBase(abc.ABC):
@@ -99,10 +101,6 @@ class ElementPartBase(abc.ABC):
     @property
     def pversion(self):
         return self._pversion
-
-    @abc.abstractmethod
-    def is_exclusive_part(self):
-        pass
 
     @abc.abstractmethod
     def is_void_part(self):

@@ -83,9 +83,6 @@ class CachedElementPart(ElementPartBase):
     def __init__(self, element, part_id):
         super().__init__(element, part_id)
 
-    def is_exclusive_part(self):
-        return True
-
     def is_void_part(self):
         return False
 
@@ -112,9 +109,6 @@ class CachedElementPart(ElementPartBase):
 #     def get_part(self, part_id):
 #         assert self.has_part(part_id)
 #         return ElementPart(self._elem, part_id)
-
-#     def part_is_exclusive_part(self, part_id):
-#         return self._syncData["parts"][part_id].get("exclusive", True)
 
 #     def part_is_void_part(self, part_id):
 #         return self._syncData["parts"][part_id].get("void", False)

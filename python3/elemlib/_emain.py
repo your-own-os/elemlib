@@ -231,7 +231,6 @@ class Library:
                     eindex TEXT NOT NULL,
                     pname TEXT NOT NULL,
                     pversion TEXT NOT NULL,
-                    is_exclusive BOOL NOT NULL,
                     is_void BOOL NOT NULL,
                     embed_parts TEXT NOT NULL DEFAULT "",
                     from_datasrc TEXT NOT NULL,
@@ -350,8 +349,6 @@ class DefaultCachedElementBackend(CachedElementBackendBase):
         info["parts"] = {}
         for p in upstream_element.get_parts():
             info["parts"][p.id] = {}
-            if not p.is_exclusive_part():
-                info["parts"][p.id]["exclusive"] = False
             if p.is_void_part():
                 info["parts"][p.id]["void"] = True
             if len(p.get_embed_part_ids()) > 0:
@@ -381,17 +378,12 @@ class DefaultCachedElementBackend(CachedElementBackendBase):
             if not Handy.checkPartId(partId):
                 raise InvalidCachedElement("invalid part-id")
 
-            if partData.get("exclusive", True) and i > 0:
-                raise InvalidCachedElement("exclusive part must be the first part")
-
             if partData.get("void", False) and len(partData.get("embed-parts", [])) > 0:
                 raise InvalidCachedElement("void part can not have embed parts")
 
             for embedPartId in partData.get("embed-parts", []):
                 if embedPartId not in self._info["parts"]:
                     raise InvalidCachedElement("invalid embed part")
-                if self._info["parts"][embedPartId].get("exclusive", True):
-                    raise InvalidCachedElement("can not embed an exclusive part")
                 if len(self._info["parts"][embedPartId].get("embed-parts", [])) > 0:
                     raise InvalidCachedElement("can not embed an part that has embed parts")
 
@@ -409,9 +401,6 @@ class DefaultCachedElementBackend(CachedElementBackendBase):
         assert self.has_part(part_id)
         return ElementPart(self._elem, part_id)
 
-    def part_is_exclusive_part(self, part_id):
-        return self._info["parts"][part_id].get("exclusive", True)
-
     def part_is_void_part(self, part_id):
         return self._info["parts"][part_id].get("void", False)
 
@@ -422,19 +411,13 @@ class DefaultCachedElementBackend(CachedElementBackendBase):
         return self._dir
 
     def part_get_dir(self, part_id):
-        if self.part_is_exclusive_part(part_id):
-            return self._dir
-        else:
-            return os.path.join(self._dir, "part-" + part_id)
+        return os.path.join(self._dir, "part-" + part_id)
 
     def part_is_update_needed(self, part_id):
         assert self.has_part(part_id)
         return False
 
     def part_remove(self, part_id):
-        if self.part_is_exclusive_part(part_id):
-            raise ValueError("can not removed exclusive part")
-
         for v in self._info["parts"].values():
             if part_id in v.get("embed-parts", []):
                 raise ValueError("can not removed part that has been embedded")
