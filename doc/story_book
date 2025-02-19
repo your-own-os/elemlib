@@ -13,7 +13,10 @@ authors
 6. element has dir, part doesn't. file format in element dir is not known to core, only known by datasrc and user
 
 
+TODO:
+2. different part is in different dir? datasrc copy to merge them?
+
+
 Q:
 1. description i18n how? make it a part?
-2. different part is in different dir? how to merge them?
 3. 
