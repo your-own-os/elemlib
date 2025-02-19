@@ -262,7 +262,7 @@ class Library:
                             SELECT *, 'sys' AS db FROM sys.element_part
                             UNION ALL
                             SELECT *, 'main' AS db FROM main.element_part;
-                    ''')
+                    ''' % (s))
                     break
 
             # all select should happen in tmp.*
@@ -275,7 +275,7 @@ class Library:
                     SELECT *, 'sys' AS db FROM sys.element;
                 CREATE TEMP VIEW tmp.element_part AS
                     SELECT *, 'sys' AS db FROM sys.element_part;
-            ''')
+            ''' % (s))
             break
 
         self._dbConnDict[etype] = conn
