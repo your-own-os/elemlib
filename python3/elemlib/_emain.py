@@ -266,7 +266,6 @@ class Library:
                     break
 
             # all select should happen in tmp.*
-            # FIXME: join priority
             cursor.executescript('''
                 WITH t_datasrc_priority (%s)
                 CREATE TEMP VIEW tmp.datasrc AS
