@@ -152,10 +152,6 @@ class ElementPartBase(abc.ABC):
     def get_cache_status(self):
         pass
 
-    @abc.abstractmethod
-    def get_dir(self):
-        pass
-
 
 class ElementTypeSpecBase(abc.ABC):
 

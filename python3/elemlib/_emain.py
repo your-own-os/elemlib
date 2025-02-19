@@ -410,9 +410,6 @@ class DefaultCachedElementBackend(CachedElementBackendBase):
     def get_dir(self):
         return self._dir
 
-    def part_get_dir(self, part_id):
-        return os.path.join(self._dir, "part-" + part_id)
-
     def part_is_update_needed(self, part_id):
         assert self.has_part(part_id)
         return False

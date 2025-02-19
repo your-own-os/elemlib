@@ -36,9 +36,6 @@ class DefaultElementPart(ElementPartBase):
     def get_embed_parts(self):
         return []
 
-    def get_dir(self):
-        return self._dir
-
     def is_update_needed(self):
         return False
 
@@ -54,9 +51,6 @@ class VoidElementPart(ElementPartBase):
 
     def get_embed_parts(self):
         return []
-
-    def get_dir(self):
-        return self._dir
 
     def is_update_needed(self):
         return False
