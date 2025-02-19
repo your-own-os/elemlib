@@ -40,10 +40,6 @@ class ProviderImpl(EwProvider):
         return "https://osx.photo"
 
     @property
-    def priority(self):
-        return self.PRIORITY_DEFAULT
-
-    @property
     def supported_element_types(self):
         return ["wallpaper"]
 

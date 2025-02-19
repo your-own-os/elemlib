@@ -27,10 +27,6 @@ from ._ebase import ElementPartBase
 
 class DataSourceBase(abc.ABC):
 
-    PRIORITY_MIN = 0
-    PRIORITY_DEFAULT = 5000
-    PRIORITY_MAX = 9999
-
     @property
     @abc.abstractmethod
     def name(self):
@@ -48,11 +44,6 @@ class DataSourceBase(abc.ABC):
 
     @property
     @abc.abstractmethod
-    def priority(self):
-        pass
-
-    @property
-    @abc.abstractmethod
     def supported_etypes(self):
         pass
 
@@ -62,15 +53,19 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def get_sync_data_last_update_time(self, etype):
+    def retrieve_sync_data_last_update_time(self, etype):
         pass
 
     @abc.abstractmethod
-    def retrieve_sync_data(self, etype, db_connection):
+    def download_sync_data(self, etype, db_connection):
         pass
 
     @abc.abstractmethod
-    def retrieve_element_part(self, etype, edatabase, eindex, pname, element_dir):
+    def download_element_part(self, etype, edatabase, eindex, pname, element_dir):
+        pass
+
+    @abc.abstractmethod
+    def cached_element_get_part_version(self, etype, edatabase, eindex, pname, element_dir):
         pass
 
 

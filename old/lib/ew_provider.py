@@ -26,10 +26,6 @@ import abc
 
 class EwProvider:
 
-    PRIORITY_MIN = 0
-    PRIORITY_DEFAULT = 5000
-    PRIORITY_MAX = 9999
-
     CACHE_LEVEL_THUMBNAIL = 0
     CACHE_LEVEL_DATA_FILES = 1
     CACHE_LEVEL_AUXILLARY_FILES = 2
@@ -47,11 +43,6 @@ class EwProvider:
     @abc.abstractmethod
     @property
     def homepage(self):
-        pass
-
-    @abc.abstractmethod
-    @property
-    def priority(self):
         pass
 
     @abc.abstractmethod

@@ -38,10 +38,6 @@ class ProviderImpl(EwProvider):
         return "wolfanoz-3tb"
 
     @property
-    def priority(self):
-        return self.PRIORITY_DEFAULT
-
-    @property
     def supported_element_types(self):
         return ["retro-game"]
 

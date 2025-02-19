@@ -42,10 +42,6 @@ class DataSource(DataSourceBase):
         return "https://github.com/niumoo/bing-wallpaper"
 
     @property
-    def priority(self):
-        return self.PRIORITY_DEFAULT
-
-    @property
     def supported_etypes(self):
         return ["wallpaper"]
 
@@ -54,11 +50,11 @@ class DataSource(DataSourceBase):
         return [DirType.SYSTEM, DirType.USER]
 
     @property
-    def get_sync_data_last_update_time(self):
+    def retrieve_sync_data_last_update_time(self):
         assert False
 
-    def retrieve_sync_data(self, etype, db_connection):
+    def download_sync_data(self, etype, db_connection):
         pass
 
-    def retrieve_element_part(self, etype, edatabase, eindex, pname, element_dir):
+    def download_element_part(self, etype, edatabase, eindex, pname, element_dir):
         pass

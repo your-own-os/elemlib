@@ -40,7 +40,7 @@ for convinence
 
             self._syncDataLastUpdateTime[etype] = max(self._syncDataLastUpdateTime[etype], ds.get_last_update_time())
 
-            for elementId, syncInfo in ds.retrieve_sync_data(etype):
+            for elementId, syncInfo in ds.download_sync_data(etype):
                 et, ed, ei = Handy.splitElementId(elementId)
                 assert et == etype
 

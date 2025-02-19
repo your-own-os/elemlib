@@ -82,7 +82,7 @@ class Library:
 
         for obj in self._dataSrcDict.values():
             if etype in obj.supported_etypes:
-                if obj.get_sync_data_last_update_time() > self.__readSyncDataLastUpdateTime(etype, obj.name):
+                if obj.retrieve_sync_data_last_update_time() > self.__readSyncDataLastUpdateTime(etype, obj.name):
                     return True
         return False
 
@@ -91,9 +91,9 @@ class Library:
 
         for obj in self._dataSrcDict.values():
             if etype in obj.supported_etypes:
-                dt = obj.get_sync_data_last_update_time()
+                dt = obj.retrieve_sync_data_last_update_time()
                 if dt > self.__readSyncDataLastUpdateTime(etype, obj.name):
-                    obj.retrieve_sync_data(etype, self._dbConnDict[etype])
+                    obj.download_sync_data(etype, self._dbConnDict[etype])
                     self.__writeSyncDataLastUpdateTime(etype, obj.name, dt)
 
     def get_element(self, etype, edatabase, eindex, cache_constraint=None):
@@ -134,7 +134,7 @@ class Library:
         # FIXME
         for partId in self._iterateNeededParts(elem.etype, elem.edatabase, elem.eindex, cache_constraint):
             for obj in self._dataSrcDict.values():
-                obj.retrieve_element_part(etype, edatabase, eindex, partId, dstDir, cache_constraint)
+                obj.download_element_part(etype, edatabase, eindex, partId, dstDir, cache_constraint)
 
     def remove_cached_element(self, etype, edatabase, eindex):
         assert False

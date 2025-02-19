@@ -43,10 +43,6 @@ class ProviderImpl(EwProvider):
         return "https://github.com/niumoo/bing-wallpaper"
 
     @property
-    def priority(self):
-        return self.PRIORITY_DEFAULT
-
-    @property
     def supported_element_types(self):
         return ["wallpaper"]
 

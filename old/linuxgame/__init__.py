@@ -38,10 +38,6 @@ class ProviderImpl(EwProvider):
         return "linuxgame"
 
     @property
-    def priority(self):
-        return self.PRIORITY_DEFAULT
-
-    @property
     def last_sync_datetime(self):
         return datetime.min
 

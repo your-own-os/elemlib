@@ -39,10 +39,6 @@ class DataSource(DataSourceBase):
         return "https://www.igdb.com"
 
     @property
-    def priority(self):
-        return self.PRIORITY_MAX
-
-    @property
     def supported_etypes(self):
         return ["game"]
 
