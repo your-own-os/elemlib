@@ -282,21 +282,16 @@ class Library:
 
     def _iterateSyncDataElementIds(self, etype):
         c = self._dbConnDict[etype].cursor()
-        c.execute(self.__getCteStr() + '''
-            SELECT DISTINCT edatabase, eindex
-                FROM (
-                    SELECT edatabase, eindex, datasrc, db, last_update_time
-                        FROM (
-                            SELECT edatabase, eindex, sys.datasrc.name AS datasrc, sys.datasrc.last_update_time AS last_update_time, 'sys' AS db
-                                FROM sys.element, sys.datasrc
-                                WHERE sys.element.from_datasrc = sys.datasrc.name
-                            UNION ALL
-                            SELECT edatabase, eindex, main.datasrc.name AS datasrc, main.datasrc.last_update_time AS last_update_time, 'main' AS db
-                                FROM main.element, main.datasrc
-                                WHERE main.element.from_datasrc = main.datasrc.name
-                        )
-                )
-                WHERE (datasrc, db, last_update_time) IN tmp_datasrc_db_tm
+        c.execute('''
+            WITH t_datasrc_tm (
+                SELECT datasrc, db, MAX(last_update_time)
+                    FROM tmp.datasrc
+                    GROUP BY datasrc, db
+            )
+            SELECT DISTINCT e.edatabase, e.eindex
+                FROM tmp.element AS e, tmp.datasrc AS d
+                WHERE e.from_datasrc = d.name AND e.db = d.db
+                    AND (d.name, d.db, d.last_update_time) IN t_datasrc_tm
         ''')
         row = c.fetchone()
         while row:
@@ -311,49 +306,16 @@ class Library:
 
     def __readSyncDataLastUpdateTime(self, etype, datasrc):
         c = self._dbConnDict[etype].cursor()
-        c.execute('''
-            SELECT MAX(last_update_time)
-                FROM (
-                    SELECT last_update_time FROM sys.datasrc WHERE datasrc = ?
-                    UNION ALL
-                    SELECT last_update_time FROM main.datasrc WHERE datasrc = ?
-                )
-        ''', (datasrc, datasrc, ))
-        rows = c.fetchall()
-        if len(rows) > 0:
-            assert len(rows) == 1
-            return datetime.fromtimestamp(rows[0]['last_update_time'])
+        c.execute("SELECT MAX(last_update_time) FROM tmp.datasrc WHERE name = ?", (datasrc, ))
+        row = c.fetchone()
+        if row:
+            return datetime.fromtimestamp(row['last_update_time'])
         else:
             return datetime.min
 
     def __writeSyncDataLastUpdateTime(self, etype, datasrc, value):
         c = self._dbConnDict[etype].cursor()
-        c.execute('''
-            UPSERT INTO main.datasrc (datasrc, last_update_time)
-                VALUES (?, ?)
-        ''', (datasrc, value.timestamp(), ))
-
-    def __getCteStr(self):
-        ret = '''
-            WITH tmp_datasrc_db_tm AS (
-                SELECT datasrc, db, MAX(last_update_time) AS tm
-                    FROM (
-                        SELECT datasrc, db, last_update_time FROM sys.datasrc
-                        UNION ALL
-                        SELECT datasrc, db, last_update_time FROM main.datasrc
-                    )
-                    GROUP BY datasrc, db
-            ),
-        '''
-
-        tlist = []
-        for obj in self._dataSrcDict.values():
-            tlist.append("SELECT '%s' AS datasrc, %d AS priority\n" % (obj.name, obj.priority))
-        ret += "WITH tmp_datasrc_priority AS (\n"
-        ret += "UNION ALL\n".join(tlist)
-        ret += ")\n"
-
-        return ret
+        c.execute("UPSERT INTO main.datasrc (datasrc, last_update_time) VALUES (?, ?)", (datasrc, value.timestamp(), ))
 
 
 class DefaultCachedElementBackend(CachedElementBackendBase):
