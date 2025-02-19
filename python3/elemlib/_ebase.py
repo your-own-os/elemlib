@@ -52,25 +52,14 @@ class Element:
     @property
     @functools.cache
     def description(self):
-        c = self._parent._dbConn[etype].cursor()
-        c.execute(self.__getCteStr() + '''
-            SELECT description, datasrc
-                FROM (
-                    SELECT edatabase, eindex, description, datasrc, db, last_update_time
-                        FROM (
-                            SELECT description, sys.datasrc.name AS datasrc, sys.datasrc.last_update_time AS last_update_time, 'sys' AS db
-                                FROM sys.element, sys.datasrc
-                                WHERE sys.element.from_datasrc = sys.datasrc.name
-                            UNION ALL
-                            SELECT description, main.datasrc.name AS datasrc, main.datasrc.last_update_time AS last_update_time, 'main' AS db
-                                FROM main.element, main.datasrc
-                                WHERE main.element.from_datasrc = main.datasrc.name
-                        )
-                        WHERE edatabase = ? AND eindex = ?
-                )
-                WHERE (datasrc, db, last_update_time) IN tmp_datasrc_db_tm AND 
+        c = self._parent._dbConnDict[self._etype].cursor()
+        c.execute('''
+            SELECT description
+                FROM tmp.element AS e, tmp.datasrc AS d
+                WHERE e.from_datasrc = d.name AND e.db = d.db AND e.edatabase = ? AND e.eindex = ?
+                    AND (d.name, d.db, d.last_update_time) IN tmp.t_valid_datasrc
+                ORDER BY d.priority DESC
         ''', (self._edatabase, self._eindex, ))
-
 
         row = c.fetchone()
         retRow = row

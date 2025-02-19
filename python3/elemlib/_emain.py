@@ -241,6 +241,7 @@ class Library:
             break
 
         # parent database and union-view
+        # SELECT should happen in tmp.*
         while True:
             s = " UNION ALL ".join(["SELECT '%s' AS datasrc, %d AS priority" % (obj.name, obj.priority) for obj in self._dataSrcDict.values()])
 
@@ -249,11 +250,27 @@ class Library:
                 if os.path.exists(fullfn):
                     cursor.execute("ATTACH DATABASE '%s' AS sys" % (fullfn))
                     cursor.executescript('''
-                        WITH t_datasrc_priority (%s)
+                        WITH
+                            _valid_datasrc_key (
+                                SELECT name, db, MAX(last_update_time)
+                                    FROM (
+                                        SELECT sys.*, 'sys' AS db FROM sys.datasrc
+                                        UNION ALL
+                                        SELECT sys.*, 'main' AS db FROM main.datasrc
+                                    )
+                                    GROUP BY datasrc, db
+                            ),
+                            _datasrc_priority (
+                                %s
+                            )
                         CREATE TEMP VIEW tmp.datasrc AS
-                            SELECT sys.*, priority, 'sys' AS db FROM sys.datasrc, t_datasrc_priority WHERE sys.datasrc.name = t_datasrc_priority.datasrc
-                            UNION ALL
-                            SELECT sys.*, priority, 'main' AS db FROM main.datasrc, t_datasrc_priority WHERE sys.datasrc.name = t_datasrc_priority.datasrc;
+                            SELECT *
+                                FROM (
+                                    SELECT sys.*, priority, 'sys' AS db FROM sys.datasrc, _datasrc_priority WHERE sys.datasrc.name = _datasrc_priority.datasrc
+                                    UNION ALL
+                                    SELECT sys.*, priority, 'main' AS db FROM main.datasrc, _datasrc_priority WHERE main.datasrc.name = _datasrc_priority.datasrc
+                                )
+                                WHERE (name, db, last_update_time) IN _valid_datasrc_key;
                         CREATE TEMP VIEW tmp.element AS
                             SELECT *, 'sys' AS db FROM sys.element
                             UNION ALL
@@ -265,11 +282,21 @@ class Library:
                     ''' % (s))
                     break
 
-            # all select should happen in tmp.*
             cursor.executescript('''
-                WITH t_datasrc_priority (%s)
+                WITH
+                    _valid_datasrc_key (
+                        SELECT datasrc, 'sys' AS db, MAX(last_update_time)
+                            FROM sys.datasrc
+                            GROUP BY datasrc, db
+                    ),
+                    _datasrc_priority (
+                        %s
+                    )
                 CREATE TEMP VIEW tmp.datasrc AS
-                    SELECT sys.*, priority, 'sys' AS db FROM sys.datasrc, t_datasrc_priority WHERE sys.datasrc.name = t_datasrc_priority.datasrc
+                    SELECT sys.*, priority, 'sys' AS db
+                        FROM sys.datasrc, _datasrc_priority
+                        WHERE sys.datasrc.name = _datasrc_priority.datasrc
+                            AND (name, db, last_update_time) IN _valid_datasrc_key;
                 CREATE TEMP VIEW tmp.element AS
                     SELECT *, 'sys' AS db FROM sys.element;
                 CREATE TEMP VIEW tmp.element_part AS
@@ -277,20 +304,24 @@ class Library:
             ''' % (s))
             break
 
+        # utility views
+        if True:
+            cursor.executescript('''
+                CREATE TEMP VIEW tmp.t_valid_datasrc AS
+                    SELECT datasrc, db, MAX(last_update_time)
+                        FROM tmp.datasrc
+                        GROUP BY datasrc, db
+            ''')
+
         self._dbConnDict[etype] = conn
 
     def _iterateSyncDataElementIds(self, etype):
         c = self._dbConnDict[etype].cursor()
         c.execute('''
-            WITH t_datasrc_tm (
-                SELECT datasrc, db, MAX(last_update_time)
-                    FROM tmp.datasrc
-                    GROUP BY datasrc, db
-            )
             SELECT DISTINCT e.edatabase, e.eindex
                 FROM tmp.element AS e, tmp.datasrc AS d
                 WHERE e.from_datasrc = d.name AND e.db = d.db
-                    AND (d.name, d.db, d.last_update_time) IN t_datasrc_tm
+                    AND (d.name, d.db, d.last_update_time) IN tmp.t_valid_datasrc
         ''')
         row = c.fetchone()
         while row:
