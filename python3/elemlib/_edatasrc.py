@@ -70,14 +70,14 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def retrieve_element_part(self, etype, edatabase, eindex, part_id, element_dir):
+    def retrieve_element_part(self, etype, edatabase, eindex, pname, element_dir):
         pass
 
 
 class CachedElementPart(ElementPartBase):
 
-    def __init__(self, element, part_id):
-        super().__init__(element, part_id)
+    def __init__(self, element, pname):
+        super().__init__(element, pname)
 
     def is_void_part(self):
         return False
@@ -109,7 +109,7 @@ class CachedElementPart(ElementPartBase):
 #     def part_is_void_part(self, part_id):
 #         return self._syncData["parts"][part_id].get("void", False)
 
-#     def part_get_embed_part_ids(self, part_id):
+#     def part_get_embed_part_names(self, part_id):
 #         return self._syncData["parts"][part_id].get("embed-parts", [])
 
 #     def get_cached_backend_class(self):

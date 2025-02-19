@@ -75,22 +75,5 @@ class DirType(enum.Enum):
 class Handy:
 
     @staticmethod
-    def checkPartId(part_id):
-        # FIXME
-        if not isinstance(part_id, str):
-            return False
-        return True
-
-    @staticmethod
-    def splitPartId(part_id):
-        idx = part_id.rfind("-")
-        assert idx >= 0
-        return (part_id[:idx], part_id[idx+1:])     # return as part-name, part-version
-
-    @staticmethod
-    def generatePartId(pname, pversion):
-        return pname + "-" + pversion
-
-    @staticmethod
     def getDataSourceObj(datasrc):
         exec("from .edatasrc.%s import DataSource" % (datasrc))

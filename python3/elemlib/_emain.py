@@ -349,8 +349,8 @@ class DefaultCachedElementBackend(CachedElementBackendBase):
             info["parts"][p.id] = {}
             if p.is_void_part():
                 info["parts"][p.id]["void"] = True
-            if len(p.get_embed_part_ids()) > 0:
-                info["parts"][p.id]["embed-parts"] = p.get_embed_part_ids()
+            if len(p.get_embed_part_names()) > 0:
+                info["parts"][p.id]["embed-parts"] = p.get_embed_part_names()
 
         cls._writeInfoFile(dir, info)
 
@@ -391,37 +391,37 @@ class DefaultCachedElementBackend(CachedElementBackendBase):
     def get_parts(self):
         return [self.get_part(x) for x in self._info["parts"]]
 
-    def has_part(self, part_id):
-        return part_id in self._info["parts"]
+    def has_part(self, pname):
+        return pname in self._info["parts"]
 
     @functools.cache
-    def get_part(self, part_id):
-        assert self.has_part(part_id)
-        return ElementPart(self._elem, part_id)
+    def get_part(self, pname):
+        assert self.has_part(pname)
+        return ElementPart(self._elem, pname)
 
-    def part_is_void_part(self, part_id):
-        return self._info["parts"][part_id].get("void", False)
+    def part_is_void_part(self, pname):
+        return self._info["parts"][pname].get("void", False)
 
-    def part_get_embed_part_ids(self, part_id):
-        return self._info["parts"][part_id].get("embed-parts", [])
+    def part_get_embed_part_names(self, pname):
+        return self._info["parts"][pname].get("embed-parts", [])
 
     def get_dir(self):
         return self._dir
 
-    def part_is_update_needed(self, part_id):
-        assert self.has_part(part_id)
+    def part_is_update_needed(self, pname):
+        assert self.has_part(pname)
         return False
 
-    def part_remove(self, part_id):
+    def part_remove(self, pname):
         for v in self._info["parts"].values():
-            if part_id in v.get("embed-parts", []):
+            if pname in v.get("embed-parts", []):
                 raise ValueError("can not removed part that has been embedded")
 
-        Util.forceDelete(self.part_get_dir(part_id))
+        Util.forceDelete(self.part_get_dir(pname))
 
         # remove part
         # remove embed void parts that are not used any more
-        partData = self._info["parts"].pop(part_id)
+        partData = self._info["parts"].pop(pname)
         for pId in partData.get("embed-parts", []):
             if self.part_is_void_part(pId):
                 bFound = False

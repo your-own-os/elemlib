@@ -67,20 +67,18 @@ class Element:
     def get_parts(self):
         assert False
 
-    def has_part(self, part_id):
+    def has_part(self, pname):
         c = self._parent._dbConnDict[self._etype].cursor()
 
     @functools.cache
-    def get_part(self, part_id):
-        pname, pversion = Handy.splitPartId(part_id)
-
+    def get_part(self, pname):
         c = self._parent._dbConnDict[self._etype].cursor()
         c.execute('''
             SELECT p.is_void, p.embed_parts, p.from_datasrc AS datasrc, d.priority
                 FROM tmp.element_part AS p, tmp.datasrc AS d
-                WHERE p.from_datasrc = d.name AND e.db = d.db AND e.edatabase = ? AND e.eindex = ? AND p.pname = ? AND e.pversion = ?
+                WHERE p.from_datasrc = d.name AND e.db = d.db AND e.edatabase = ? AND e.eindex = ? AND p.pname = ?
                 ORDER BY p.is_void, d.priority DESC
-        ''', (self._edatabase, self._eindex, pname, pversion, ))
+        ''', (self._edatabase, self._eindex, pname, ))
 
         ret = None
         maxPriority = None
@@ -88,7 +86,7 @@ class Element:
             row = c.fetchone()
             if ret is not None and not ret.is_void_part() and row["is_void"]:
                 continue
-            ret2 = self._dataSrcDict[row["datasrc"]].get_element_part(self, part_id, row["is_void"], row["embed_parts"].split(","), maxPriority)
+            ret2 = self._dataSrcDict[row["datasrc"]].get_element_part(self, pname, row["is_void"], row["embed_parts"].split(","), maxPriority)
             if ret is not None:
                 
 
@@ -102,9 +100,9 @@ class Element:
             
 
             if row["is_void"]:
-                return VoidElementPart(self, part_id, row["from_datasrc"])
+                return VoidElementPart(self, pname, row["from_datasrc"])
             else:
-                return DefaultElementPart(self, part_id, row["from_datasrc"])
+                return DefaultElementPart(self, pname, row["from_datasrc"])
             row = c.fetchone()
 
 
@@ -120,22 +118,13 @@ class ElementPartBase(abc.ABC):
         GOOD = enum.auto()              # part is cached, but is not from the data source with the highest priority
         PERFECT = enum.auto()           # part is cached from the data source with the highest priority
 
-    def __init__(self, element, part_id):
+    def __init__(self, element, pname):
         self._elem = element
-        self._id = part_id
-        self._pname, self._pversion = Handy.splitPartId(self._id)
-
-    @property
-    def id(self):
-        return self._id
+        self._pname = pname
 
     @property
     def pname(self):
         return self._pname
-
-    @property
-    def pversion(self):
-        return self._pversion
 
     @abc.abstractmethod
     def is_void_part(self):

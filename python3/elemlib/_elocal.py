@@ -26,8 +26,8 @@ from ._ebase import ElementPartBase
 
 class DefaultElementPart(ElementPartBase):
 
-    def __init__(self, element, part_id, dir):
-        super().__init__(element, part_id)
+    def __init__(self, element, pname, dir):
+        super().__init__(element, pname)
         self._dir = dir
 
     def is_void_part(self):
@@ -42,8 +42,8 @@ class DefaultElementPart(ElementPartBase):
 
 class VoidElementPart(ElementPartBase):
 
-    def __init__(self, element, part_id, dir):
-        super().__init__(element, part_id)
+    def __init__(self, element, pname, dir):
+        super().__init__(element, pname)
         self._dir = dir
 
     def is_void_part(self):

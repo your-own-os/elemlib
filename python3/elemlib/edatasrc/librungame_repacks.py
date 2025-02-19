@@ -78,7 +78,7 @@ class DataSource(DataSourceBase):
         finally:
             ftp.quit()
 
-    def retrieve_element_part(self, etype, edatabase, eindex, part_id, element_dir):
+    def retrieve_element_part(self, etype, edatabase, eindex, pname, element_dir):
         pass
 
 
