@@ -54,13 +54,13 @@ class DataSource(DataSourceBase):
         return [DirType.SYSTEM, DirType.USER]
 
     @property
-    def retrieve_sync_data_last_update_time(self):
+    def get_sync_data_last_update_time(self):
         return datetime.min
 
     def retrieve_sync_data(self, etype, db_connection):
         pass
 
-    def retrieve_element_part(self, element_id, part_id, dst_dir):
+    def retrieve_element_part(self, element_id, part_id, element_dir):
         pass
 
 

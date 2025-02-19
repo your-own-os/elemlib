@@ -62,7 +62,7 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def retrieve_sync_data_last_update_time(self, etype):
+    def get_sync_data_last_update_time(self, etype):
         pass
 
     @abc.abstractmethod
@@ -70,7 +70,7 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def retrieve_element_part(self, element_id, part_id, dst_dir):
+    def retrieve_element_part(self, element_id, part_id, element_dir):
         pass
 
 
