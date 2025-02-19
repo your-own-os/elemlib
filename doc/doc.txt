@@ -4,3 +4,4 @@ what is element?
 3. element should have no dependencies
 4. element must have a source
 5. human user should know, understand and use elements
+6. element data must be stored in standard directories

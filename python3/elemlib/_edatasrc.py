@@ -73,10 +73,6 @@ class DataSourceBase(abc.ABC):
     def retrieve_element_part(self, element_id, part_id, dst_dir):
         pass
 
-    @abc.abstractmethod
-    def get_cached_element_part(self, elemenet, part_id):
-        pass
-
 
 class CachedElementPart(ElementPartBase):
 
