@@ -109,6 +109,12 @@ class Element:
 
         _dataSrcDict
 
+    def get_local_dir(self):
+        assert False
+
+    def get_cache_status(self, cache_constraint):
+        assert False
+
 
 class ElementPartBase(abc.ABC):
 
