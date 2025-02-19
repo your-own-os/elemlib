@@ -23,7 +23,6 @@
 
 import os
 import enum
-import glob
 import json
 import sqlite3
 import pathlib
@@ -31,9 +30,8 @@ import fnmatch
 import functools
 from datetime import datetime
 from ._util import Util
-from ._handy import DirType, Handy, DataError, SyncError, InvalidCachedElement
-from ._ebase import Element, ElementPart, CachedElementBackendBase
-from ._edatasrc import ElementBackend
+from ._handy import DirType, Handy, DataError, InvalidCachedElement
+from ._ebase import Element, ElementPartBase
 
 
 class Library:
@@ -64,7 +62,6 @@ class Library:
 
     def dispose(self):
         del self._dbConnDict
-        del self._paths
         del self._dataSrcDict
 
     @property
@@ -105,7 +102,7 @@ class Library:
 
         e = Element(self, etype, edatabase, eindex)
         for partId in self._iterateNeededParts(etype, edatabase, eindex, cache_constraint):
-            if e.get_part(partId).get_cache_status() == ElementPart.CacheStatus.NOT_USABLE:
+            if e.get_part(partId).get_cache_status() == ElementPartBase.CacheStatus.NOT_USABLE:
                 return None
         return e
 
@@ -124,7 +121,7 @@ class Library:
                     continue
                 e = Element(self, et, ed, ei)
                 for partId in self._iterateNeededParts(etype, edatabase, eindex, cache_constraint):
-                    if e.get_part(partId).get_cache_status() == ElementPart.CacheStatus.NOT_USABLE:
+                    if e.get_part(partId).get_cache_status() == ElementPartBase.CacheStatus.NOT_USABLE:
                         e = None
                         break
                 if e is not None:
@@ -245,15 +242,18 @@ class Library:
 
         # parent database and union-view
         while True:
+            s = " UNION ALL ".join(["SELECT '%s' AS datasrc, %d AS priority" % (obj.name, obj.priority) for obj in self._dataSrcDict.values()])
+
             if self._libType == self.Type.USER:
                 fullfn = os.path.join(DirType.getDirPath(DirType.SYSTEM), etype, ".sync-data")
                 if os.path.exists(fullfn):
                     cursor.execute("ATTACH DATABASE '%s' AS sys" % (fullfn))
                     cursor.executescript('''
+                        WITH t_datasrc_priority (%s)
                         CREATE TEMP VIEW tmp.datasrc AS
-                            SELECT *, 'sys' AS db FROM sys.datasrc
+                            SELECT sys.*, priority, 'sys' AS db FROM sys.datasrc, t_datasrc_priority WHERE sys.datasrc.name = t_datasrc_priority.datasrc
                             UNION ALL
-                            SELECT *, 'main' AS db FROM main.datasrc;
+                            SELECT sys.*, priority, 'main' AS db FROM main.datasrc, t_datasrc_priority WHERE sys.datasrc.name = t_datasrc_priority.datasrc;
                         CREATE TEMP VIEW tmp.element AS
                             SELECT *, 'sys' AS db FROM sys.element
                             UNION ALL
@@ -268,8 +268,9 @@ class Library:
             # all select should happen in tmp.*
             # FIXME: join priority
             cursor.executescript('''
+                WITH t_datasrc_priority (%s)
                 CREATE TEMP VIEW tmp.datasrc AS
-                    SELECT *, 'sys' AS db FROM sys.datasrc;
+                    SELECT sys.*, priority, 'sys' AS db FROM sys.datasrc, t_datasrc_priority WHERE sys.datasrc.name = t_datasrc_priority.datasrc
                 CREATE TEMP VIEW tmp.element AS
                     SELECT *, 'sys' AS db FROM sys.element;
                 CREATE TEMP VIEW tmp.element_part AS
