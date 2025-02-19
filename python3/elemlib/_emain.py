@@ -304,15 +304,6 @@ class Library:
             ''' % (s))
             break
 
-        # utility views
-        if True:
-            cursor.executescript('''
-                CREATE TEMP VIEW tmp.t_valid_datasrc AS
-                    SELECT datasrc, db, MAX(last_update_time)
-                        FROM tmp.datasrc
-                        GROUP BY datasrc, db
-            ''')
-
         self._dbConnDict[etype] = conn
 
     def _iterateSyncDataElementIds(self, etype):
@@ -321,7 +312,6 @@ class Library:
             SELECT DISTINCT e.edatabase, e.eindex
                 FROM tmp.element AS e, tmp.datasrc AS d
                 WHERE e.from_datasrc = d.name AND e.db = d.db
-                    AND (d.name, d.db, d.last_update_time) IN tmp.t_valid_datasrc
         ''')
         row = c.fetchone()
         while row:

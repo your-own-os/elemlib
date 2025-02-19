@@ -56,19 +56,12 @@ class Element:
         c.execute('''
             SELECT description
                 FROM tmp.element AS e, tmp.datasrc AS d
-                WHERE e.from_datasrc = d.name AND e.db = d.db AND e.edatabase = ? AND e.eindex = ?
-                    AND (d.name, d.db, d.last_update_time) IN tmp.t_valid_datasrc
+                WHERE e.from_datasrc = d.name AND e.db = d.db AND e.edatabase = ? AND e.eindex = ? AND e.description IS NOT NULL
                 ORDER BY d.priority DESC
         ''', (self._edatabase, self._eindex, ))
-
         row = c.fetchone()
-        retRow = row
-        while row:
-            if self._parent._dataSrcDict[retRow['datasrc']].priority < self._parent._dataSrcDict[row['datasrc']].priority:
-                retRow = row
-
-        if retRow["description"] is not None:
-            return retRow["description"]
+        if row:
+            return row["description"]
         else:
             return ""
 
