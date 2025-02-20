@@ -19,7 +19,6 @@ authors
 
 
 TODO:
-1. remove is_void_part, user should know if this part is void
 2. different part is in different dir? datasrc copy to merge them?
 
 Q:
