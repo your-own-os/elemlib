@@ -22,11 +22,12 @@
 
 
 import os
-import enum
 import json
+import shutil
 import sqlite3
 import pathlib
 import fnmatch
+import tempfile
 import functools
 from datetime import datetime
 from ._util import Util
@@ -36,9 +37,10 @@ from ._ebase import Element, ElementPartBase
 
 class Library:
 
-    def __init__(self, system_library_or_user_library=False, read_only=False):
+    def __init__(self, system_library_or_user_library=False, read_only=False, tmp_dir=None):
         self._libType = system_library_or_user_library
         self._bReadOnly = read_only
+        self._tmpDir = tmp_dir if tmp_dir is not None else tempfile.mkdtemp()
 
         # self._dataSrcDict
         self._dataSrcDict = {}
@@ -49,14 +51,16 @@ class Library:
                     continue
                 modname = fn[:-3]    # remove ".py" extension
                 exec("from .edatasrc.%s import DataSource" % (modname))
-                self._dataSrcDict[modname] = eval("DataSource()")
+                self._dataSrcDict[modname] = eval("DataSource(os.path.join(self._tmpDir, modname))")
 
         # self._dbConnDict
         self._dbConnDict = {}
 
     def dispose(self):
+        shutil.rmtree(self._tmpDir)
         del self._dbConnDict
         del self._dataSrcDict
+        del self._tmpDir
 
     def is_sync_needed(self, etype):
         self._ensureDbConn(etype)
