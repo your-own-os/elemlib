@@ -53,6 +53,12 @@ class Element:
 
     def has_part(self, pname):
         c = self._library._dbConnDict[self._etype].cursor()
+        c.execute('''
+            SELECT p.edatabase, p.eindex, p.pname
+                FROM tmp.element_part AS p, tmp.datasrc AS d
+                WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.edatabase = ? AND p.eindex = ? AND p.pname = ?
+        ''', (self._edatabase, self._eindex, pname, ))
+        return c.fetchone() is not None
 
     @functools.cache
     def get_part(self, pname):
