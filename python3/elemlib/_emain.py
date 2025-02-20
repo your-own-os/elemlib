@@ -212,11 +212,11 @@ class Library:
                     edatabase TEXT NOT NULL,
                     eindex TEXT NOT NULL,
                     pname TEXT NOT NULL,
-                    pversion TEXT NOT NULL,
+                    version TEXT NOT NULL,
                     is_void BOOL NOT NULL,
                     embed_parts TEXT NOT NULL DEFAULT "",
                     from_datasrc TEXT NOT NULL,
-                    PRIMARY KEY (edatabase, eindex, pname, pversion, from_datasrc)
+                    PRIMARY KEY (edatabase, eindex, pname, from_datasrc)
                 );
             ''')
             break
