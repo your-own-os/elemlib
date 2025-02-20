@@ -12,6 +12,7 @@ authors
 5. every data source knows database structure
 6. element has dir, part doesn't. file format in element dir is not known to core, only known by datasrc and user
 7. part version matchness is decided by user
+8. datasrc should ensure parts do not conflict, even between datasrces
 
 TODO:
 1. remove is_void_part, user should know if this part is void
