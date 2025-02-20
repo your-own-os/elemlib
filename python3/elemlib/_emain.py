@@ -36,14 +36,8 @@ from ._ebase import Element, ElementPartBase
 
 class Library:
 
-    class Type(enum.Enum):
-        SYSTEM = enum.auto()
-        USER = enum.auto()
-
-    def __init__(self, library_type, read_only=False):
-        assert isinstance(library_type, self.Type)
-
-        self._libType = library_type
+    def __init__(self, system_library_or_user_library=False, read_only=False):
+        self._libType = system_library_or_user_library
         self._bReadOnly = read_only
 
         # self._dataSrcDict
@@ -151,12 +145,7 @@ class Library:
 
     def _ensureDir(self, etype):
         pathList = []
-        if self._libType == self.Type.SYSTEM:
-            pathList.append(Handy.SYSTEM_DIR)
-        elif self._libType == self.Type.USER:
-            pathList.append(Handy.USER_DIR)
-        else:
-            assert False
+        pathList.append(Handy.SYSTEM_DIR if self._libType else Handy.USER_DIR)
         pathList.append(os.path.join(pathList[0], etype))
 
         for path in pathList:
@@ -175,12 +164,7 @@ class Library:
         conn = None
         cursor = None
         while True:
-            if self._libType == self.Type.SYSTEM:
-                baseDir = Handy.SYSTEM_DIR
-            elif self._libType == self.Type.USER:
-                baseDir = Handy.USER_DIR
-            else:
-                assert False
+            baseDir = Handy.SYSTEM_DIR if self._libType else Handy.USER_DIR
 
             fullfn = os.path.join(baseDir, etype, ".sync-data")
             if os.path.exists(fullfn):
@@ -226,7 +210,7 @@ class Library:
         while True:
             s = " UNION ALL ".join(["SELECT '%s' AS datasrc, %d AS priority" % (obj.name, obj.priority) for obj in self._dataSrcDict.values()])
 
-            if self._libType == self.Type.USER:
+            if not self._libType:
                 fullfn = os.path.join(Handy.SYSTEM_DIR, etype, ".sync-data")
                 if os.path.exists(fullfn):
                     cursor.execute("ATTACH DATABASE '%s' AS sys" % (fullfn))

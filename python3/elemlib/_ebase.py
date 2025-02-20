@@ -48,23 +48,6 @@ class Element:
     def eindex(self):
         return self._eindex
 
-    @property
-    @functools.cache
-    def description(self):
-        c = self._library._dbConnDict[self._etype].cursor()
-        c.execute('''
-            SELECT description
-                FROM tmp.element AS e, tmp.datasrc AS d
-                WHERE e.from_datasrc = d.name AND e.db = d.db AND e.edatabase = ? AND e.eindex = ? AND e.description IS NOT NULL
-                ORDER BY d.priority DESC
-                LIMIT 1
-        ''', (self._edatabase, self._eindex, ))
-        row = c.fetchone()
-        if row:
-            return row["description"]
-        else:
-            return ""
-
     def get_parts(self):
         assert False
 
