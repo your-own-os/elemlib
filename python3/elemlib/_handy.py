@@ -72,5 +72,42 @@ class Handy:
         return ret
 
     @staticmethod
+    def compareVerion(ver1, ver2):
+        # eg: 3.9.11-r1
+        #     3.10.7
+
+        partList1 = ver1.split("-")
+        partList2 = ver2.split("-")
+
+        verList1 = [int(x) for x in partList1[0].split(".")]
+        verList2 = [int(x) for x in partList2[0].split(".")]
+        assert len(verList1) <= 3 and all([0 <= x <= 99 for x in verList1])
+        assert len(verList2) <= 3 and all([0 <= x <= 99 for x in verList2])
+
+        verList1 += [0] * (3 - len(verList1))
+        verList2 += [0] * (3 - len(verList2))
+
+        ver1 = verList1[0] * 10000 + verList1[1] * 100 + verList1[2]
+        ver2 = verList2[0] * 10000 + verList2[1] * 100 + verList2[2]
+        if ver1 > ver2:
+            return 1
+        elif ver1 < ver2:
+            return -1
+
+        if len(partList1) >= 2 and len(partList2) == 1:
+            return 1
+        elif len(partList1) == 1 and len(partList2) >= 2:
+            return -1
+
+        p1 = "-".join(partList1[1:])
+        p2 = "-".join(partList2[1:])
+        if p1 > p2:
+            return 1
+        elif p1 < p2:
+            return -1
+
+        return 0
+
+    @staticmethod
     def getDataSourceObj(datasrc):
         exec("from .edatasrc.%s import DataSource" % (datasrc))

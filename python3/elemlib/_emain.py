@@ -88,7 +88,7 @@ class Library:
                 WHERE p.from_datasrc = d.name AND p.db = d.db AND p.edatabase = ? AND p.eindex = ?
         ''', (edatabase, eindex, ))
         row = c.fetchone()
-        if not row:
+        if row is None:
             return None
 
         # create and filter element instance
@@ -258,7 +258,7 @@ class Library:
                 WHERE p.from_datasrc = d.name AND p.db = d.db
         ''')
         row = c.fetchone()
-        while row:
+        while row is not None:
             yield (row['edatabase'], row['eindex'])
             row = c.fetchone()
 
@@ -272,7 +272,7 @@ class Library:
         c = self._dbConnDict[etype].cursor()
         c.execute("SELECT MAX(last_update_time) FROM tmp.datasrc WHERE name = ?", (datasrc, ))
         row = c.fetchone()
-        if row:
+        if row is not None:
             return datetime.fromtimestamp(row['last_update_time'])
         else:
             return datetime.min

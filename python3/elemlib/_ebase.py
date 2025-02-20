@@ -60,7 +60,7 @@ class Element:
         c.execute('''
             SELECT p.embed_parts, p.from_datasrc AS datasrc, d.priority
                 FROM tmp.element_part AS p, tmp.datasrc AS d
-                WHERE p.from_datasrc = d.name AND e.db = d.db AND e.edatabase = ? AND e.eindex = ? AND p.pname = ?
+                WHERE (p.from_datasrc = d.name AND e.db = d.db) AND e.edatabase = ? AND e.eindex = ? AND p.pname = ?
                 ORDER BY d.priority DESC
         ''', (self._edatabase, self._eindex, pname, ))
 
@@ -99,7 +99,6 @@ class Element:
 class ElementPart(abc.ABC):
 
     def __init__(self, element, pname):
-        self._library = element._library
         self._elem = element
         self._pname = pname
 
@@ -107,33 +106,45 @@ class ElementPart(abc.ABC):
     def pname(self):
         return self._pname
 
+    @abc.abstractmethod
     def get_current_version(self):
         # None means this part is not cached
         pass
 
+    @functools.cache
     def get_latest_version(self):
-        c = self._library._dbConnDict[self._elem._etype].cursor()
+        c = self._elem._library._dbConnDict[self._elem._etype].cursor()
         c.execute('''
             SELECT p.version
                 FROM tmp.element_part AS p, tmp.datasrc AS d
-                WHERE p.from_datasrc = d.name AND e.db = d.db AND e.edatabase = ? AND e.eindex = ? AND p.pname = ?
+                WHERE (p.from_datasrc = d.name AND p.db = d.db) AND e.edatabase = ? AND e.eindex = ? AND p.pname = ?
         ''', (self._elem._edatabase, self._elem._eindex, self._pname, ))
+        return max([x["vesion"] for x in c.fetchall()], key=Handy.compareVerion)
 
-        # Define a custom function to get the length of a string
-        def string_length(s):
-            return len(s)
-
-        # Use the max() function with the custom key function
-        longest_string = max(string_list, key=string_length)
-
-    @abc.abstractmethod
+    @functools.cache
     def is_void_part(self):
-        pass
+        c = self._elem._library._dbConnDict[self._elem._etype].cursor()
+        c.execute('''
+            SELECT p.edatabase, p.eindex, p.pname
+                FROM tmp.element_part AS p, tmp.datasrc AS d
+                WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.edatabase = ? AND p.eindex = ? AND p.pname = ?
+        ''', (self._elem._edatabase, self._elem._eindex, self._pname, ))
+        return c.fetchone() is None
+
+    @functools.cache
+    def get_embed_parts(self):
+        c = self._elem._library._dbConnDict[self._elem._etype].cursor()
+        c.execute('''
+            SELECT p.embed_parts
+                FROM tmp.element_part AS p, tmp.datasrc AS d
+                WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.edatabase = ? AND p.eindex = ? AND p.pname = ? AND p.from_datasrc = ?
+        ''', (self._elem._edatabase, self._elem._eindex, self._pname, self._get_from_datasrc()))
+        return c.fetchone()["embed_parts"].split(",")
 
     @abc.abstractmethod
-    def get_embed_parts(self):
+    def _get_from_datasrc(self):
         pass
-    
+
 
 class ElementTypeSpecBase(abc.ABC):
 
