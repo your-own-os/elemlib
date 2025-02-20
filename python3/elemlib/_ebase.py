@@ -92,11 +92,6 @@ class Element:
 
 
 
-
-            if ret2.get_cache_status() > ret.get_cache_status():
-                ret = ret2
-
-                
             
 
             if row["is_void"]:
@@ -112,17 +107,8 @@ class Element:
     def get_local_dir(self):
         assert False
 
-    def get_cache_status(self, cache_constraint):
-        assert False
-
 
 class ElementPartBase(abc.ABC):
-
-    class CacheStatus(enum.Enum):
-        NOT_USABLE = enum.auto()        # part content is not cached at all
-        NEED_UPDATE = enum.auto()       # the cached part content is not the newest
-        GOOD = enum.auto()              # part is cached, but is not from the data source with the highest priority
-        PERFECT = enum.auto()           # part is cached from the data source with the highest priority
 
     def __init__(self, element, pname):
         self._elem = element
@@ -134,6 +120,7 @@ class ElementPartBase(abc.ABC):
 
     @abc.abstractmethod
     def get_current_version(self):
+        # None means this part is not cached
         pass
 
     @abc.abstractmethod
@@ -148,9 +135,6 @@ class ElementPartBase(abc.ABC):
     def get_embed_parts(self):
         pass
 
-    @abc.abstractmethod
-    def get_cache_status(self):
-        pass
 
 
 class ElementTypeSpecBase(abc.ABC):
