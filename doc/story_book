@@ -13,6 +13,7 @@ authors
 6. element has dir, part doesn't. file format in element dir is not known to core, only known by datasrc and user
 7. part version matchness is decided by user
 8. datasrc should ensure parts do not conflict, even between datasrces
+9. same name+version part provided by different datasrc CAN be different, but should provide SAME FUNCTION to user IN USER'S VIEW, user should know that this part has multiple file structures
 
 TODO:
 1. remove is_void_part, user should know if this part is void
