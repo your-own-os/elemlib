@@ -85,16 +85,15 @@ class Element:
     def is_cached(self, cache_constraint):
         assert False
 
-    def cache(self, cache_constraint):
+    def cache_update(self, cache_constraint):
+        assert False
+
+    def cache_purge(self):
         assert False
 
     def get_local_dir(self):
-        if self._library._libType == self.Type.SYSTEM:
-            return os.path.join(Handy.SYSTEM_DIR, self._etype, self._edatabase, self._eindex)
-        elif self._library._libType == self.Type.USER:
-            return os.path.join(Handy.USER_DIR, self._etype, self._edatabase, self._eindex)
-        else:
-            assert False
+        d = Handy.SYSTEM_DIR if self._library._libType else Handy.USER_DIR
+        return os.path.join(d, self._etype, self._edatabase, self._eindex)
 
 
 class ElementPart(abc.ABC):

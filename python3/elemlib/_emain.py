@@ -77,20 +77,25 @@ class Library:
                     obj.download_sync_data(etype, self._dbConnDict[etype])
                     self.__writeSyncDataLastUpdateTime(etype, obj.name, dt)
 
-    def try_get_element(self, etype, edatabase, eindex, cache_constraint=None):
+    def get_element(self, etype, edatabase, eindex, cache_constraint=None):
         self._ensureDbConn(etype)
 
-        # FIXME: check database if element exists
-        pass
+        # check if element exists in database
+        c = self._dbConnDict[etype].cursor()
+        c.execute('''
+            SELECT p.edatabase, p.index
+                FROM tmp.element_part AS p, tmp.datasrc AS d
+                WHERE p.from_datasrc = d.name AND p.db = d.db AND p.edatabase = ? AND p.eindex = ?
+        ''', (edatabase, eindex, ))
+        row = c.fetchone()
+        if not row:
+            return None
 
+        # create and filter element instance
         e = Element(self, etype, edatabase, eindex)
-        if cache_constraint is None:
-            return e
-        else:
-            if e.is_cached(cache_constraint):
-                return e
-            else:
-                return None
+        if cache_constraint is not None and not e.is_cached(cache_constraint):
+            return None
+        return e
 
     def get_elements(self, etype, edatabase, eindex, cache_constraint=None):
         self._ensureDbConn(etype)
@@ -105,19 +110,6 @@ class Library:
             if cache_constraint is None or e.is_cached(cache_constraint):
                 ret.append(e)
         return ret
-
-    def cache_element(self, etype, edatabase, eindex, cache_constraint):
-        elem = self.get_element(etype, edatabase, eindex)
-        if elem is None:
-            raise ValueError("element not found")
-
-        # FIXME
-        for partId in self._iterateNeededParts(elem.etype, elem.edatabase, elem.eindex, cache_constraint):
-            for obj in self._dataSrcDict.values():
-                obj.download_element_part(etype, edatabase, eindex, partId, dstDir, cache_constraint)
-
-    def remove_cached_element(self, etype, edatabase, eindex):
-        assert False
 
     def clean(self):
         # clear old sync files in every etype in my directory
@@ -185,13 +177,6 @@ class Library:
                     last_update_time TIMESTAMP NOT NULL,
                     PRIMARY KEY (name)
                 );
-                CREATE TABLE element (
-                    edatabase TEXT NOT NULL,
-                    eindex TEXT NOT NULL,
-                    description TEXT,
-                    from_datasrc TEXT NOT NULL,
-                    PRIMARY KEY (edatabase, eindex, from_datasrc)
-                );
                 CREATE TABLE element_part (
                     edatabase TEXT NOT NULL,
                     eindex TEXT NOT NULL,
@@ -236,10 +221,6 @@ class Library:
                                     SELECT sys.*, priority, 'main' AS db FROM main.datasrc, _datasrc_priority WHERE main.datasrc.name = _datasrc_priority.datasrc
                                 )
                                 WHERE (name, db, last_update_time) IN _valid_datasrc_key;
-                        CREATE TEMP VIEW tmp.element AS
-                            SELECT *, 'sys' AS db FROM sys.element
-                            UNION ALL
-                            SELECT *, 'main' AS db FROM main.element;
                         CREATE TEMP VIEW tmp.element_part AS
                             SELECT *, 'sys' AS db FROM sys.element_part
                             UNION ALL
@@ -262,8 +243,6 @@ class Library:
                         FROM sys.datasrc, _datasrc_priority
                         WHERE sys.datasrc.name = _datasrc_priority.datasrc
                             AND (name, db, last_update_time) IN _valid_datasrc_key;
-                CREATE TEMP VIEW tmp.element AS
-                    SELECT *, 'sys' AS db FROM sys.element;
                 CREATE TEMP VIEW tmp.element_part AS
                     SELECT *, 'sys' AS db FROM sys.element_part;
             ''' % (s))
@@ -274,9 +253,9 @@ class Library:
     def _iterateSyncDataElements(self, etype):
         c = self._dbConnDict[etype].cursor()
         c.execute('''
-            SELECT DISTINCT e.edatabase, e.eindex
-                FROM tmp.element AS e, tmp.datasrc AS d
-                WHERE e.from_datasrc = d.name AND e.db = d.db
+            SELECT DISTINCT p.edatabase, p.eindex
+                FROM tmp.element_part AS p, tmp.datasrc AS d
+                WHERE p.from_datasrc = d.name AND p.db = d.db
         ''')
         row = c.fetchone()
         while row:
