@@ -133,6 +133,14 @@ class ElementPartBase(abc.ABC):
         return self._pname
 
     @abc.abstractmethod
+    def get_current_version(self):
+        pass
+
+    @abc.abstractmethod
+    def get_latest_version(self):
+        pass
+
+    @abc.abstractmethod
     def is_void_part(self):
         pass
 
