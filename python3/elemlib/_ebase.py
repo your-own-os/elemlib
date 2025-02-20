@@ -23,7 +23,6 @@
 
 import os
 import abc
-import enum
 import functools
 from ._handy import Handy
 
@@ -49,12 +48,18 @@ class Element:
         return self._eindex
 
     def get_parts(self):
-        assert False
+        c = self._library._dbConnDict[self._etype].cursor()
+        c.execute('''
+            SELECT DISTINCT p.pname
+                FROM tmp.element_part AS p, tmp.datasrc AS d
+                WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.edatabase = ? AND p.eindex = ?
+        ''', (self._edatabase, self._eindex, ))
+        return [ElementPart(self, x["pname"]) for x in c.fetchall()]
 
     def has_part(self, pname):
         c = self._library._dbConnDict[self._etype].cursor()
         c.execute('''
-            SELECT p.edatabase, p.eindex, p.pname
+            SELECT DISTINCT p.pname
                 FROM tmp.element_part AS p, tmp.datasrc AS d
                 WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.edatabase = ? AND p.eindex = ? AND p.pname = ?
         ''', (self._edatabase, self._eindex, pname, ))
@@ -62,31 +67,8 @@ class Element:
 
     @functools.cache
     def get_part(self, pname):
-        c = self._library._dbConnDict[self._etype].cursor()
-        c.execute('''
-            SELECT p.embed_parts, p.from_datasrc AS datasrc, d.priority
-                FROM tmp.element_part AS p, tmp.datasrc AS d
-                WHERE (p.from_datasrc = d.name AND e.db = d.db) AND e.edatabase = ? AND e.eindex = ? AND p.pname = ?
-                ORDER BY d.priority DESC
-        ''', (self._edatabase, self._eindex, pname, ))
-
-        ret = None
-        maxPriority = None
-        while True:
-            row = c.fetchone()
-            ret2 = self._dataSrcDict[row["datasrc"]].get_element_part(self, pname, row["embed_parts"].split(","), maxPriority)
-            if ret is not None:
-                
-
-
-
-            
-
-            row = c.fetchone()
-
-
-
-        _dataSrcDict
+        assert self.has_part(pname)
+        return ElementPart(self, pname)
 
     def is_cached(self, cache_constraint):
         assert False
@@ -102,20 +84,20 @@ class Element:
         return os.path.join(d, self._etype, self._edatabase, self._eindex)
 
 
-class ElementPart(abc.ABC):
+class ElementPart:
 
     def __init__(self, element, pname):
         self._elem = element
         self._pname = pname
+        self._backend = None        # self._backend is None for void part
 
     @property
     def pname(self):
         return self._pname
 
-    @abc.abstractmethod
     def get_current_version(self):
         # None means this part is not cached
-        pass
+        return self._backend.get_current_version()
 
     @functools.cache
     def get_latest_version(self):
@@ -144,13 +126,33 @@ class ElementPart(abc.ABC):
             SELECT p.embed_parts
                 FROM tmp.element_part AS p, tmp.datasrc AS d
                 WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.edatabase = ? AND p.eindex = ? AND p.pname = ? AND p.from_datasrc = ?
-        ''', (self._elem._edatabase, self._elem._eindex, self._pname, self._get_from_datasrc()))
+        ''', (self._elem._edatabase, self._elem._eindex, self._pname, self._backend.get_from_datasrc()))
         return c.fetchone()["embed_parts"].split(",")
 
-    @abc.abstractmethod
-    def _get_from_datasrc(self):
-        pass
+    @functools.cache
+    def _fromDatasrcList(self):
+        c = self._elem._library._dbConnDict[self._elem._etype].cursor()
+        c.execute('''
+            SELECT p.from_datasrc
+                FROM tmp.element_part AS p, tmp.datasrc AS d
+                WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.edatabase = ? AND p.eindex = ? AND p.pname = ?
+        ''', (self._elem._edatabase, self._elem._eindex, self._pname, ))
+        return [x["from_datasrc"] for x in c.fetchall()]
 
+
+class ElementPartBackendBase(abc.ABC):
+
+    @abc.abstractmethod
+    def get_current_version(self):
+        assert False
+
+    @abc.abstractmethod
+    def get_from_datasrc(self):
+        assert False
+
+    @abc.abstractmethod
+    def download_content(self, etype, edatabase, eindex, pname, element_dir):
+        pass
 
 class ElementTypeSpecBase(abc.ABC):
 

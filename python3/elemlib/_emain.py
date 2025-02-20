@@ -77,25 +77,28 @@ class Library:
                     obj.download_sync_data(etype, self._dbConnDict[etype])
                     self.__writeSyncDataLastUpdateTime(etype, obj.name, dt)
 
-    def get_element(self, etype, edatabase, eindex, cache_constraint=None):
+    def has_element(self, etype, edatabase, eindex, cache_constraint=None):
         self._ensureDbConn(etype)
 
-        # check if element exists in database
         c = self._dbConnDict[etype].cursor()
         c.execute('''
             SELECT p.edatabase, p.index
                 FROM tmp.element_part AS p, tmp.datasrc AS d
                 WHERE p.from_datasrc = d.name AND p.db = d.db AND p.edatabase = ? AND p.eindex = ?
         ''', (edatabase, eindex, ))
-        row = c.fetchone()
-        if row is None:
-            return None
+        if c.fetchone() is None:
+            return False
 
-        # create and filter element instance
-        e = Element(self, etype, edatabase, eindex)
-        if cache_constraint is not None and not e.is_cached(cache_constraint):
-            return None
-        return e
+        if cache_constraint is not None:
+            e = Element(self, etype, edatabase, eindex)
+            if not e.is_cached(cache_constraint):
+                return False
+
+        return True
+
+    def get_element(self, etype, edatabase, eindex, cache_constraint=None):
+        assert self.has_element(etype, edatabase, eindex, cache_constraint)
+        return Element(self, etype, edatabase, eindex)
 
     def get_elements(self, etype, edatabase, eindex, cache_constraint=None):
         self._ensureDbConn(etype)
