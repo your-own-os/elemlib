@@ -14,6 +14,8 @@ authors
 7. part version matchness is decided by user
 8. datasrc should ensure parts do not conflict, even between datasrces
 9. same name+version part provided by different datasrc CAN be different, but should provide SAME FUNCTION to user IN USER'S VIEW, user should know that this part has multiple file structures
+   for example two movie data part provide the same movie content (same length, same resolution, same bitrate) in different compress format is ok
+
 
 TODO:
 1. remove is_void_part, user should know if this part is void
