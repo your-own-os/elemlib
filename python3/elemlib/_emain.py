@@ -83,14 +83,20 @@ class Library:
                     obj.download_sync_data(etype, self._dbConnDict[etype])
                     self.__writeSyncDataLastUpdateTime(etype, obj.name, dt)
 
-    def get_element(self, etype, edatabase, eindex, cache_constraint=None):
+    def try_get_element(self, etype, edatabase, eindex, cache_constraint=None):
         self._ensureDbConn(etype)
 
+        # FIXME: check database if element exists
+        pass
+
         e = Element(self, etype, edatabase, eindex)
-        for partId in self._iterateNeededParts(etype, edatabase, eindex, cache_constraint):
-            if e.get_part(partId).get_cache_status() == ElementPartBase.CacheStatus.NOT_USABLE:
+        if cache_constraint is None:
+            return e
+        else:
+            if e.is_cached(cache_constraint):
+                return e
+            else:
                 return None
-        return e
 
     def get_elements(self, etype, edatabase, eindex, cache_constraint=None):
         self._ensureDbConn(etype)
@@ -102,11 +108,7 @@ class Library:
             if not self._iterateNeededParts(etype, ed, ei, cache_constraint):
                 continue
             e = Element(self, etype, ed, ei)
-            for partId in self._iterateNeededParts(etype, edatabase, eindex, cache_constraint):
-                if e.get_part(partId).get_cache_status() == ElementPartBase.CacheStatus.NOT_USABLE:
-                    e = None
-                    break
-            if e is not None:
+            if cache_constraint is None or e.is_cached(cache_constraint):
                 ret.append(e)
         return ret
 

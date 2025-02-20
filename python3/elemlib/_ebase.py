@@ -30,8 +30,8 @@ from ._handy import Handy
 
 class Element:
 
-    def __init__(self, parent, etype, edatabase, eindex):
-        self._parent = parent
+    def __init__(self, library, etype, edatabase, eindex):
+        self._library = library
         self._etype = etype
         self._edatabase = edatabase
         self._eindex = eindex
@@ -51,7 +51,7 @@ class Element:
     @property
     @functools.cache
     def description(self):
-        c = self._parent._dbConnDict[self._etype].cursor()
+        c = self._library._dbConnDict[self._etype].cursor()
         c.execute('''
             SELECT description
                 FROM tmp.element AS e, tmp.datasrc AS d
@@ -69,11 +69,11 @@ class Element:
         assert False
 
     def has_part(self, pname):
-        c = self._parent._dbConnDict[self._etype].cursor()
+        c = self._library._dbConnDict[self._etype].cursor()
 
     @functools.cache
     def get_part(self, pname):
-        c = self._parent._dbConnDict[self._etype].cursor()
+        c = self._library._dbConnDict[self._etype].cursor()
         c.execute('''
             SELECT p.embed_parts, p.from_datasrc AS datasrc, d.priority
                 FROM tmp.element_part AS p, tmp.datasrc AS d
@@ -99,21 +99,25 @@ class Element:
 
         _dataSrcDict
 
+    def is_cached(self, cache_constraint):
+        assert False
+
+    def cache(self, cache_constraint):
+        assert False
+
     def get_local_dir(self):
-        if self._parent._libType == self.Type.SYSTEM:
+        if self._library._libType == self.Type.SYSTEM:
             return os.path.join(Handy.SYSTEM_DIR, self._etype, self._edatabase, self._eindex)
-        elif self._parent._libType == self.Type.USER:
+        elif self._library._libType == self.Type.USER:
             return os.path.join(Handy.USER_DIR, self._etype, self._edatabase, self._eindex)
         else:
             assert False
-
-    def is_cached(self, cache_constrant):
-        assert False
 
 
 class ElementPart(abc.ABC):
 
     def __init__(self, element, pname):
+        self._library = element._library
         self._elem = element
         self._pname = pname
 
@@ -121,14 +125,24 @@ class ElementPart(abc.ABC):
     def pname(self):
         return self._pname
 
-    @abc.abstractmethod
     def get_current_version(self):
         # None means this part is not cached
         pass
 
-    @abc.abstractmethod
     def get_latest_version(self):
-        pass
+        c = self._library._dbConnDict[self._elem._etype].cursor()
+        c.execute('''
+            SELECT p.version
+                FROM tmp.element_part AS p, tmp.datasrc AS d
+                WHERE p.from_datasrc = d.name AND e.db = d.db AND e.edatabase = ? AND e.eindex = ? AND p.pname = ?
+        ''', (self._elem._edatabase, self._elem._eindex, self._pname, ))
+
+        # Define a custom function to get the length of a string
+        def string_length(s):
+            return len(s)
+
+        # Use the max() function with the custom key function
+        longest_string = max(string_list, key=string_length)
 
     @abc.abstractmethod
     def is_void_part(self):
