@@ -64,19 +64,6 @@ class Library:
         del self._dbConnDict
         del self._dataSrcDict
 
-    @property
-    @functools.cache
-    def all_etypes(self):
-        selfDir = os.path.dirname(os.path.realpath(__file__))
-        ret = []
-        for fn in os.listdir(os.path.join(selfDir, "etype")):
-            if fn == "__init__.py":
-                continue
-            if not fn.endswith(".py"):
-                continue
-            ret.append(fn[:-3].replace("_", "-"))
-        return ret
-
     def is_sync_needed(self, etype):
         self._ensureDbConn(etype)
 
@@ -109,21 +96,18 @@ class Library:
         self._ensureDbConn(etype)
 
         ret = []
-        for et in self.all_etypes:
-            if not fnmatch.fnmatch(et, etype):
+        for ed, ei in self._iterateSyncDataElements(etype):
+            if not fnmatch.fnmatch(ed, edatabase) or not fnmatch.fnmatch(ei, eindex):
                 continue
-            for ed, ei in self._iterateSyncDataElements(et):
-                if not fnmatch.fnmatch(ed, edatabase) or not fnmatch.fnmatch(ei, eindex):
-                    continue
-                if not self._iterateNeededParts(et, ed, ei, cache_constraint):
-                    continue
-                e = Element(self, et, ed, ei)
-                for partId in self._iterateNeededParts(etype, edatabase, eindex, cache_constraint):
-                    if e.get_part(partId).get_cache_status() == ElementPartBase.CacheStatus.NOT_USABLE:
-                        e = None
-                        break
-                if e is not None:
-                    ret.append(e)
+            if not self._iterateNeededParts(etype, ed, ei, cache_constraint):
+                continue
+            e = Element(self, etype, ed, ei)
+            for partId in self._iterateNeededParts(etype, edatabase, eindex, cache_constraint):
+                if e.get_part(partId).get_cache_status() == ElementPartBase.CacheStatus.NOT_USABLE:
+                    e = None
+                    break
+            if e is not None:
+                ret.append(e)
         return ret
 
     def cache_element(self, etype, edatabase, eindex, cache_constraint):
@@ -141,7 +125,7 @@ class Library:
 
     def clean(self):
         # clear old sync files in every etype in my directory
-        for etype in self.all_etypes:
+        for etype in Handy.getAllElementTypes():
             for p in self._paths[:-1]:
                 tConn = self._ensureDbConn(p, etype)
                 if tConn is None:

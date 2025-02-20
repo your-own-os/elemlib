@@ -11,7 +11,8 @@ authors
 4. Element knows database structure
 5. every data source knows database structure
 6. element has dir, part doesn't. file format in element dir is not known to core, only known by datasrc and user
-
+7. part version matchness is decided by user
+8. element has no cache status, user to decide if it is usable, user should also know if data is in parent directory
 
 TODO:
 2. different part is in different dir? datasrc copy to merge them?
