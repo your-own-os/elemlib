@@ -30,7 +30,7 @@ import fnmatch
 import functools
 from datetime import datetime
 from ._util import Util
-from ._handy import DirType, Handy, DataError, InvalidCachedElement
+from ._handy import Handy, DataError, InvalidCachedElement
 from ._ebase import Element, ElementPartBase
 
 
@@ -148,15 +148,13 @@ class Library:
         self.dispose()
 
     def _ensureDir(self, etype):
+        pathList = []
         if self._libType == self.Type.SYSTEM:
-            dtype = DirType.SYSTEM
+            pathList.append(Handy.SYSTEM_DIR)
         elif self._libType == self.Type.USER:
-            dtype = DirType.USER
+            pathList.append(Handy.USER_DIR)
         else:
             assert False
-
-        pathList = []
-        pathList.append(DirType.getDirPath(dtype))
         pathList.append(os.path.join(pathList[0], etype))
 
         for path in pathList:
@@ -176,13 +174,13 @@ class Library:
         cursor = None
         while True:
             if self._libType == self.Type.SYSTEM:
-                dirType = DirType.SYSTEM
+                baseDir = Handy.SYSTEM_DIR
             elif self._libType == self.Type.USER:
-                dirType = DirType.USER
+                baseDir = Handy.USER_DIR
             else:
                 assert False
 
-            fullfn = os.path.join(DirType.getDirPath(dirType), etype, ".sync-data")
+            fullfn = os.path.join(baseDir, etype, ".sync-data")
             if os.path.exists(fullfn):
                 conn = sqlite3.connect(fullfn)
                 if Util.sqliteHasTables(conn, "datasrc", "element", "element_part"):
@@ -227,7 +225,7 @@ class Library:
             s = " UNION ALL ".join(["SELECT '%s' AS datasrc, %d AS priority" % (obj.name, obj.priority) for obj in self._dataSrcDict.values()])
 
             if self._libType == self.Type.USER:
-                fullfn = os.path.join(DirType.getDirPath(DirType.SYSTEM), etype, ".sync-data")
+                fullfn = os.path.join(Handy.SYSTEM_DIR, etype, ".sync-data")
                 if os.path.exists(fullfn):
                     cursor.execute("ATTACH DATABASE '%s' AS sys" % (fullfn))
                     cursor.executescript('''

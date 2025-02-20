@@ -48,7 +48,7 @@ class ProviderImpl(EwProvider):
 
     @property
     def supported_dir_types(self):
-        return [DirType.SYSTEM, DirType.USER]
+        return ["system", "user"]
 
     def sync(self, common):
         pass

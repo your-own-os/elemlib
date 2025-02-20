@@ -44,7 +44,7 @@ class DataSource(DataSourceBase):
 
     @property
     def supported_dir_types(self):
-        return [DirType.SYSTEM, DirType.USER]
+        return ["system", "user"]
 
     def get_element(self, etype, edatabase, eindex):
         pass

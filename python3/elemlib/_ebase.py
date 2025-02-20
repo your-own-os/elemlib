@@ -21,6 +21,7 @@
 # THE SOFTWARE.
 
 
+import os
 import abc
 import enum
 import functools
@@ -74,19 +75,17 @@ class Element:
     def get_part(self, pname):
         c = self._parent._dbConnDict[self._etype].cursor()
         c.execute('''
-            SELECT p.is_void, p.embed_parts, p.from_datasrc AS datasrc, d.priority
+            SELECT p.embed_parts, p.from_datasrc AS datasrc, d.priority
                 FROM tmp.element_part AS p, tmp.datasrc AS d
                 WHERE p.from_datasrc = d.name AND e.db = d.db AND e.edatabase = ? AND e.eindex = ? AND p.pname = ?
-                ORDER BY p.is_void, d.priority DESC
+                ORDER BY d.priority DESC
         ''', (self._edatabase, self._eindex, pname, ))
 
         ret = None
         maxPriority = None
         while True:
             row = c.fetchone()
-            if ret is not None and not ret.is_void_part() and row["is_void"]:
-                continue
-            ret2 = self._dataSrcDict[row["datasrc"]].get_element_part(self, pname, row["is_void"], row["embed_parts"].split(","), maxPriority)
+            ret2 = self._dataSrcDict[row["datasrc"]].get_element_part(self, pname, row["embed_parts"].split(","), maxPriority)
             if ret is not None:
                 
 
@@ -94,10 +93,6 @@ class Element:
 
             
 
-            if row["is_void"]:
-                return VoidElementPart(self, pname, row["from_datasrc"])
-            else:
-                return DefaultElementPart(self, pname, row["from_datasrc"])
             row = c.fetchone()
 
 
@@ -105,10 +100,18 @@ class Element:
         _dataSrcDict
 
     def get_local_dir(self):
+        if self._parent._libType == self.Type.SYSTEM:
+            return os.path.join(Handy.SYSTEM_DIR, self._etype, self._edatabase, self._eindex)
+        elif self._parent._libType == self.Type.USER:
+            return os.path.join(Handy.USER_DIR, self._etype, self._edatabase, self._eindex)
+        else:
+            assert False
+
+    def is_cached(self, cache_constrant):
         assert False
 
 
-class ElementPartBase(abc.ABC):
+class ElementPart(abc.ABC):
 
     def __init__(self, element, pname):
         self._elem = element
@@ -134,8 +137,7 @@ class ElementPartBase(abc.ABC):
     @abc.abstractmethod
     def get_embed_parts(self):
         pass
-
-
+    
 
 class ElementTypeSpecBase(abc.ABC):
 
