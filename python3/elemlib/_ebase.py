@@ -173,6 +173,46 @@ class ElementTypeSpecBase(abc.ABC):
         pass
 
 
+class DataSourceBase(abc.ABC):
+
+    @property
+    @abc.abstractmethod
+    def name(self):
+        pass
+
+    @property
+    @abc.abstractmethod
+    def description(self):
+        pass
+
+    @property
+    @abc.abstractmethod
+    def homepage(self):
+        pass
+
+    @property
+    @abc.abstractmethod
+    def supported_etypes(self):
+        pass
+
+    @property
+    @abc.abstractmethod
+    def supported_dir_types(self):
+        pass
+
+    @abc.abstractmethod
+    def retrieve_sync_data_last_update_time(self, etype):
+        pass
+
+    @abc.abstractmethod
+    def download_sync_data(self, etype, db_connection):
+        pass
+
+    @abc.abstractmethod
+    def download_element_part(self, etype, edatabase, eindex, pname, element_dir):
+        pass
+
+
 class CacheConstraint:
 
     def __init__(self, parts):

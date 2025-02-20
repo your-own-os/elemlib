@@ -25,7 +25,7 @@ import os
 import json
 from datetime import datetime
 from .._handy import Handy
-from .._edatasrc import DataSourceBase
+from .._ebase import DataSourceBase
 
 
 class DataSource(DataSourceBase):

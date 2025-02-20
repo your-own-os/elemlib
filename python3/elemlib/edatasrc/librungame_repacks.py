@@ -27,7 +27,7 @@ import mrget
 import ftplib
 import urllib
 from datetime import datetime
-from .._edatasrc import DataSourceBase
+from .._ebase import DataSourceBase
 
 
 class DataSource(DataSourceBase):
