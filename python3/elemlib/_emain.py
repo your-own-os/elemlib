@@ -273,11 +273,8 @@ class Library:
 
     def __readSyncDataLastUpdateTime(self, etype, datasrc):
         c = self._dbConnDict[etype].cursor()
-        c.execute("SELECT MAX(last_update_time) FROM tmp.datasrc WHERE name = ?", (datasrc, ))
-        row = c.fetchone()
-        if row is not None:
-            return datetime.fromtimestamp(row['last_update_time'])
-        else:
+        ret = Handy.dbReadSyncDataLastUpdateTime(c, "tmp", datasrc)
+        if ret is None:
             return datetime.min
 
     def __writeSyncDataLastUpdateTime(self, etype, datasrc, value):

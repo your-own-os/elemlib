@@ -22,7 +22,6 @@
 
 
 import abc
-from ._ebase import ElementPartBase
 
 
 class DataSourceBase(abc.ABC):
@@ -63,49 +62,3 @@ class DataSourceBase(abc.ABC):
     @abc.abstractmethod
     def download_element_part(self, etype, edatabase, eindex, pname, element_dir):
         pass
-
-    @abc.abstractmethod
-    def cached_element_get_part_version(self, etype, edatabase, eindex, pname, element_dir):
-        pass
-
-
-class CachedElementPart(ElementPartBase):
-
-    def __init__(self, element, pname):
-        super().__init__(element, pname)
-
-    def is_void_part(self):
-        return False
-
-    def get_embed_parts(self):
-        return []
-
-
-# class ElementBackend(ElementBackendBase):
-
-#     def __init__(self, element, syncData):
-#         super().__init__(element)
-#         self._syncData = syncData
-
-#     def get_description(self):
-#         return self._syncData.get("description", "")
-
-#     def get_parts(self):
-#         return [self.get_part(x) for x in self._syncData["parts"]]
-
-#     def has_part(self, part_id):
-#         return part_id in self._syncData["parts"]
-
-#     @functools.cache
-#     def get_part(self, part_id):
-#         assert self.has_part(part_id)
-#         return ElementPart(self._elem, part_id)
-
-#     def part_is_void_part(self, part_id):
-#         return self._syncData["parts"][part_id].get("void", False)
-
-#     def part_get_embed_part_names(self, part_id):
-#         return self._syncData["parts"][part_id].get("embed-parts", [])
-
-#     def get_cached_backend_class(self):
-#         return self._syncData.get("backend-class", "_elocal.CachedElementBackendBasic")

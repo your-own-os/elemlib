@@ -154,6 +154,7 @@ class ElementPartBackendBase(abc.ABC):
     def download_content(self, etype, edatabase, eindex, pname, element_dir):
         pass
 
+
 class ElementTypeSpecBase(abc.ABC):
 
     @staticmethod

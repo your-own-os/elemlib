@@ -24,6 +24,7 @@
 import os
 import json
 from datetime import datetime
+from .._handy import Handy
 from .._edatasrc import DataSourceBase
 
 
@@ -54,11 +55,35 @@ class DataSource(DataSourceBase):
         return datetime.min
 
     def download_sync_data(self, etype, db_connection):
-        pass
+        lastUpdateTime = self._retrieveSyncDataLastUpdateTime()
+        bSync = True
+        if True:
+            localLastUpdateTime = Handy.dbReadSyncDataLastUpdateTime(c, "sys", self.name)
+            if localLastUpdateTime is not None and localLastUpdateTime >= lastUpdateTime:
+                bSync = False
+
+        if bSync:
+            # FIXME
+            pass
+
+        sql = '''
+            BEGIN TRANSACTION;
+            DELETE FROM main.element_part WHERE from_datasrc = %s;
+            DELETE FROM main.datasrc WHERE name = %s;
+        ''' % (self.name, self.name)
+        if bSync:
+            pass
+        sql += '''
+            COMMIT;
+        '''
+
+        db_connection.executescript(sql, (self.name, self.name, ))
 
     def download_element_part(self, etype, edatabase, eindex, pname, element_dir):
         pass
 
+    def _retrieveSyncDataLastUpdateTime(self):
+        return datatime.min
 
 
 

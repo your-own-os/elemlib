@@ -23,6 +23,7 @@
 
 import os
 import enum
+from datetime import datetime
 from ._util import Util
 
 
@@ -111,3 +112,12 @@ class Handy:
     @staticmethod
     def getDataSourceObj(datasrc):
         exec("from .edatasrc.%s import DataSource" % (datasrc))
+
+    @staticmethod
+    def dbReadSyncDataLastUpdateTime(c, schema, datasrc):
+        c.execute("SELECT MAX(last_update_time) FROM %s.datasrc WHERE name = ?" % (schema), (datasrc, ))
+        row = c.fetchone()
+        if row is not None:
+            return datetime.fromtimestamp(row['last_update_time'])
+        else:
+            return None
