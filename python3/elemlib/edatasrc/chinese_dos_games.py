@@ -90,34 +90,36 @@ class DataSource(DataSourceBase):
         assert etype == "game"
 
     def _retrieveSyncDataLastUpdateTime(self):
-        return datatime.min
+        return datetime.min
 
 
-class ElementPartBackendGameFile(ElementPartBackendBase):
+class ElementPartBackend(ElementPartBackendBase):
 
-    def get_current_version(self):
-        return "0"
-
-    def download_content(self, etype, edatabase, eindex, pname, element_dir):
-        pass
-
-
-class ElementPartBackendCoverFile(ElementPartBackendBase):
+    def __init__(self, element_part):
+        self._part = element_part
 
     def get_current_version(self):
         return "0"
 
-    def download_content(self, etype, edatabase, eindex, pname, element_dir):
-        pass
+    def download_content(self, tmpDir):
+        gameName = None
+        if True:
+            eid = self._part._elem.edatabase + "/" + self._part._elem.eindex
+            if eid in _idMap:
+                gameName = _idMap[eid]
+            else:
+                assert self._part._elem.edatabase == "chinese-dos-games"
+                gameName = self._part._elem.eindex
+
+        jsonFile = "game.json"
+
+        coverFile = jsonData["coverFilename"]
+
+        gameFile = gameName + ".zip"
 
 
-class ElementPartBackendCoverFile(ElementPartBackendBase):
 
-    def get_current_version(self):
-        return "0"
 
-    def download_content(self, etype, edatabase, eindex, pname, element_dir):
-        pass
 
 
 _idMap = bidict({

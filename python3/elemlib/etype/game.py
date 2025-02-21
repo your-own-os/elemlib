@@ -38,6 +38,7 @@ class ElementTypeSpec(ElementTypeSpecBase):
             "mame",
             "myabandonware",
             "protondb",
+            "chinese-dos-games",
         ]
 
     @staticmethod
