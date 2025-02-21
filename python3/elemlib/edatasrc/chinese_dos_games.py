@@ -101,7 +101,7 @@ class ElementPartBackend(ElementPartBackendBase):
     def get_current_version(self):
         return "0"
 
-    def download_content(self, tmpDir):
+    def download_content(self):
         gameName = None
         if True:
             eid = self._part._elem.edatabase + "/" + self._part._elem.eindex
@@ -110,6 +110,10 @@ class ElementPartBackend(ElementPartBackendBase):
             else:
                 assert self._part._elem.edatabase == "chinese-dos-games"
                 gameName = self._part._elem.eindex
+
+        tmpDir = os.path.join(self._part._elem.get_local_dir(), ".download")
+        Util.force
+
 
         jsonFile = "game.json"
 
