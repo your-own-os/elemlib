@@ -42,7 +42,7 @@ class DataSource(DataSourceBase):
 
     @property
     def homepage(self):
-        return "mirror://librungame-repacks"
+        return ""
 
     @property
     def supported_etypes(self):
