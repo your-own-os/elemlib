@@ -144,10 +144,7 @@ class ElementPartBackendBase(abc.ABC):
 
     @abc.abstractmethod
     def get_current_version(self):
-        assert False
-
-    @abc.abstractmethod
-    def get_from_datasrc(self):
+        # returns None means this part is not cached be this datasrc
         assert False
 
     @abc.abstractmethod

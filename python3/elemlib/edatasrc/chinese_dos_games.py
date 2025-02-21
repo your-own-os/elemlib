@@ -23,9 +23,10 @@
 
 import os
 import json
+import bidict
 from datetime import datetime
 from .._handy import Handy
-from .._ebase import DataSourceBase
+from .._ebase import DataSourceBase, ElementPartBackendBase
 
 
 class DataSource(DataSourceBase):
@@ -43,7 +44,7 @@ class DataSource(DataSourceBase):
 
     @property
     def homepage(self):
-        return "https://dos.lol"
+        return ""
 
     @property
     def supported_etypes(self):
@@ -58,12 +59,15 @@ class DataSource(DataSourceBase):
         return datetime.min
 
     def download_sync_data(self, etype, db_connection):
-        lastUpdateTime = self._retrieveSyncDataLastUpdateTime()
+        assert etype == "game"
+
+        c = db_connection.cursor()
         bSync = True
-        if True:
-            localLastUpdateTime = Handy.dbReadSyncDataLastUpdateTime(c, "sys", self.name)
-            if localLastUpdateTime is not None and localLastUpdateTime >= lastUpdateTime:
-                bSync = False
+        lastUpdateTime = self._retrieveSyncDataLastUpdateTime()
+
+        localLastUpdateTime = Handy.dbReadSyncDataLastUpdateTime(c, "sys", self.name)
+        if localLastUpdateTime is not None and localLastUpdateTime >= lastUpdateTime:
+            bSync = False
 
         if bSync:
             # FIXME
@@ -80,42 +84,51 @@ class DataSource(DataSourceBase):
             COMMIT;
         '''
 
-        db_connection.executescript(sql, (self.name, self.name, ))
+        c.executescript(sql, (self.name, self.name, ))
 
     def download_element_part(self, etype, edatabase, eindex, pname, element_dir):
-        pass
+        assert etype == "game"
 
     def _retrieveSyncDataLastUpdateTime(self):
         return datatime.min
 
 
-    def sync(self, common):
-        repoDir = os.path.join(common.cache_dir, "repo")
-        os.makedirs(repoDir, exist_ok=True)
-        robust_layer.simple_git.pull(repoDir, reclone_on_failure=True, url="https://github.com/rwv/chinese-dos-games")
+class ElementPartBackendGameFile(ElementPartBackendBase):
 
-    def has_game(self, common, platform_name, game_name):
-        data = self._parseGamesJson(common.cache_dir)
-        if data is None:
-            raise ProviderNotSynchronized(self.name)
+    def get_current_version(self):
+        return "0"
 
-        if platform_name != 'MS-DOS':
-            return False
-        if game_name not in data:
-            return False
-        return True
+    def download_content(self, etype, edatabase, eindex, pname, element_dir):
+        pass
 
-    def list_games(self, common):
-        data = self._parseGamesJson(common.cache_dir)
-        if data is None:
-            raise ProviderNotSynchronized(self.name)
 
-        ret = []
-        for k, v in data.items():
-            if k != v["identifier"]:
-                raise BadProviderContent(self.name, "Bad data for game \"%s\" in data source \"%s\"" % (k, self.name))
-            ret.append(('MS-DOS', k))
-        return ret
+class ElementPartBackendCoverFile(ElementPartBackendBase):
+
+    def get_current_version(self):
+        return "0"
+
+    def download_content(self, etype, edatabase, eindex, pname, element_dir):
+        pass
+
+
+class ElementPartBackendCoverFile(ElementPartBackendBase):
+
+    def get_current_version(self):
+        return "0"
+
+    def download_content(self, etype, edatabase, eindex, pname, element_dir):
+        pass
+
+
+_idMap = bidict({
+    "igdb/richman-3": "大富翁3",
+})
+
+
+
+
+
+
 
     def get_game_info(self, common, platform_name, game_name):
         data = self._parseGamesJson(common.cache_dir)
@@ -142,16 +155,6 @@ class DataSource(DataSourceBase):
         with open(os.path.join(cacheDir, "repo", "game.json"), "r") as f:
             jsonData = json.load(f)["games"]
         return jsonData
-
-    def _toNames(self, oneGameData):
-        ret = {}
-        if "zh-Hans" in oneGameData["name"]:
-            ret["zh_CN"] = oneGameData["name"]["zh-Hans"]
-        if "zh-Hant" in oneGameData["name"]:
-            ret["zh_TW"] = oneGameData["name"]["zh-Hant"]
-        if "en" in oneGameData["name"]:
-            ret["en_US"] = oneGameData["name"]["en"]
-        return ret
 
     def _toFiles(self, oneGameData, cacheDir):
         ret = {}
