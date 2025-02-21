@@ -3,10 +3,6 @@ isbn
 author
 authors
 
-1. Element should base on sync data (Element merges all data from every data source in real time)
-2. ElementPartBase  -> ElementPart
-                    -> CachedElementPart (multiple class created by data source, there's a default)
-
 5. every data source knows database structure
 6. element has dir, part doesn't. file format in element dir is not known to core, only known by datasrc and user
 7. part version matchness is decided by user
@@ -19,7 +15,3 @@ authors
 
 TODO:
 2. different part is in different dir? datasrc copy to merge them?
-
-Q:
-1. description i18n how? make it a part?
-3. 
