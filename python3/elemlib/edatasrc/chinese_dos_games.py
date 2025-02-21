@@ -111,19 +111,21 @@ class ElementPartBackend(ElementPartBackendBase):
                 assert self._part._elem.edatabase == "chinese-dos-games"
                 gameName = self._part._elem.eindex
 
+        url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
+
         tmpDir = os.path.join(self._part._elem.get_local_dir(), ".download")
-        Util.force
+        Util.forceMakeEmptyDir(tmpDir)
 
+        jsonFile = os.path.join(tmpDir, "game.json")
+        subprocess.check_call(["wget", "-q", "-O", jsonFile, os.path.join(url, os.path.basename(jsonFile))])
 
-        jsonFile = "game.json"
+        jsonData = json.loads(pathlib.Path(jsonFile).read_text())
 
-        coverFile = jsonData["coverFilename"]
+        coverFile = os.path.join(tmpDir, jsonData["coverFilename"])
+        subprocess.check_call(["wget", "-q", "-O", coverFile, os.path.join(url, os.path.basename(coverFile))])
 
-        gameFile = gameName + ".zip"
-
-
-
-
+        gameFile = os.path.join(tmpDir, gameName + ".zip")
+        subprocess.check_call(["wget", "-q", "-O", coverFile, os.path.join(url, os.path.basename(gameFile))])
 
 
 _idMap = bidict({
@@ -134,44 +136,18 @@ _idMap = bidict({
 
 
 
+    @contextlib.contextmanager
+    @staticmethod
+    def mountHttpDir(url):
+        if url.startswith("mirror://"):
+            url = mrget.target_urls(url)[0]
 
-
-    def get_game_info(self, common, platform_name, game_name):
-        data = self._parseGamesJson(common.cache_dir)
-        if data is None:
-            raise ProviderNotSynchronized(self.name)
-
-        if platform_name == 'MS-DOS':
-            raise GameNotInProvider(self.name, platform_name, game_name)
-
-        data = data.get(game_name)
-        if data is None:
-            raise GameNotInProvider(self.name, platform_name, game_name)
-
-        ret = GameInfo.from_parameters(
-            default_language="zh_CN",
-            names=self._toNames(data),
-            release_year=ret.get("releaseYear"),
-            files=self._toFiles(data, common.cache_dir)
-        )
-        return ret
-
-    def _parseGamesJson(self, cacheDir):
-        jsonData = None
-        with open(os.path.join(cacheDir, "repo", "game.json"), "r") as f:
-            jsonData = json.load(f)["games"]
-        return jsonData
-
-    def _toFiles(self, oneGameData, cacheDir):
-        ret = {}
-        ret[GameFileInfo.StandardType.COVER] = {
-            GameFileInfo.StandardProperty.NAME: oneGameData["coverFilename"],
-            GameFileInfo.StandardProperty.URL: "file://%s/%s/%s" % (os.path.join(cacheDir, "repo", "img"), oneGameData["identifier"], oneGameData["coverFilename"]),
-        }
-        ret[GameFileInfo.StandardType.MAIN_GAME_DATA] = {
-            GameFileInfo.StandardProperty.NAME: "%s.zip" % (oneGameData["identifier"]),
-            GameFileInfo.StandardProperty.URL: "mirror://dos-bin/%s.zip" % (oneGameData["identifier"]),
-            GameFileInfo.StandardProperty.SIZE: oneGameData["filesize"],
-            GameFileInfo.StandardProperty.HASH_SHA256: oneGameData["sha256"],
-        }
-        return ret
+        with tempfile.NamedTemporaryFile(delete_on_close=False) as tmpf:
+            tmpf.write(b'')
+            tmpf.close()
+            with tempfile.TemporaryDirectory() as mntDir:
+                subprocess.check_call(["httpdirfs", "--config", tmpf.name, url, mntDir])
+                try:
+                    yield mntDir
+                finally:
+                    subprocess.check_call(["umount", mntDir])

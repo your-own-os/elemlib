@@ -82,6 +82,17 @@ class Util:
             os.rmdir(path)
 
     @staticmethod
+    def forceMakeEmptyDir(path):
+        if not os.path.exists(path):
+            os.mkdir(path)
+        elif os.path.islink(path) or not os.path.isdir(path):
+            Util.forceDelete(path)
+            os.mkdir(path)
+        else:
+            for fn in os.listdir(path):
+                Util.forceDelete(os.path.join(path, fn))
+
+    @staticmethod
     def splitToTuple(s, d, count):
         ret = s.split(d)
         assert len(ret) == count
