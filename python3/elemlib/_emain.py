@@ -74,12 +74,27 @@ class Library:
     def sync(self, etype):
         self._ensureDbConn(etype)
 
+        c = self._dbConnDict[etype].cursor()
         for obj in self._dataSrcDict.values():
-            if etype in obj.supported_etypes:
-                dt = obj.retrieve_sync_data_last_update_time()
-                if dt > self.__readSyncDataLastUpdateTime(etype, obj.name):
-                    obj.download_sync_data(etype, self._dbConnDict[etype])
-                    self.__writeSyncDataLastUpdateTime(etype, obj.name, dt)
+            if etype not in obj.supported_etypes:
+                continue
+            dt = obj.retrieve_sync_data_last_update_time(etype)
+            try:
+                c.execute("BEGIN TRANSACTION")
+                if Handy.dbReadSyncDataLastUpdateTime(c, "sys", obj.name) >= dt:
+                    Handy.dbDeleteSyncData(c, "main", obj.name)
+                    c.execute("COMMIT")
+                    continue
+                if Handy.dbReadSyncDataLastUpdateTime(c, "main", obj.name) >= dt:
+                    c.execute("COMMIT")
+                    continue
+                Handy.dbDeleteSyncData(c, "main", obj.name)
+                obj.download_sync_data(etype, c)
+                c.dbWriteSyncDataLastUpdateTime(c, "main", obj.name, dt)
+                c.execute("COMMIT")
+            except BaseException:
+                c.execute("ROLLBACK")
+                raise
 
     def has_element(self, etype, edatabase, eindex, cache_constraint=None):
         self._ensureDbConn(etype)
@@ -189,7 +204,6 @@ class Library:
                     eindex TEXT NOT NULL,
                     pname TEXT NOT NULL,
                     version TEXT NOT NULL,
-                    is_void BOOL NOT NULL,
                     embed_parts TEXT NOT NULL DEFAULT "",
                     from_datasrc TEXT NOT NULL,
                     PRIMARY KEY (edatabase, eindex, pname, from_datasrc)

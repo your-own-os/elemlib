@@ -143,12 +143,12 @@ class ElementPart:
 class ElementPartBackendBase(abc.ABC):
 
     @abc.abstractmethod
-    def get_current_version(self):
+    def get_current_version(self, element_part):
         # returns None means this part is not cached be this datasrc
         assert False
 
     @abc.abstractmethod
-    def download_content(self, etype, edatabase, eindex, pname, element_dir):
+    def download_content(self, element_part):
         pass
 
 
@@ -202,11 +202,11 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def download_sync_data(self, etype, db_connection):
+    def download_sync_data(self, etype, db_cursor):
         pass
 
     @abc.abstractmethod
-    def download_element_part(self, etype, edatabase, eindex, pname, element_dir):
+    def get_element_part_backend(self, etype, edatabase, eindex, pname):
         pass
 
 

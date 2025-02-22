@@ -58,33 +58,33 @@ class DataSource(DataSourceBase):
     def retrieve_sync_data_last_update_time(self):
         return datetime.min
 
-    def download_sync_data(self, etype, db_connection):
+    def download_sync_data(self, etype, db_cursor):
         assert etype == "game"
 
-        c = db_connection.cursor()
-        bSync = True
-        lastUpdateTime = self._retrieveSyncDataLastUpdateTime()
+        infoList = []
+        if True:
+            url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
+            with Util.mountHttpDir(url, parentDir=self._tmpDir) as mntDir:
+                for fn in os.listdir(mntDir):
+                    with TempChdir(os.path.join(mntDir, fn)):
+                        jsonData = json.loads(pathlib.Path("game.json").read_text())
+                        info = {
+                            "edatabase": "chinese-dos-games",
+                            "eindex": fn,
+                            "pname": "main",
+                            "embed_parts": "",
+                            "from_datasrc": self.name,
+                        }
+                        if fn in _idMap.reverse:
+                            info["edatabase"], info["eindex"] = _idMap.reverse[fn].split("/")
+                        infoList.append(info)
 
-        localLastUpdateTime = Handy.dbReadSyncDataLastUpdateTime(c, "sys", self.name)
-        if localLastUpdateTime is not None and localLastUpdateTime >= lastUpdateTime:
-            bSync = False
-
-        if bSync:
-            # FIXME
-            pass
-
-        sql = '''
-            BEGIN TRANSACTION;
-            DELETE FROM main.element_part WHERE from_datasrc = %s;
-            DELETE FROM main.datasrc WHERE name = %s;
-        ''' % (self.name, self.name)
-        if bSync:
-            pass
-        sql += '''
-            COMMIT;
-        '''
-
-        c.executescript(sql, (self.name, self.name, ))
+        sql = ""
+        for info in infoList:
+            sql += '''
+                INSERT INTO main.element_part (edatabase, eindex, pname, version, embed_parts, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
+            ''' % (info["edatabase"], info["eindex"], info["pname"], "0", info["embed_parts"], self.name)
+        db_cursor.executescript(sql)
 
     def download_element_part(self, etype, edatabase, eindex, pname, element_dir):
         assert etype == "game"
@@ -95,25 +95,23 @@ class DataSource(DataSourceBase):
 
 class ElementPartBackend(ElementPartBackendBase):
 
-    def __init__(self, element_part):
-        self._part = element_part
-
-    def get_current_version(self):
+    def get_current_version(self, element_part):
         return "0"
 
-    def download_content(self):
+    def download_content(self, element_part):
         gameName = None
         if True:
-            eid = self._part._elem.edatabase + "/" + self._part._elem.eindex
+            eid = element_part._elem.edatabase + "/" + element_part._elem.eindex
             if eid in _idMap:
                 gameName = _idMap[eid]
             else:
-                assert self._part._elem.edatabase == "chinese-dos-games"
-                gameName = self._part._elem.eindex
+                assert element_part._elem.edatabase == "chinese-dos-games"
+                gameName = element_part._elem.eindex
 
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
 
-        tmpDir = os.path.join(self._part._elem.get_local_dir(), ".download")
+        # use tmpDir to make sure the download operation is atomic
+        tmpDir = os.path.join(element_part._elem.get_local_dir(), ".download")
         Util.forceMakeEmptyDir(tmpDir)
 
         jsonFile = os.path.join(tmpDir, "game.json")
@@ -127,27 +125,18 @@ class ElementPartBackend(ElementPartBackendBase):
         gameFile = os.path.join(tmpDir, gameName + ".zip")
         subprocess.check_call(["wget", "-q", "-O", coverFile, os.path.join(url, os.path.basename(gameFile))])
 
+        dstJsonFile = os.path.join(element_part._elem.get_local_dir(), "game.json")
+        shutil.move(jsonFile, dstJsonFile)
+
+        dstCoverFile = os.path.join(element_part._elem.get_local_dir(), jsonData["coverFilename"])
+        shutil.move(coverFile, dstCoverFile)
+
+        dstGameFile = os.path.join(element_part._elem.get_local_dir(), gameName + ".zip")
+        shutil.move(gameFile, dstGameFile)
+
+        os.rmdir(tmpDir)
+
 
 _idMap = bidict({
     "igdb/richman-3": "大富翁3",
 })
-
-
-
-
-
-    @contextlib.contextmanager
-    @staticmethod
-    def mountHttpDir(url):
-        if url.startswith("mirror://"):
-            url = mrget.target_urls(url)[0]
-
-        with tempfile.NamedTemporaryFile(delete_on_close=False) as tmpf:
-            tmpf.write(b'')
-            tmpf.close()
-            with tempfile.TemporaryDirectory() as mntDir:
-                subprocess.check_call(["httpdirfs", "--config", tmpf.name, url, mntDir])
-                try:
-                    yield mntDir
-                finally:
-                    subprocess.check_call(["umount", mntDir])

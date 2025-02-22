@@ -121,3 +121,14 @@ class Handy:
             return datetime.fromtimestamp(row['last_update_time'])
         else:
             return None
+
+    @staticmethod
+    def dbWriteSyncDataLastUpdateTime(c, schema, datasrc, value):
+        c.execute("UPSERT INTO %s.datasrc (name, last_update_time) VALUES (?, ?)" % (schema), (datasrc, value.timestamp(), ))
+
+    @staticmethod
+    def dbDeleteSyncData(c, schema, datasrc, db_cursor):
+        c.executescript('''
+            DELETE FROM %s.element_part WHERE from_datasrc = %s;
+            DELETE FROM %s.datasrc WHERE name = %s;
+        ''' % (schema, datasrc, schema, datasrc))

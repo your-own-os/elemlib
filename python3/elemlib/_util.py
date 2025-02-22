@@ -24,6 +24,8 @@
 import os
 import re
 import shutil
+import tempfile
+import contextlib
 
 
 class Util:
@@ -115,6 +117,22 @@ class Util:
             f.write(item)
             f.write("\n")
 
+    @contextlib.contextmanager
+    @staticmethod
+    def mountHttpDir(url, parentDir=None):
+        if url.startswith("mirror://"):
+            url = mrget.target_urls(url)[0]
+
+        with tempfile.NamedTemporaryFile(dir=parentDir, delete_on_close=False) as tmpf:
+            tmpf.write(b'')
+            tmpf.close()
+            with tempfile.TemporaryDirectory(dir=parentDir) as mntDir:
+                subprocess.check_call(["httpdirfs", "--config", tmpf.name, url, mntDir])
+                try:
+                    yield mntDir
+                finally:
+                    subprocess.check_call(["umount", mntDir])
+
 
 class TempChdir:
 
@@ -127,3 +145,4 @@ class TempChdir:
 
     def __exit__(self, type, value, traceback):
         os.chdir(self.olddir)
+
