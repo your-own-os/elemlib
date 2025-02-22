@@ -129,6 +129,8 @@ class Handy:
     @staticmethod
     def dbDeleteSyncData(c, schema, datasrc, db_cursor):
         c.executescript('''
+            BEGIN TRANSACTION;
             DELETE FROM %s.element_part WHERE from_datasrc = %s;
             DELETE FROM %s.datasrc WHERE name = %s;
+            COMMIT;
         ''' % (schema, datasrc, schema, datasrc))

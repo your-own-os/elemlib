@@ -40,7 +40,7 @@ class DataSource(DataSourceBase):
 
     @property
     def description(self):
-        return ""
+        return "Chinese DOS games"
 
     @property
     def homepage(self):
@@ -61,36 +61,30 @@ class DataSource(DataSourceBase):
     def download_sync_data(self, etype, db_cursor):
         assert etype == "game"
 
-        infoList = []
-        if True:
-            url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
-            with Util.mountHttpDir(url, parentDir=self._tmpDir) as mntDir:
+        url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
+        with Util.mountHttpDir(url, parentDir=self._tmpDir) as mntDir:
+            db_cursor.execute("BEGIN TRANSACTION")
+            try:
+                Handy.dbDeleteSyncData(c, "main", obj.name)
                 for fn in os.listdir(mntDir):
-                    with TempChdir(os.path.join(mntDir, fn)):
-                        jsonData = json.loads(pathlib.Path("game.json").read_text())
-                        info = {
-                            "edatabase": "chinese-dos-games",
-                            "eindex": fn,
-                            "pname": "main",
-                            "embed_parts": "",
-                            "from_datasrc": self.name,
-                        }
-                        if fn in _idMap.reverse:
-                            info["edatabase"], info["eindex"] = _idMap.reverse[fn].split("/")
-                        infoList.append(info)
+                    jsonData = json.loads(pathlib.Path(os.path.join(mntDir, "game.json")).read_text())
+                    if fn in _idMap.reverse:
+                        edatabase, eindex = _idMap.reverse[fn]
+                    else:
+                        edatabase, eindex = "chinese-dos-games", fn
+                    db_cursor.execute('''
+                        INSERT INTO main.element_part (edatabase, eindex, pname, version, embed_parts, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
+                    ''' % (edatabase, eindex, "main", "0", "", self.name))
 
-        sql = ""
-        for info in infoList:
-            sql += '''
-                INSERT INTO main.element_part (edatabase, eindex, pname, version, embed_parts, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
-            ''' % (info["edatabase"], info["eindex"], info["pname"], "0", info["embed_parts"], self.name)
-        db_cursor.executescript(sql)
+                db_cursor.execute("COMMIT")
+            except BaseException:
+                db_cursor.execute("ROLLBACK")
+                raise
 
-    def download_element_part(self, etype, edatabase, eindex, pname, element_dir):
+    @functools.cache
+    def get_element_part_backend(self, etype, edatabase, eindex, pname):
         assert etype == "game"
-
-    def _retrieveSyncDataLastUpdateTime(self):
-        return datetime.min
+        return ElementPartBackend()
 
 
 class ElementPartBackend(ElementPartBackendBase):
@@ -101,10 +95,8 @@ class ElementPartBackend(ElementPartBackendBase):
     def download_content(self, element_part):
         gameName = None
         if True:
-            eid = element_part._elem.edatabase + "/" + element_part._elem.eindex
-            if eid in _idMap:
-                gameName = _idMap[eid]
-            else:
+            gameName = _idMap.get((element_part._elem.edatabase, element_part._elem.eindex), None)
+            if gameName is None:
                 assert element_part._elem.edatabase == "chinese-dos-games"
                 gameName = element_part._elem.eindex
 
@@ -138,5 +130,5 @@ class ElementPartBackend(ElementPartBackendBase):
 
 
 _idMap = bidict({
-    "igdb/richman-3": "大富翁3",
+    ("igdb", "richman-3"): "大富翁3",
 })

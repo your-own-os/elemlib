@@ -32,6 +32,9 @@ from .._ebase import DataSourceBase
 
 class DataSource(DataSourceBase):
 
+    def __init__(self, tmp_dir):
+        self._tmpDir = tmp_dir
+
     @property
     def name(self):
         return "librungame-repacks"
@@ -59,22 +62,74 @@ class DataSource(DataSourceBase):
     def download_sync_data(self, etype, db_connection):
         assert etype == "game"
 
-        ret = {}
+        url = mrget.target_urls("mirror://librungame-repacks", protocols=["http", "https"], max_count=3)[0]
+        with Util.mountHttpDir(url, parentDir=self._tmpDir) as mntDir:
+            db_cursor.execute("BEGIN TRANSACTION")
+            try:
+                Handy.dbDeleteSyncData(c, "main", obj.name)
+                for fn in os.listdir(mntDir):
+                    jsonData = json.loads(pathlib.Path(os.path.join(mntDir, "game.json")).read_text())
+                    if fn in _idMap.reverse:
+                        edatabase, eindex = _idMap.reverse[fn]
+                    else:
+                        edatabase, eindex = "chinese-dos-games", fn
+                    db_cursor.execute('''
+                        INSERT INTO main.element_part (edatabase, eindex, pname, version, embed_parts, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
+                    ''' % (edatabase, eindex, "main", "0", "", self.name))
 
-        def __proc(line):
-            ret[line.split()[-1]] = None
+                db_cursor.execute("COMMIT")
+            except BaseException:
+                db_cursor.execute("ROLLBACK")
+                raise
 
-        urlList = mrget.target_urls("mirror://librungame-repacks", protocols=["ftp"], max_count=2)
-        parsedUrl = urllib.parse.urlparse(urlList[0])
-        ftp = ftplib.FTP(parsedUrl.hostname, parsedUrl.port)
-        try:
-            ftp.login()
-            ftp.cwd(parsedUrl.path)
-            ftp.retrlines('LIST', __proc)
-        finally:
-            ftp.quit()
-
-    def download_element_part(self, etype, edatabase, eindex, pname, element_dir):
-        pass
+    @functools.cache
+    def get_element_part_backend(self, etype, edatabase, eindex, pname):
+        assert etype == "game"
+        return ElementPartBackend()
 
 
+class ElementPartBackend(ElementPartBackendBase):
+
+    def get_current_version(self, element_part):
+        return "0"
+
+    def download_content(self, element_part):
+        gameName = _idMap[(element_part._elem.edatabase, element_part._elem.eindex)]
+
+        url = mrget.target_urls("mirror://librungame-repacks", protocols=["http", "https"], max_count=3)[0]
+
+        # use tmpDir to make sure the download operation is atomic
+        tmpDir = os.path.join(element_part._elem.get_local_dir(), ".download")
+        Util.forceMakeEmptyDir(tmpDir)
+
+        gameFile = os.path.join(tmpDir, gameName + ".7z")
+        subprocess.check_call(["wget", "-q", "-O", gameFile, os.path.join(url, os.path.basename(gameFile))])
+
+        dstGameFile = os.path.join(element_part._elem.get_local_dir(), gameName + ".7z")
+        shutil.move(gameFile, dstGameFile)
+
+        os.rmdir(tmpDir)
+
+
+_idMap = bidict({
+    ("igdb", "ah-64-apache-air-assault")         : "ah-64-apache-air-assault",
+    ("igdb", "beach-head-2002")                  : "beachhead2002",
+    ("igdb", "call-of-duty")                     : "call-of-duty",
+    ("igdb", "call-of-duty-2")                   : "call-of-duty2",
+    ("igdb", "dcs-world")                        : "dcs-world",
+    ("igdb", "grand-theft-auto-iii")             : "gta3",
+    ("igdb", "grand-theft-auto-san-andreas")     : "gta3-san-andreas",
+    ("igdb", "grand-theft-auto-vice-city")       : "gta3-vice-city",
+    ("igdb", "the-need-for-speed")               : "need-for-speed",
+    ("igdb", "need-for-speed-ii")                : "need-for-speed2",
+    ("igdb", "need-for-speed-iii-hot-pursuit")   : "need-for-speed3",
+    ("igdb", "need-for-speed-high-stakes")       : "need-for-speed4",
+    ("igdb", "need-for-speed-porsche-unleashed") : "need-for-speed5",
+    ("igdb", "need-for-speed-hot-pursuit-2")     : "need-for-speed6",
+    ("igdb", "need-for-speed-underground-2")     : "need-for-speed8",
+    ("igdb", "need-for-speed-most-wanted")       : "need-for-speed9",
+    ("igdb", "need-for-speed-carbon")            : "need-for-speed10",
+    ("igdb", "neighbours-from-hell--1")          : "neighbours-from-hell",
+    ("igdb", "plants-vs-zombies-goty-edition")   : "plants-vs-zombies",             # there's a plants-vs-zombies in igdb
+    ("igdb", "starcraft")                        : "starcraft",
+})

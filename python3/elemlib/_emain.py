@@ -79,8 +79,8 @@ class Library:
             if etype not in obj.supported_etypes:
                 continue
             dt = obj.retrieve_sync_data_last_update_time(etype)
+            c.execute("BEGIN TRANSACTION")
             try:
-                c.execute("BEGIN TRANSACTION")
                 if Handy.dbReadSyncDataLastUpdateTime(c, "sys", obj.name) >= dt:
                     Handy.dbDeleteSyncData(c, "main", obj.name)
                     c.execute("COMMIT")
@@ -88,7 +88,6 @@ class Library:
                 if Handy.dbReadSyncDataLastUpdateTime(c, "main", obj.name) >= dt:
                     c.execute("COMMIT")
                     continue
-                Handy.dbDeleteSyncData(c, "main", obj.name)
                 obj.download_sync_data(etype, c)
                 c.dbWriteSyncDataLastUpdateTime(c, "main", obj.name, dt)
                 c.execute("COMMIT")
