@@ -62,6 +62,9 @@ class Library:
         del self._dbConnDict
         del self._dataSrcDict
         del self._tmpDir
+        del self._elementUsage
+        del self._bReadOnly
+        del self._libType
 
     def is_sync_needed(self, etype):
         self._ensureDbConn(etype)
@@ -103,7 +106,7 @@ class Library:
 
         c = self._dbConnDict[etype].cursor()
         c.execute('''
-            SELECT p.edatabase, p.index
+            SELECT p.edatabase, p.eindex
                 FROM tmp.element_part AS p, tmp.datasrc AS d
                 WHERE p.from_datasrc = d.name AND p.db = d.db AND p.edatabase = ? AND p.eindex = ?
         ''', (edatabase, eindex, ))
@@ -130,8 +133,6 @@ class Library:
         ret = []
         for ed, ei in self._iterateSyncDataElements(etype):
             if not fnmatch.fnmatch(ed, edatabase) or not fnmatch.fnmatch(ei, eindex):
-                continue
-            if not self._iterateNeededParts(etype, ed, ei, element_usage):
                 continue
             e = Element(self, etype, ed, ei)
             if element_usage is None or e.is_cached(element_usage):
