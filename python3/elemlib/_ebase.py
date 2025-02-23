@@ -70,10 +70,10 @@ class Element:
         assert self.has_part(pname)
         return ElementPart(self, pname)
 
-    def is_cached(self, cache_constraint):
+    def is_cached(self, element_usage):
         assert False
 
-    def cache_update(self, cache_constraint):
+    def cache_update(self, element_usage):
         assert False
 
     def cache_purge(self):
@@ -95,27 +95,6 @@ class ElementPart:
     def pname(self):
         return self._pname
 
-    def is_update_needed(self):
-        if self._backend.is_update_needed():
-            return True
-        if self.get_latest_version() > self.get_current_version():
-            return True
-        return False
-
-    def get_current_version(self):
-        # None means this part is not cached
-        return self._backend.get_current_version()
-
-    @functools.cache
-    def get_latest_version(self):
-        c = self._elem._library._dbConnDict[self._elem._etype].cursor()
-        c.execute('''
-            SELECT p.version
-                FROM tmp.element_part AS p, tmp.datasrc AS d
-                WHERE (p.from_datasrc = d.name AND p.db = d.db) AND e.edatabase = ? AND e.eindex = ? AND p.pname = ?
-        ''', (self._elem._edatabase, self._elem._eindex, self._pname, ))
-        return max([x["vesion"] for x in c.fetchall()], key=Handy.compareVerion)
-
     @functools.cache
     def is_void_part(self):
         c = self._elem._library._dbConnDict[self._elem._etype].cursor()
@@ -136,6 +115,30 @@ class ElementPart:
         ''', (self._elem._edatabase, self._elem._eindex, self._pname, self._backend.get_from_datasrc()))
         return c.fetchone()["embed_parts"].split(",")
 
+    def get_url(self, hints=None):
+        return self._backend.get_url(hints)
+
+    def get_current_version(self):
+        # None means this part is not cached
+        return self._backend.get_current_version()
+
+    def is_update_needed(self):
+        if self._backend.is_update_needed():
+            return True
+        if self.get_latest_version() > self.get_current_version():
+            return True
+        return False
+
+    @functools.cache
+    def get_latest_version(self):
+        c = self._elem._library._dbConnDict[self._elem._etype].cursor()
+        c.execute('''
+            SELECT p.version
+                FROM tmp.element_part AS p, tmp.datasrc AS d
+                WHERE (p.from_datasrc = d.name AND p.db = d.db) AND e.edatabase = ? AND e.eindex = ? AND p.pname = ?
+        ''', (self._elem._edatabase, self._elem._eindex, self._pname, ))
+        return max([x["vesion"] for x in c.fetchall()], key=Handy.compareVerion)
+
     @functools.cache
     def _fromDatasrcList(self):
         c = self._elem._library._dbConnDict[self._elem._etype].cursor()
@@ -146,6 +149,12 @@ class ElementPart:
         ''', (self._elem._edatabase, self._elem._eindex, self._pname, ))
         return [x["from_datasrc"] for x in c.fetchall()]
 
+
+class ElementUsage:
+
+    def __init__(self):
+        self.languages = ["*"]
+        
 
 class ElementTypeSpecBase(abc.ABC):
 
@@ -227,13 +236,3 @@ class ElementPartBackendBase(abc.ABC):
     @abc.abstractmethod
     def download(self, element_part):
         pass
-
-
-class CacheConstraint:
-
-    def __init__(self, parts):
-        self._parts = parts
-
-    @property
-    def needed_parts(self):
-        return self._parts

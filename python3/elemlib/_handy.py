@@ -110,8 +110,16 @@ class Handy:
         return 0
 
     @staticmethod
-    def getDataSourceObj(datasrc):
-        exec("from .edatasrc.%s import DataSource" % (datasrc))
+    def elementUsageMerge(obj1, obj2):
+        if obj1 is None:
+            return obj2
+
+        if obj2 is None:
+            return obj1
+        
+        ret = obj1.copy()
+        # merge obj2 to ret
+        return ret
 
     @staticmethod
     def dbReadSyncDataLastUpdateTime(c, schema, datasrc):

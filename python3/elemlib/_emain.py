@@ -37,9 +37,10 @@ from ._ebase import Element, ElementPartBase
 
 class Library:
 
-    def __init__(self, system_library_or_user_library=False, read_only=False, tmp_dir=None):
+    def __init__(self, system_library_or_user_library=False, read_only=False, element_usage=None, tmp_dir=None):
         self._libType = system_library_or_user_library
         self._bReadOnly = read_only
+        self._elementUsage = element_usage
         self._tmpDir = tmp_dir if tmp_dir is not None else tempfile.mkdtemp()
 
         # self._dataSrcDict
@@ -67,7 +68,8 @@ class Library:
 
         for obj in self._dataSrcDict.values():
             if etype in obj.supported_etypes:
-                if obj.retrieve_sync_data_last_update_time() > self.__readSyncDataLastUpdateTime(etype, obj.name):
+                localLastUpdateTime = Handy.dbReadSyncDataLastUpdateTime(self._dbConnDict[etype].cursor(), "tmp", obj.name)
+                if localLastUpdateTime is None or obj.retrieve_sync_data_last_update_time() > localLastUpdateTime:
                     return True
         return False
 
@@ -76,26 +78,27 @@ class Library:
 
         c = self._dbConnDict[etype].cursor()
         for obj in self._dataSrcDict.values():
-            if etype not in obj.supported_etypes:
-                continue
-            dt = obj.retrieve_sync_data_last_update_time(etype)
-            c.execute("BEGIN TRANSACTION")
-            try:
-                if Handy.dbReadSyncDataLastUpdateTime(c, "sys", obj.name) >= dt:
-                    Handy.dbDeleteSyncData(c, "main", obj.name)
+            if etype in obj.supported_etypes:
+                dt = obj.retrieve_sync_data_last_update_time(etype)
+                c.execute("BEGIN TRANSACTION")
+                try:
+                    dt2 = Handy.dbReadSyncDataLastUpdateTime(c, "sys", obj.name)
+                    if dt2 is not None and dt2 >= dt:
+                        Handy.dbDeleteSyncData(c, "main", obj.name)
+                        c.execute("COMMIT")
+                        continue
+                    dt2 = Handy.dbReadSyncDataLastUpdateTime(c, "main", obj.name)
+                    if dt2 is not None and dt2 >= dt:
+                        c.execute("COMMIT")
+                        continue
+                    obj.download_sync_data(etype, c)
+                    c.dbWriteSyncDataLastUpdateTime(c, "main", obj.name, dt)
                     c.execute("COMMIT")
-                    continue
-                if Handy.dbReadSyncDataLastUpdateTime(c, "main", obj.name) >= dt:
-                    c.execute("COMMIT")
-                    continue
-                obj.download_sync_data(etype, c)
-                c.dbWriteSyncDataLastUpdateTime(c, "main", obj.name, dt)
-                c.execute("COMMIT")
-            except BaseException:
-                c.execute("ROLLBACK")
-                raise
+                except BaseException:
+                    c.execute("ROLLBACK")
+                    raise
 
-    def has_element(self, etype, edatabase, eindex, cache_constraint=None):
+    def has_element(self, etype, edatabase, eindex, element_usage=None):
         self._ensureDbConn(etype)
 
         c = self._dbConnDict[etype].cursor()
@@ -107,48 +110,55 @@ class Library:
         if c.fetchone() is None:
             return False
 
-        if cache_constraint is not None:
+        element_usage = Handy.elementUsageMerge(self._elementUsage, element_usage)
+        if element_usage is not None:
             e = Element(self, etype, edatabase, eindex)
-            if not e.is_cached(cache_constraint):
+            if not e.is_cached(element_usage):
                 return False
 
         return True
 
-    def get_element(self, etype, edatabase, eindex, cache_constraint=None):
-        assert self.has_element(etype, edatabase, eindex, cache_constraint)
+    def get_element(self, etype, edatabase, eindex, element_usage=None):
+        assert self.has_element(etype, edatabase, eindex, element_usage)
         return Element(self, etype, edatabase, eindex)
 
-    def get_elements(self, etype, edatabase, eindex, cache_constraint=None):
+    def get_elements(self, etype, edatabase, eindex, element_usage=None):
         self._ensureDbConn(etype)
+
+        element_usage = Handy.elementUsageMerge(self._elementUsage, element_usage)
 
         ret = []
         for ed, ei in self._iterateSyncDataElements(etype):
             if not fnmatch.fnmatch(ed, edatabase) or not fnmatch.fnmatch(ei, eindex):
                 continue
-            if not self._iterateNeededParts(etype, ed, ei, cache_constraint):
+            if not self._iterateNeededParts(etype, ed, ei, element_usage):
                 continue
             e = Element(self, etype, ed, ei)
-            if cache_constraint is None or e.is_cached(cache_constraint):
+            if element_usage is None or e.is_cached(element_usage):
                 ret.append(e)
         return ret
 
     def clean(self):
-        # clear old sync files in every etype in my directory
-        for etype in Handy.getAllElementTypes():
-            for p in self._paths[:-1]:
-                tConn = self._ensureDbConn(p, etype)
-                if tConn is None:
+        if not self._libType:
+            # delete old sync data in user directory
+            for etype in Handy.getAllElementTypes():
+                if not os.path.exists(os.path.join(Handy.USER_DIR, etype, ".sync-data")):
+                    # database file does not exist, no clean is needed
                     continue
-                try:
-                    if etype not in self._dbConnDict:
-                        mConn = self._ensureDbConn(self._paths[-1], etype, False)
-                        if mConn is None:
-                            continue
-                        self._dbConnDict[etype] = mConn
-                    if self.__readSyncDataLastUpdateTime(self._dbConnDict[etype]) <= self.__readSyncDataLastUpdateTime(tConn):
-                        self._deleteDb(etype)
-                finally:
-                    tConn.close()
+                self._ensureDbConn(etype)
+                c = self._dbConnDict[etype].cursor()
+                for obj in self._dataSrcDict.values():
+                    if etype in obj.supported_etypes:
+                        dt = obj.retrieve_sync_data_last_update_time(etype)
+                        dt2 = Handy.dbReadSyncDataLastUpdateTime(c, "sys", obj.name)
+                        if dt2 is not None and dt2 >= dt:
+                            c.execute("BEGIN TRANSACTION")
+                            try:
+                                Handy.dbDeleteSyncData(c, "main", obj.name)
+                                c.execute("COMMIT")
+                            except BaseException:
+                                c.execute("ROLLBACK")
+                                raise
 
     def __enter__(self):
         return self
@@ -282,21 +292,11 @@ class Library:
             yield (row['edatabase'], row['eindex'])
             row = c.fetchone()
 
-    def _iterateNeededParts(self, etype, edatabase, eindex, cache_constraint):
-        if cache_constraint is None:
+    def _iterateNeededParts(self, etype, edatabase, eindex, element_usage):
+        if element_usage is None:
             return True
         # FIXME
         return False
-
-    def __readSyncDataLastUpdateTime(self, etype, datasrc):
-        c = self._dbConnDict[etype].cursor()
-        ret = Handy.dbReadSyncDataLastUpdateTime(c, "tmp", datasrc)
-        if ret is None:
-            return datetime.min
-
-    def __writeSyncDataLastUpdateTime(self, etype, datasrc, value):
-        c = self._dbConnDict[etype].cursor()
-        c.execute("UPSERT INTO main.datasrc (datasrc, last_update_time) VALUES (?, ?)", (datasrc, value.timestamp(), ))
 
 
 class DefaultCachedElementBackend(CachedElementBackendBase):
