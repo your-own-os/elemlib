@@ -71,13 +71,9 @@ class SyncDataBackend(SyncDataBackendBase):
         self._datasrc = datasrc
 
     def retrieve_last_update_time(self, etype):
-        assert etype == "game"
-
         return datetime.min
 
     def download(self, etype, db_cursor):
-        assert etype == "game"
-
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
         with Util.mountHttpDir(url, parentDir=self._datasrc._tmpDir) as mntDir:
             db_cursor.execute("BEGIN TRANSACTION")
