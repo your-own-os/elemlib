@@ -95,6 +95,13 @@ class ElementPart:
     def pname(self):
         return self._pname
 
+    def is_update_needed(self):
+        if self._backend.is_update_needed():
+            return True
+        if self.get_latest_version() > self.get_current_version():
+            return True
+        return False
+
     def get_current_version(self):
         # None means this part is not cached
         return self._backend.get_current_version()
@@ -138,18 +145,6 @@ class ElementPart:
                 WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.edatabase = ? AND p.eindex = ? AND p.pname = ?
         ''', (self._elem._edatabase, self._elem._eindex, self._pname, ))
         return [x["from_datasrc"] for x in c.fetchall()]
-
-
-class ElementPartBackendBase(abc.ABC):
-
-    @abc.abstractmethod
-    def get_current_version(self, element_part):
-        # returns None means this part is not cached be this datasrc
-        assert False
-
-    @abc.abstractmethod
-    def download_content(self, element_part):
-        pass
 
 
 class ElementTypeSpecBase(abc.ABC):
@@ -198,15 +193,39 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def retrieve_sync_data_last_update_time(self, etype):
-        pass
-
-    @abc.abstractmethod
-    def download_sync_data(self, etype, db_cursor):
+    def get_sync_data_backend(self, etype):
         pass
 
     @abc.abstractmethod
     def get_element_part_backend(self, etype, edatabase, eindex, pname):
+        pass
+
+
+class SyncDataBackendBase(abc.ABC):
+
+    @abc.abstractmethod
+    def retrieve_last_update_time(self, etype):
+        pass
+
+    @abc.abstractmethod
+    def download(self, etype, db_cursor):
+        pass
+
+
+class ElementPartBackendBase(abc.ABC):
+
+    @abc.abstractmethod
+    def get_current_version(self, element_part):
+        # returns None means this part is not cached be this datasrc
+        pass
+
+    @abc.abstractmethod
+    def is_update_needed(self, element_part):
+        # some times, update is needed even part version is unchanged
+        pass
+
+    @abc.abstractmethod
+    def download(self, element_part):
         pass
 
 

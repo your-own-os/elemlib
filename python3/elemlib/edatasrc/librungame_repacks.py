@@ -59,28 +59,15 @@ class DataSource(DataSourceBase):
     def retrieve_sync_data_last_update_time(self):
         return datetime.min
 
-    def download_sync_data(self, etype, db_connection):
+    @functools.cache
+    def get_sync_data_backend(self, etype):
         assert etype == "game"
+        return SyncDataBackend(self)
 
-        url = mrget.target_urls("mirror://librungame-repacks", protocols=["http", "https"], max_count=3)[0]
-        with Util.mountHttpDir(url, parentDir=self._tmpDir) as mntDir:
-            db_cursor.execute("BEGIN TRANSACTION")
-            try:
-                Handy.dbDeleteSyncData(c, "main", obj.name)
-                for fn in os.listdir(mntDir):
-                    jsonData = json.loads(pathlib.Path(os.path.join(mntDir, "game.json")).read_text())
-                    if fn in _idMap.reverse:
-                        edatabase, eindex = _idMap.reverse[fn]
-                    else:
-                        edatabase, eindex = "chinese-dos-games", fn
-                    db_cursor.execute('''
-                        INSERT INTO main.element_part (edatabase, eindex, pname, version, embed_parts, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
-                    ''' % (edatabase, eindex, "main", "0", "", self.name))
-
-                db_cursor.execute("COMMIT")
-            except BaseException:
-                db_cursor.execute("ROLLBACK")
-                raise
+    @functools.cache
+    def get_element_part_backend(self, etype, edatabase, eindex, pname):
+        assert etype == "game"
+        return ElementPartBackend()
 
     @functools.cache
     def get_element_part_backend(self, etype, edatabase, eindex, pname):
@@ -88,12 +75,45 @@ class DataSource(DataSourceBase):
         return ElementPartBackend()
 
 
+class SyncDataBackend(SyncDataBackendBase):
+
+    def __init__(self, datasrc):
+        self._datasrc = datasrc
+
+    def retrieve_last_update_time(self, etype):
+        assert etype == "game"
+
+        return datetime.min
+
+    def download(self, etype, db_cursor):
+        assert etype == "game"
+
+        url = mrget.target_urls("mirror://librungame-repacks", protocols=["http", "https"], max_count=3)[0]
+        with Util.mountHttpDir(url, parentDir=self._datasrc._tmpDir) as mntDir:
+            db_cursor.execute("BEGIN TRANSACTION")
+            try:
+                Handy.dbDeleteSyncData(c, "main", obj.name)
+                for fn in os.listdir(mntDir):
+                    edatabase, eindex = _idMap.reverse[fn]
+                    db_cursor.execute('''
+                        INSERT INTO main.element_part (edatabase, eindex, pname, version, embed_parts, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
+                    ''' % (edatabase, eindex, "main", "0", "", self._datasrc.name))
+
+                db_cursor.execute("COMMIT")
+            except BaseException:
+                db_cursor.execute("ROLLBACK")
+                raise
+
+
 class ElementPartBackend(ElementPartBackendBase):
 
     def get_current_version(self, element_part):
         return "0"
 
-    def download_content(self, element_part):
+    def is_update_needed(self, element_part):
+        return False
+
+    def download(self, element_part):
         gameName = _idMap[(element_part._elem.edatabase, element_part._elem.eindex)]
 
         url = mrget.target_urls("mirror://librungame-repacks", protocols=["http", "https"], max_count=3)[0]
@@ -103,7 +123,7 @@ class ElementPartBackend(ElementPartBackendBase):
         Util.forceMakeEmptyDir(tmpDir)
 
         gameFile = os.path.join(tmpDir, gameName + ".7z")
-        subprocess.check_call(["wget", "-q", "-O", gameFile, os.path.join(url, os.path.basename(gameFile))])
+        subprocess.check_call(["wget", "-q", "-O", gameFile, os.path.join(url, gameName, gamename + ".7z")])
 
         dstGameFile = os.path.join(element_part._elem.get_local_dir(), gameName + ".7z")
         shutil.move(gameFile, dstGameFile)

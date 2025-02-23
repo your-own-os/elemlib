@@ -26,7 +26,7 @@ import json
 import bidict
 from datetime import datetime
 from .._handy import Handy
-from .._ebase import DataSourceBase, ElementPartBackendBase
+from .._ebase import DataSourceBase, SyncDataBackendBase, ElementPartBackendBase
 
 
 class DataSource(DataSourceBase):
@@ -54,15 +54,32 @@ class DataSource(DataSourceBase):
     def supported_dir_types(self):
         return ["system", "user"]
 
-    @property
-    def retrieve_sync_data_last_update_time(self):
+    @functools.cache
+    def get_sync_data_backend(self, etype):
+        assert etype == "game"
+        return SyncDataBackend(self)
+
+    @functools.cache
+    def get_element_part_backend(self, etype, edatabase, eindex, pname):
+        assert etype == "game"
+        return ElementPartBackend()
+
+
+class SyncDataBackend(SyncDataBackendBase):
+
+    def __init__(self, datasrc):
+        self._datasrc = datasrc
+
+    def retrieve_last_update_time(self, etype):
+        assert etype == "game"
+
         return datetime.min
 
-    def download_sync_data(self, etype, db_cursor):
+    def download(self, etype, db_cursor):
         assert etype == "game"
 
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
-        with Util.mountHttpDir(url, parentDir=self._tmpDir) as mntDir:
+        with Util.mountHttpDir(url, parentDir=self._datasrc._tmpDir) as mntDir:
             db_cursor.execute("BEGIN TRANSACTION")
             try:
                 Handy.dbDeleteSyncData(c, "main", obj.name)
@@ -74,17 +91,12 @@ class DataSource(DataSourceBase):
                         edatabase, eindex = "chinese-dos-games", fn
                     db_cursor.execute('''
                         INSERT INTO main.element_part (edatabase, eindex, pname, version, embed_parts, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
-                    ''' % (edatabase, eindex, "main", "0", "", self.name))
+                    ''' % (edatabase, eindex, "main", "0", "", self._datasrc.name))
 
                 db_cursor.execute("COMMIT")
             except BaseException:
                 db_cursor.execute("ROLLBACK")
                 raise
-
-    @functools.cache
-    def get_element_part_backend(self, etype, edatabase, eindex, pname):
-        assert etype == "game"
-        return ElementPartBackend()
 
 
 class ElementPartBackend(ElementPartBackendBase):
@@ -92,7 +104,10 @@ class ElementPartBackend(ElementPartBackendBase):
     def get_current_version(self, element_part):
         return "0"
 
-    def download_content(self, element_part):
+    def is_update_needed(self, element_part):
+        return False
+
+    def download(self, element_part):
         gameName = None
         if True:
             gameName = _idMap.get((element_part._elem.edatabase, element_part._elem.eindex), None)
