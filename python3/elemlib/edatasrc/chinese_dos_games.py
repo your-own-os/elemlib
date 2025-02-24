@@ -25,8 +25,10 @@ import os
 import json
 import mrget
 import bidict
+import shutil
 import pathlib
 import functools
+import subprocess
 from datetime import datetime
 from .._util import Util
 from .._handy import Handy
@@ -95,7 +97,7 @@ class SyncDataBackend(SyncDataBackendBase):
                         edatabase, eindex = "chinese-dos-games", fn
                     db_cursor.execute('''
                         INSERT INTO main.element_part (edatabase, eindex, pname, embed_parts, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
-                    ''' % (edatabase, eindex, "main", "", self._datasrc.name))
+                    ''' % (edatabase, eindex, "main", "thumbnail", self._datasrc.name))
 
                 db_cursor.execute("COMMIT")
             except BaseException:
@@ -113,23 +115,25 @@ class ElementPartBackend(ElementPartBackendBase):
         return self._datasrc
 
     def match(self, element_part):
-        return True
+        assert element_part.pname in ["main", "thumbernail"]
+        gameName = _getGameName(element_part)
+        gameFullfn = os.path.join(element_part._elem.get_local_dir(), gameName + ".zip")
+        return os.path.exists(gameFullfn)
 
     def get_url(self, element_part):
-        # FIXME
-        return None
+        if element_part.pname == "main":
+            gameName = _getGameName(element_part)
+            url = os.path.join("mirror://chinese-dos-games", gameName, gameName + ".zip")
+            url = mrget.target_urls(url, protocols=["http", "https"], max_count=3)[0]
+            return url
+        else:
+            return None
 
     def is_update_needed(self, element_part):
-        return False
+        return not self.match(element_part)
 
     def update(self, element_part):
-        gameName = None
-        if True:
-            gameName = _idMap.get((element_part._elem.edatabase, element_part._elem.eindex), None)
-            if gameName is None:
-                assert element_part._elem.edatabase == "chinese-dos-games"
-                gameName = element_part._elem.eindex
-
+        gameName = _getGameName(element_part)
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
 
         # use tmpDir to make sure the update operation is atomic
@@ -162,3 +166,11 @@ class ElementPartBackend(ElementPartBackendBase):
 _idMap = bidict({
     ("igdb", "richman-3"): "大富翁3",
 })
+
+
+def _getGameName(element_part):
+    gameName = _idMap.get((element_part._elem.edatabase, element_part._elem.eindex), None)
+    if gameName is None:
+        assert element_part._elem.edatabase == "chinese-dos-games"
+        gameName = element_part._elem.eindex
+    return gameName

@@ -109,10 +109,21 @@ class ElementPartBackend(ElementPartBackendBase):
         return self._datasrc
 
     def match(self, element_part):
-        return True
+        gameName = _idMap[(element_part._elem.edatabase, element_part._elem.eindex)]
+        gameFullfn = os.path.join(element_part._elem.get_local_dir(), gameName + ".7z")
+        return os.path.exists(gameFullfn)
+
+    def get_url(self, element_part):
+        if element_part.pname == "main":
+            gameName = _idMap[(element_part._elem.edatabase, element_part._elem.eindex)]
+            url = os.path.join("mirror://chinese-dos-games", gameName, gameName + ".7z")
+            url = mrget.target_urls(url, protocols=["http", "https"], max_count=3)[0]
+            return url
+        else:
+            return None
 
     def is_update_needed(self, element_part):
-        return False
+        return not self.match(element_part)
 
     def update(self, element_part):
         gameName = _idMap[(element_part._elem.edatabase, element_part._elem.eindex)]
