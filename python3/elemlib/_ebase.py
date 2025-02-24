@@ -88,6 +88,9 @@ class Element:
     def is_usable(self, element_usage):
         assert False
 
+    def is_update_needed(self, element_usage):
+        assert False
+
     def update(self, element_usage):
         assert False
 
@@ -120,11 +123,14 @@ class ElementPart:
         ''', (self._elem._edatabase, self._elem._eindex, self._pname, self._backend.get_from_datasrc(self)))
         return c.fetchone()["embed_parts"].split(",")
 
-    def get_url(self, hints=None):
-        return self._backend.get_url(self, hints)
+    def get_url(self):
+        return self._backend.get_url(self)
 
-    def is_update_needed(self):
-        return self._backend.is_update_needed(self)
+    def is_usable(self, element_usage):
+        return self._backend.is_usable(self, element_usage)
+
+    def is_update_needed(self, element_usage):
+        return self._backend.is_update_needed(self, element_usage)
 
 
 class ElementUsage:
@@ -220,9 +226,13 @@ class ElementPartBackendBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def is_update_needed(self, element_part):
+    def is_usable(self, element_part, element_usage):
         pass
 
     @abc.abstractmethod
-    def update(self, element_part):
+    def is_update_needed(self, element_part, element_usage):
+        pass
+
+    @abc.abstractmethod
+    def update(self, element_part, element_usage):
         pass

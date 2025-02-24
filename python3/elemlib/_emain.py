@@ -82,7 +82,8 @@ class Library:
         c = self._dbConnDict[etype].cursor()
         for obj in self._dataSrcDict.values():
             if etype in obj.supported_etypes:
-                dt = obj.retrieve_sync_data_last_update_time(etype)
+                syncDataBackend = obj.get_sync_data_backend(etype)
+                dt = syncDataBackend.retrieve_last_update_time(etype)
                 c.execute("BEGIN TRANSACTION")
                 try:
                     dt2 = Handy.dbReadSyncDataLastUpdateTime(c, "sys", obj.name)
@@ -94,7 +95,7 @@ class Library:
                     if dt2 is not None and dt2 >= dt:
                         c.execute("COMMIT")
                         continue
-                    obj.download_sync_data(etype, c)
+                    syncDataBackend.update(etype, c)
                     c.dbWriteSyncDataLastUpdateTime(c, "main", obj.name, dt)
                     c.execute("COMMIT")
                 except BaseException:

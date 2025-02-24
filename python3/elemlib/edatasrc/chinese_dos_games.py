@@ -129,10 +129,13 @@ class ElementPartBackend(ElementPartBackendBase):
         else:
             return None
 
-    def is_update_needed(self, element_part):
+    def is_usable(self, element_part, element_usage):
         return not self.match(element_part)
 
-    def update(self, element_part):
+    def is_update_needed(self, element_part, element_usage):
+        return not self.match(element_part)
+
+    def update(self, element_part, element_usage):
         gameName = _getGameName(element_part)
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
 
