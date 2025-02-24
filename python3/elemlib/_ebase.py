@@ -117,24 +117,14 @@ class ElementPart:
             SELECT p.embed_parts
                 FROM tmp.element_part AS p, tmp.datasrc AS d
                 WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.edatabase = ? AND p.eindex = ? AND p.pname = ? AND p.from_datasrc = ?
-        ''', (self._elem._edatabase, self._elem._eindex, self._pname, self._backend.get_from_datasrc()))
+        ''', (self._elem._edatabase, self._elem._eindex, self._pname, self._backend.get_from_datasrc(self)))
         return c.fetchone()["embed_parts"].split(",")
 
     def get_url(self, hints=None):
-        return self._backend.get_url(hints)
+        return self._backend.get_url(self, hints)
 
     def is_update_needed(self):
-        return self._backend.is_update_needed()
-
-    @functools.cache
-    def _fromDatasrcList(self):
-        c = self._elem._library._dbConnDict[self._elem._etype].cursor()
-        c.execute('''
-            SELECT p.from_datasrc
-                FROM tmp.element_part AS p, tmp.datasrc AS d
-                WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.edatabase = ? AND p.eindex = ? AND p.pname = ?
-        ''', (self._elem._edatabase, self._elem._eindex, self._pname, ))
-        return [x["from_datasrc"] for x in c.fetchall()]
+        return self._backend.is_update_needed(self)
 
 
 class ElementUsage:
@@ -201,6 +191,11 @@ class DataSourceBase(abc.ABC):
 class SyncDataBackendBase(abc.ABC):
 
     @abc.abstractmethod
+    @property
+    def from_datasrc(self):
+        pass
+
+    @abc.abstractmethod
     def retrieve_last_update_time(self, etype):
         pass
 
@@ -212,7 +207,16 @@ class SyncDataBackendBase(abc.ABC):
 class ElementPartBackendBase(abc.ABC):
 
     @abc.abstractmethod
+    @property
+    def from_datasrc(self):
+        pass
+
+    @abc.abstractmethod
     def match(self, element_part):
+        pass
+
+    @abc.abstractmethod
+    def get_url(self, element_part):
         pass
 
     @abc.abstractmethod

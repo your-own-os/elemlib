@@ -23,10 +23,14 @@
 
 import os
 import mrget
+import bidict
+import shutil
+import functools
+import subprocess
 from datetime import datetime
 from .._util import Util
 from .._handy import Handy
-from .._ebase import DataSourceBase
+from .._ebase import DataSourceBase, SyncDataBackendBase, ElementPartBackendBase
 
 
 class DataSource(DataSourceBase):
@@ -70,6 +74,10 @@ class SyncDataBackend(SyncDataBackendBase):
     def __init__(self, datasrc):
         self._datasrc = datasrc
 
+    @property
+    def from_datasrc(self):
+        return self._datasrc
+
     def retrieve_last_update_time(self, etype):
         return datetime.min
 
@@ -92,6 +100,13 @@ class SyncDataBackend(SyncDataBackendBase):
 
 
 class ElementPartBackend(ElementPartBackendBase):
+
+    def __init__(self, datasrc):
+        self._datasrc = datasrc
+
+    @property
+    def from_datasrc(self):
+        return self._datasrc
 
     def match(self, element_part):
         return True

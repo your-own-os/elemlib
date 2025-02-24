@@ -74,6 +74,10 @@ class SyncDataBackend(SyncDataBackendBase):
     def __init__(self, datasrc):
         self._datasrc = datasrc
 
+    @property
+    def from_datasrc(self):
+        return self._datasrc
+
     def retrieve_last_update_time(self, etype):
         return datetime.min
 
@@ -101,8 +105,19 @@ class SyncDataBackend(SyncDataBackendBase):
 
 class ElementPartBackend(ElementPartBackendBase):
 
+    def __init__(self, datasrc):
+        self._datasrc = datasrc
+
+    @property
+    def from_datasrc(self):
+        return self._datasrc
+
     def match(self, element_part):
         return True
+
+    def get_url(self, element_part):
+        # FIXME
+        return None
 
     def is_update_needed(self, element_part):
         return False
