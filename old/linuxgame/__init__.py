@@ -145,7 +145,7 @@ def generate_sha256(file):
     return sha256.hexdigest()
 
 
-def download(identifier, url, file):
+def update(identifier, url, file):
     print(f'Downloading {identifier} game file')
     urllib.request.urlretrieve(url, file)
 

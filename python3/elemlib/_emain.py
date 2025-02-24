@@ -116,7 +116,7 @@ class Library:
         element_usage = Handy.elementUsageMerge(self._elementUsage, element_usage)
         if element_usage is not None:
             e = Element(self, etype, edatabase, eindex)
-            if not e.is_cached(element_usage):
+            if not e.is_usable(element_usage):
                 return False
 
         return True
@@ -135,7 +135,7 @@ class Library:
             if not fnmatch.fnmatch(ed, edatabase) or not fnmatch.fnmatch(ei, eindex):
                 continue
             e = Element(self, etype, ed, ei)
-            if element_usage is None or e.is_cached(element_usage):
+            if element_usage is None or e.is_usable(element_usage):
                 ret.append(e)
         return ret
 
@@ -213,8 +213,8 @@ class Library:
                     edatabase TEXT NOT NULL,
                     eindex TEXT NOT NULL,
                     pname TEXT NOT NULL,
-                    version TEXT NOT NULL,
                     embed_parts TEXT NOT NULL DEFAULT "",
+                    private_data TEXT,
                     from_datasrc TEXT NOT NULL,
                     PRIMARY KEY (edatabase, eindex, pname, from_datasrc)
                 );
@@ -298,107 +298,3 @@ class Library:
             return True
         # FIXME
         return False
-
-
-class DefaultCachedElementBackend(CachedElementBackendBase):
-
-    @classmethod
-    def init_dir(cls, dir, upstream_element):
-        info = {}
-
-        if upstream_element.description != "":
-            info["description"] = upstream_element.description
-
-        info["parts"] = {}
-        for p in upstream_element.get_parts():
-            info["parts"][p.id] = {}
-            if p.is_void_part():
-                info["parts"][p.id]["void"] = True
-            if len(p.get_embed_part_names()) > 0:
-                info["parts"][p.id]["embed-parts"] = p.get_embed_part_names()
-
-        cls._writeInfoFile(dir, info)
-
-    def __init__(self, element, element_dir):
-        super().__init__(element, element_dir)
-
-        # load self._info
-        self._info = {}
-        try:
-            with open(os.path.join(self._dir, ".info")) as f:
-                self._info = json.load(f)
-        except FileNotFoundError:
-            raise InvalidCachedElement("no \".info\" file")
-
-        # check self._info
-        if len(self._info["parts"]) == 0:
-            raise InvalidCachedElement("no part")
-
-        # check self._info
-        for i, v in enumerate(self._info["parts"].items()):
-            partId, partData = v
-
-            if not Handy.checkPartId(partId):
-                raise InvalidCachedElement("invalid part-id")
-
-            if partData.get("void", False) and len(partData.get("embed-parts", [])) > 0:
-                raise InvalidCachedElement("void part can not have embed parts")
-
-            for embedPartId in partData.get("embed-parts", []):
-                if embedPartId not in self._info["parts"]:
-                    raise InvalidCachedElement("invalid embed part")
-                if len(self._info["parts"][embedPartId].get("embed-parts", [])) > 0:
-                    raise InvalidCachedElement("can not embed an part that has embed parts")
-
-    def get_description(self):
-        return self._info.get("description", "")
-
-    def get_parts(self):
-        return [self.get_part(x) for x in self._info["parts"]]
-
-    def has_part(self, pname):
-        return pname in self._info["parts"]
-
-    @functools.cache
-    def get_part(self, pname):
-        assert self.has_part(pname)
-        return ElementPart(self._elem, pname)
-
-    def part_is_void_part(self, pname):
-        return self._info["parts"][pname].get("void", False)
-
-    def part_get_embed_part_names(self, pname):
-        return self._info["parts"][pname].get("embed-parts", [])
-
-    def get_dir(self):
-        return self._dir
-
-    def part_is_update_needed(self, pname):
-        assert self.has_part(pname)
-        return False
-
-    def part_remove(self, pname):
-        for v in self._info["parts"].values():
-            if pname in v.get("embed-parts", []):
-                raise ValueError("can not removed part that has been embedded")
-
-        Util.forceDelete(self.part_get_dir(pname))
-
-        # remove part
-        # remove embed void parts that are not used any more
-        partData = self._info["parts"].pop(pname)
-        for pId in partData.get("embed-parts", []):
-            if self.part_is_void_part(pId):
-                bFound = False
-                for v in self._info["parts"].values():
-                    if pId in v.get("embed-parts", []):
-                        bFound = True
-                        break
-                if not bFound:
-                    del self._info["parts"][pId]
-        self._writeInfoFile(self._dir, self._info)
-
-    @staticmethod
-    def _writeInfoFile(elementDir, elementInfo):
-        fullfn = os.path.join(elementDir, ".info")
-        pathlib.Path(fullfn).write_text(json.dumps(elementInfo, indent=4))  # FIXME: change to xz compressed file

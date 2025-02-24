@@ -73,7 +73,7 @@ class SyncDataBackend(SyncDataBackendBase):
     def retrieve_last_update_time(self, etype):
         return datetime.min
 
-    def download(self, etype, db_cursor):
+    def update(self, etype, db_cursor):
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
         with Util.mountHttpDir(url, parentDir=self._datasrc._tmpDir) as mntDir:
             db_cursor.execute("BEGIN TRANSACTION")
@@ -86,8 +86,8 @@ class SyncDataBackend(SyncDataBackendBase):
                     else:
                         edatabase, eindex = "chinese-dos-games", fn
                     db_cursor.execute('''
-                        INSERT INTO main.element_part (edatabase, eindex, pname, version, embed_parts, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
-                    ''' % (edatabase, eindex, "main", "0", "", self._datasrc.name))
+                        INSERT INTO main.element_part (edatabase, eindex, pname, embed_parts, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
+                    ''' % (edatabase, eindex, "main", "", self._datasrc.name))
 
                 db_cursor.execute("COMMIT")
             except BaseException:
@@ -97,13 +97,13 @@ class SyncDataBackend(SyncDataBackendBase):
 
 class ElementPartBackend(ElementPartBackendBase):
 
-    def get_current_version(self, element_part):
-        return "0"
+    def match(self, element_part):
+        return True
 
     def is_update_needed(self, element_part):
         return False
 
-    def download(self, element_part):
+    def update(self, element_part):
         gameName = None
         if True:
             gameName = _idMap.get((element_part._elem.edatabase, element_part._elem.eindex), None)
@@ -113,8 +113,8 @@ class ElementPartBackend(ElementPartBackendBase):
 
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
 
-        # use tmpDir to make sure the download operation is atomic
-        tmpDir = os.path.join(element_part._elem.get_local_dir(), ".download")
+        # use tmpDir to make sure the update operation is atomic
+        tmpDir = os.path.join(element_part._elem.get_local_dir(), ".update")
         Util.forceMakeEmptyDir(tmpDir)
 
         jsonFile = os.path.join(tmpDir, "game.json")
