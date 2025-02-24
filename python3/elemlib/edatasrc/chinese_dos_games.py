@@ -23,8 +23,12 @@
 
 import os
 import json
+import mrget
 import bidict
+import pathlib
+import functools
 from datetime import datetime
+from .._util import Util
 from .._handy import Handy
 from .._ebase import DataSourceBase, SyncDataBackendBase, ElementPartBackendBase
 
@@ -78,7 +82,7 @@ class SyncDataBackend(SyncDataBackendBase):
         with Util.mountHttpDir(url, parentDir=self._datasrc._tmpDir) as mntDir:
             db_cursor.execute("BEGIN TRANSACTION")
             try:
-                Handy.dbDeleteSyncData(c, "main", obj.name)
+                Handy.dbDeleteSyncData(db_cursor, "main", self._datasrc.name)
                 for fn in os.listdir(mntDir):
                     jsonData = json.loads(pathlib.Path(os.path.join(mntDir, "game.json")).read_text())
                     if fn in _idMap.reverse:

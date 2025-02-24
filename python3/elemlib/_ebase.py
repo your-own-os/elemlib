@@ -24,6 +24,7 @@
 import os
 import abc
 import functools
+from ._util import Util
 from ._handy import Handy
 
 
@@ -50,20 +51,34 @@ class Element:
     def get_parts(self):
         c = self._library._dbConnDict[self._etype].cursor()
         c.execute('''
-            SELECT DISTINCT p.pname
+            SELECT p.pname, p.embed_parts
                 FROM tmp.element_part AS p, tmp.datasrc AS d
                 WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.edatabase = ? AND p.eindex = ?
         ''', (self._edatabase, self._eindex, ))
-        return [ElementPart(self, x["pname"]) for x in c.fetchall()]
+        pset = set()
+        row = c.fetchone()
+        while row is not None:
+            pset.add(row["pname"])
+            for x in row["embed_parts"].split(","):
+                pset.add(x)
+            row = c.fetchone()
+        return [ElementPart(self, x) for x in pset]
 
     def has_part(self, pname):
         c = self._library._dbConnDict[self._etype].cursor()
         c.execute('''
-            SELECT DISTINCT p.pname
+            SELECT DISTINCT p.pname, p.embed_parts
                 FROM tmp.element_part AS p, tmp.datasrc AS d
                 WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.edatabase = ? AND p.eindex = ? AND p.pname = ?
         ''', (self._edatabase, self._eindex, pname, ))
-        return c.fetchone() is not None
+        row = c.fetchone()
+        while row is not None:
+            if row["pname"] == pname:
+                return True
+            if pname in row["embed_parts"].split(","):
+                return True
+            row = c.fetchone()
+        return False
 
     @functools.cache
     def get_part(self, pname):
@@ -77,7 +92,7 @@ class Element:
         assert False
 
     def purge(self):
-        assert False
+        Util.forceDelete(self.get_local_dir())
 
     def get_local_dir(self):
         d = Handy.SYSTEM_DIR if self._library._libType else Handy.USER_DIR
