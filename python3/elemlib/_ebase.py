@@ -126,12 +126,6 @@ class ElementPart:
     def get_url(self):
         return self._backend.get_url(self)
 
-    def is_usable(self, element_usage):
-        return self._backend.is_usable(self, element_usage)
-
-    def is_update_needed(self, element_usage):
-        return self._backend.is_update_needed(self, element_usage)
-
 
 class ElementUsage:
 

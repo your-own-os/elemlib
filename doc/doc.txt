@@ -1,7 +1,7 @@
 what is element?
-1. element should be files
-2. element should not be executable itself
+1. element should be files when stored locally
+2. element must be stored in standard directories
 3. element should have no dependencies
 4. element must have a source
 5. human user should know, understand and use elements
-6. element data must be stored in standard directories
+6. there're millions of elements
