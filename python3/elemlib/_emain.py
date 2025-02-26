@@ -37,10 +37,9 @@ from ._ebase import Element, ElementPartBase
 
 class Library:
 
-    def __init__(self, system_library_or_user_library=False, read_only=False, element_usage=None, tmp_dir=None):
+    def __init__(self, system_library_or_user_library=False, read_only=False, tmp_dir=None):
         self._libType = system_library_or_user_library
         self._bReadOnly = read_only
-        self._elementUsage = element_usage
         self._tmpDir = tmp_dir if tmp_dir is not None else tempfile.mkdtemp()
 
         # self._dataSrcDict
@@ -62,7 +61,6 @@ class Library:
         del self._dbConnDict
         del self._dataSrcDict
         del self._tmpDir
-        del self._elementUsage
         del self._bReadOnly
         del self._libType
 
@@ -114,7 +112,6 @@ class Library:
         if c.fetchone() is None:
             return False
 
-        element_usage = Handy.elementUsageMerge(self._elementUsage, element_usage)
         if element_usage is not None:
             e = Element(self, etype, edatabase, eindex)
             if not e.is_usable(element_usage):
@@ -128,8 +125,6 @@ class Library:
 
     def get_elements(self, etype, edatabase, eindex, element_usage=None):
         self._ensureDbConn(etype)
-
-        element_usage = Handy.elementUsageMerge(self._elementUsage, element_usage)
 
         ret = []
         for ed, ei in self._iterateSyncDataElements(etype):
