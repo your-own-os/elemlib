@@ -58,21 +58,6 @@ class Handy:
     USER_DIR = os.path.expanduser("~/.cache/elements")
 
     @staticmethod
-    def getAllElementTypes():
-        # we don't publish this function to user
-        # user should only use element type(s) he is interested in
-        # user must know the element types he uses and know the meaning of each of them
-        selfDir = os.path.dirname(os.path.realpath(__file__))
-        ret = []
-        for fn in os.listdir(os.path.join(selfDir, "etype")):
-            if fn == "__init__.py":
-                continue
-            if not fn.endswith(".py"):
-                continue
-            ret.append(fn[:-3].replace("_", "-"))
-        return ret
-
-    @staticmethod
     def compareVerion(ver1, ver2):
         # eg: 3.9.11-r1
         #     3.10.7

@@ -129,30 +129,24 @@ class ElementPart:
 
 class ElementUsage:
 
+    class Data:
+
+        def __init__(self):
+            self.languages = ["*"]
+            self.download_parts = ["*"]
+
     def __init__(self):
-        self.languages = ["*"]
-        self.download_parts = ["*"]
+        self._data = {}
 
-        self.global_data = None
-        self.per_element_data = {}
+    def set_data(self, key, value):
+        etype, edatabase, eindex = key.spilt("/")
+        assert (etype, edatabase, eindex) not in self._data
+        assert isinstance(value, ElementUsage.Data)
+        self._data[(etype, edatabase, eindex)] = value
 
-
-class ElementTypeSpecBase(abc.ABC):
-
-    @staticmethod
-    @abc.abstractmethod
-    def name():
-        pass
-
-    @staticmethod
-    @abc.abstractmethod
-    def edatabases():
-        pass
-
-    @staticmethod
-    @abc.abstractmethod
-    def std_edatabase_and_eindex(edatabase, eindex):
-        pass
+    def __getitem__(self, key):
+        if key not in self._data:
+            self._data[key] = ElementUsage.Data()
 
 
 class DataSourceBase(abc.ABC):

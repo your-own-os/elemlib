@@ -138,9 +138,10 @@ class Library:
     def clean(self):
         if not self._libType:
             # delete old sync data in user directory
-            for etype in Handy.getAllElementTypes():
-                if not os.path.exists(os.path.join(Handy.USER_DIR, etype, ".sync-data")):
-                    # database file does not exist, no clean is needed
+            for etype in os.listdir(Handy.USER_DIR):
+                etypeDir = os.path.join(Handy.USER_DIR, etype)
+                if not os.path.exists(os.path.join(etypeDir, ".sync-data")):
+                    os.rmdir(etypeDir)
                     continue
                 self._ensureDbConn(etype)
                 c = self._dbConnDict[etype].cursor()
