@@ -133,6 +133,9 @@ class ElementUsage:
         self.languages = ["*"]
         self.download_parts = ["*"]
 
+        self.global_data = None
+        self.per_element_data = {}
+
 
 class ElementTypeSpecBase(abc.ABC):
 
