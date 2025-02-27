@@ -81,24 +81,22 @@ class Element:
         # FIXME
         pass
 
-        # check need_parts
-        if "*" in data.need_parts:
+        # check parts and cached_parts
+        if "*" in data.parts:
             partList = self._partDict.values()
         else:
-            partList = [self._partDict[x] for x in data.need_parts]
+            partList = [self._partDict[x] for x in data.parts]
         for p in partList:
-            if not p.is_cached() and p.get_url() is None and not __inOtherParts(p.pname, self._partDict.values()):
-                return False
-
-        # check need_cached_parts
-        if "*" in data.need_cached_parts:
-            # we use partList generated from data.need_parts
-            pass
-        else:
-            partList = [self._partDict[x] for x in data.need_cached_parts]
-        for p in partList:
-            if not p.is_cached():
-                return False
+            if p.is_cached():
+                continue
+            if not p.is_update_needed():
+                # (p.is_cached() is False and p.is_update_needed() is False) means this part is not cachable
+                continue
+            if not ("*" in data.cached_parts or p.pname in data.cached_parts):
+                if p.get_url() is not None:
+                    # this part can be used without caching
+                    continue
+            return False
 
         return True
 
@@ -107,13 +105,13 @@ class Element:
 
         data = element_usage.get(self._etype, self._edatabase, self._eindex)
 
-        if "*" in data.need_cached_parts:
-            if "*" in data.need_parts:
+        if "*" in data.cached_parts:
+            if "*" in data.parts:
                 partList = self._partDict.values()
             else:
-                partList = [self._partDict[x] for x in data.need_parts]
+                partList = [self._partDict[x] for x in data.parts]
         else:
-            partList = [self._partDict[x] for x in data.need_cached_parts]
+            partList = [self._partDict[x] for x in data.cached_parts]
         for p in partList:
             if p.is_update_needed():
                 return True
@@ -125,18 +123,20 @@ class Element:
 
         data = element_usage.get(self._etype, self._edatabase, self._eindex)
 
-        if "*" in data.need_cached_parts:
-            if "*" in data.need_parts:
+        if "*" in data.cached_parts:
+            if "*" in data.parts:
                 partList = self._partDict.values()
             else:
-                partList = [self._partDict[x] for x in data.need_parts]
+                partList = [self._partDict[x] for x in data.parts]
         else:
-            partList = [self._partDict[x] for x in data.need_cached_parts]
+            partList = [self._partDict[x] for x in data.cached_parts]
         for p in partList:
             if p.is_update_needed():
                 p.update()
 
     def purge(self):
+        for p in self._partDict.values():
+            p._backend = None
         Util.forceDelete(self.get_local_dir())
 
     def get_local_dir(self):
@@ -168,7 +168,7 @@ class ElementPart:
     def __init__(self, element, pname):
         self._elem = element
         self._pname = pname
-        self._backend = None        # self._backend is None for void part
+        self._backend = None
 
     @property
     def pname(self):
@@ -187,34 +187,37 @@ class ElementPart:
     def get_url(self):
         return self._backend.get_url(self)
 
+    def is_cached(self):
+        return self._backend.is_cached(self)
+
 
 class ElementUsage:
 
-    class Data:
+    class Need:
 
         def __init__(self):
-            self.need_languages = []
-            self.need_parts = []
-            self.need_cached_parts = []
+            self.languages = []
+            self.parts = []
+            self.cached_parts = []
 
     def __init__(self):
         self._data = {}
 
     def add(self, etype, edatabase, eindex, data):
         assert (etype, edatabase, eindex) not in self._data
-        assert isinstance(data, ElementUsage.Data)
-        if "*" in data.need_languages:
-            assert len(data.need_languages) == 1
-        if "*" in data.need_parts:
-            assert len(data.need_parts) == 1
-        if "*" in data.need_cached_parts:
-            assert len(data.need_cached_parts) == 1
-        if "*" not in data.need_parts:
-            assert data.need_cached_parts == ["*"] or Util.listIn(data.need_cached_parts, data.need_parts)
+        assert isinstance(data, ElementUsage.Need)
+        if "*" in data.languages:
+            assert len(data.languages) == 1
+        if "*" in data.parts:
+            assert len(data.parts) == 1
+        if "*" in data.cached_parts:
+            assert len(data.cached_parts) == 1
+        if "*" not in data.parts:
+            assert data.cached_parts == ["*"] or Util.listIn(data.cached_parts, data.parts)
         self._data[(etype, edatabase, eindex)] = data
 
     def get(self, etype, edatabase, eindex):
-        ret = self.Data()
+        ret = self.Need()
 
         for k, data in self._data.items():
             et, ed, ei = k
@@ -222,31 +225,31 @@ class ElementUsage:
                 continue
 
             if "*" in data.languages:
-                ret.need_languages = ["*"]
+                ret.languages = ["*"]
             else:
                 for x in data.languages:
-                    if x not in ret.need_languages:
-                        ret.need_languages.append(x)
+                    if x not in ret.languages:
+                        ret.languages.append(x)
 
             if "*" in data.parts:
-                ret.need_parts = ["*"]
+                ret.parts = ["*"]
             else:
                 for x in data.parts:
-                    if x not in ret.need_parts:
-                        ret.need_parts.append(x)
+                    if x not in ret.parts:
+                        ret.parts.append(x)
 
             if "*" in data.cached_parts:
-                ret.need_cached_parts = ["*"]
+                ret.cached_parts = ["*"]
             else:    
                 for x in data.cached_parts:
-                    if x not in ret.need_cached_parts:
-                        ret.need_cached_parts.append(x)
+                    if x not in ret.cached_parts:
+                        ret.cached_parts.append(x)
 
         return ret
 
     def __getitem__(self, key):
         if key not in self._data:
-            self._data[key] = ElementUsage.Data()
+            self._data[key] = ElementUsage.Need()
 
 
 class DataSourceBase(abc.ABC):

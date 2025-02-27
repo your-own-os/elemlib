@@ -42,7 +42,6 @@ class Library:
         self._bReadOnly = read_only
         self._tmpDir = tmp_dir if tmp_dir is not None else tempfile.mkdtemp()
 
-        # self._dataSrcDict
         self._dataSrcDict = {}
         if True:
             selfDir = os.path.dirname(os.path.realpath(__file__))
@@ -53,7 +52,6 @@ class Library:
                 exec("from .edatasrc.%s import DataSource" % (modname))
                 self._dataSrcDict[modname] = eval("DataSource(os.path.join(self._tmpDir, modname))")
 
-        # self._dbConnDict
         self._dbConnDict = {}
 
     def dispose(self):
