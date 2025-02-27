@@ -108,11 +108,6 @@ class ElementPartBackend(ElementPartBackendBase):
     def from_datasrc(self):
         return self._datasrc
 
-    def match(self, element_part):
-        gameName = _idMap[(element_part._elem.edatabase, element_part._elem.eindex)]
-        gameFullfn = os.path.join(element_part._elem.get_local_dir(), gameName + ".7z")
-        return os.path.exists(gameFullfn)
-
     def get_url(self, element_part):
         if element_part.pname == "main":
             gameName = _idMap[(element_part._elem.edatabase, element_part._elem.eindex)]
@@ -122,13 +117,15 @@ class ElementPartBackend(ElementPartBackendBase):
         else:
             return None
 
-    def is_usable(self, element_part, element_usage):
-        return not self.match(element_part)
+    def is_cached(self, element_part):
+        gameName = _idMap[(element_part._elem.edatabase, element_part._elem.eindex)]
+        gameFullfn = os.path.join(element_part._elem.get_local_dir(), gameName + ".7z")
+        return os.path.exists(gameFullfn)
 
-    def is_update_needed(self, element_part, element_usage):
-        return not self.match(element_part)
+    def is_update_needed(self, element_part):
+        return not self.is_cached(element_part)
 
-    def update(self, element_part, element_usage):
+    def update(self, element_part):
         gameName = _idMap[(element_part._elem.edatabase, element_part._elem.eindex)]
 
         url = mrget.target_urls("mirror://librungame-repacks", protocols=["http", "https"], max_count=3)[0]

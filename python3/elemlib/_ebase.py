@@ -91,7 +91,7 @@ class Element:
         data = element_usage.get_data(self._etype, self._edatabase, self._eindex)
 
         if "*" in data.parts:
-            
+
         
 
 
@@ -141,9 +141,9 @@ class ElementUsage:
     class Data:
 
         def __init__(self):
-            self.languages = []
-            self.parts = []
-            self.local_parts = []
+            self.need_languages = []
+            self.need_parts = []
+            self.need_cached_parts = []
 
     def __init__(self):
         self._data = {}
@@ -162,25 +162,25 @@ class ElementUsage:
                 continue
 
             if "*" in data.languages:
-                ret.languages = ["*"]
+                ret.need_languages = ["*"]
             else:
                 for x in data.languages:
-                    if x not in ret.languages:
-                        ret.languages.append(x)
+                    if x not in ret.need_languages:
+                        ret.need_languages.append(x)
 
             if "*" in data.parts:
-                ret.parts = ["*"]
+                ret.need_parts = ["*"]
             else:
                 for x in data.parts:
-                    if x not in ret.parts:
-                        ret.parts.append(x)
+                    if x not in ret.need_parts:
+                        ret.need_parts.append(x)
 
-            if "*" in data.local_parts:
-                ret.local_parts = ["*"]
+            if "*" in data.cached_parts:
+                ret.need_cached_parts = ["*"]
             else:    
-                for x in data.local_parts:
-                    if x not in ret.local_parts:
-                        ret.local_parts.append(x)
+                for x in data.cached_parts:
+                    if x not in ret.need_cached_parts:
+                        ret.need_cached_parts.append(x)
 
         return ret
 
@@ -249,21 +249,17 @@ class ElementPartBackendBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def match(self, element_part):
-        pass
-
-    @abc.abstractmethod
     def get_url(self, element_part):
         pass
 
     @abc.abstractmethod
-    def is_usable(self, element_part, element_usage):
+    def is_cached(self, element_part):
         pass
 
     @abc.abstractmethod
-    def is_update_needed(self, element_part, element_usage):
+    def is_update_needed(self, element_part):
         pass
 
     @abc.abstractmethod
-    def update(self, element_part, element_usage):
+    def update(self, element_part):
         pass
