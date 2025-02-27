@@ -23,6 +23,7 @@
 
 import os
 import abc
+import fnmatch
 import functools
 from ._util import Util
 from ._handy import Handy
@@ -86,6 +87,14 @@ class Element:
         return ElementPart(self, pname)
 
     def is_usable(self, element_usage):
+        ret = True
+        data = element_usage.get_data(self._etype, self._edatabase, self._eindex)
+
+        if "*" in data.parts:
+            
+        
+
+
         assert False
 
     def is_update_needed(self, element_usage):
@@ -132,17 +141,48 @@ class ElementUsage:
     class Data:
 
         def __init__(self):
-            self.languages = ["*"]
-            self.download_parts = ["*"]
+            self.languages = []
+            self.parts = []
+            self.local_parts = []
 
     def __init__(self):
         self._data = {}
 
-    def set_data(self, key, value):
-        etype, edatabase, eindex = key.spilt("/")
+    def add_data(self, etype, edatabase, eindex, data):
         assert (etype, edatabase, eindex) not in self._data
-        assert isinstance(value, ElementUsage.Data)
-        self._data[(etype, edatabase, eindex)] = value
+        assert isinstance(data, ElementUsage.Data)
+        self._data[(etype, edatabase, eindex)] = data
+
+    def get_data(self, etype, edatabase, eindex):
+        ret = self.Data()
+
+        for k, data in self._data.items():
+            et, ed, ei = k
+            if etype != et or not fnmatch.fnmatch(edatabase, ed) or not fnmatch.fnmatch(eindex, ei):
+                continue
+
+            if "*" in data.languages:
+                ret.languages = ["*"]
+            else:
+                for x in data.languages:
+                    if x not in ret.languages:
+                        ret.languages.append(x)
+
+            if "*" in data.parts:
+                ret.parts = ["*"]
+            else:
+                for x in data.parts:
+                    if x not in ret.parts:
+                        ret.parts.append(x)
+
+            if "*" in data.local_parts:
+                ret.local_parts = ["*"]
+            else:    
+                for x in data.local_parts:
+                    if x not in ret.local_parts:
+                        ret.local_parts.append(x)
+
+        return ret
 
     def __getitem__(self, key):
         if key not in self._data:
