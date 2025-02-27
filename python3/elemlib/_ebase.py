@@ -67,32 +67,24 @@ class Element:
     def is_usable(self, element_usage):
         self._loadPartDict()
 
-        data = element_usage.get(self._etype, self._edatabase, self._eindex)
-
-        def __inOtherParts(pname, parts):
-            for p in parts:
-                if p.pname == pname:
-                    continue
-                if pname in p.embed_parts:
-                    return True
-            return False
+        need = element_usage.get(self._etype, self._edatabase, self._eindex)
 
         # check languages
         # FIXME
         pass
 
         # check parts and cached_parts
-        if "*" in data.parts:
+        if "*" in need.parts:
             partList = self._partDict.values()
         else:
-            partList = [self._partDict[x] for x in data.parts]
+            partList = [self._partDict[x] for x in need.parts]
         for p in partList:
             if p.is_cached():
                 continue
             if not p.is_update_needed():
                 # (p.is_cached() is False and p.is_update_needed() is False) means this part is not cachable
                 continue
-            if not ("*" in data.cached_parts or p.pname in data.cached_parts):
+            if not ("*" in need.cached_parts or p.pname in need.cached_parts):
                 if p.get_url() is not None:
                     # this part can be used without caching
                     continue
@@ -103,15 +95,15 @@ class Element:
     def is_update_needed(self, element_usage):
         self._loadPartDict()
 
-        data = element_usage.get(self._etype, self._edatabase, self._eindex)
+        need = element_usage.get(self._etype, self._edatabase, self._eindex)
 
-        if "*" in data.cached_parts:
-            if "*" in data.parts:
+        if "*" in need.cached_parts:
+            if "*" in need.parts:
                 partList = self._partDict.values()
             else:
-                partList = [self._partDict[x] for x in data.parts]
+                partList = [self._partDict[x] for x in need.parts]
         else:
-            partList = [self._partDict[x] for x in data.cached_parts]
+            partList = [self._partDict[x] for x in need.cached_parts]
         for p in partList:
             if p.is_update_needed():
                 return True
@@ -121,15 +113,15 @@ class Element:
     def update(self, element_usage):
         self._loadPartDict()
 
-        data = element_usage.get(self._etype, self._edatabase, self._eindex)
+        need = element_usage.get(self._etype, self._edatabase, self._eindex)
 
-        if "*" in data.cached_parts:
-            if "*" in data.parts:
+        if "*" in need.cached_parts:
+            if "*" in need.parts:
                 partList = self._partDict.values()
             else:
-                partList = [self._partDict[x] for x in data.parts]
+                partList = [self._partDict[x] for x in need.parts]
         else:
-            partList = [self._partDict[x] for x in data.cached_parts]
+            partList = [self._partDict[x] for x in need.cached_parts]
         for p in partList:
             if p.is_update_needed():
                 p.update()
