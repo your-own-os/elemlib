@@ -172,12 +172,17 @@ class ElementPart:
     @functools.cache
     def get_embed_parts(self):
         self._loadBackend()
+
+        if isinstance(self._backend, EmbeddedElementPartBackend):
+            # embedded part has no embed parts
+            return []
+
         c = self._elem._library._dbConnDict[self._elem._etype].cursor()
         c.execute('''
             SELECT p.embed_parts
                 FROM tmp.element_part AS p, tmp.datasrc AS d
                 WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.edatabase = ? AND p.eindex = ? AND p.pname = ? AND p.from_datasrc = ?
-        ''', (self._elem._edatabase, self._elem._eindex, self._pname, self._backend.get_from_datasrc(self)))
+        ''', (self._elem._edatabase, self._elem._eindex, self._pname, self._backend.from_datasrc))
         return c.fetchone()["embed_parts"].split(",")
 
     def get_url(self):
@@ -192,7 +197,28 @@ class ElementPart:
         if self._backend is not None:
             return
 
-        assert False
+        c = self._elem._library._dbConnDict[self._elem._etype].cursor()
+        c.execute('''
+            SELECT DISTINCT p.from_datasrc
+                FROM tmp.element_part AS p, tmp.datasrc AS d
+                WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.edatabase = ? AND p.eindex = ? AND p.pname = ?
+        ''', (self._elem._edatabase, self._elem._eindex, self._pname))
+        ret = c.fetchall()
+
+        if len(ret) == 0:
+            self._backend = EmbeddedElementPartBackend()
+            return
+
+        # use first datasrc or the first datasrc which is cached
+        for row in ret:
+            datasrcObj = self._elem._library._dataSrcDict[row["from_datasrc"]]
+            backendObj = datasrcObj.get_element_part_backend(self._elem._etype, self._elem._edatabase, self._elem._eindex, self._pname)
+            if self._backend is None:
+                self._backend = backendObj
+            if backendObj.is_cached(self):
+                self._backend = backendObj
+                return
+        assert self._backend is not None
 
 
 class ElementUsage:
@@ -330,3 +356,22 @@ class ElementPartBackendBase(abc.ABC):
     @abc.abstractmethod
     def update(self, element_part):
         pass
+
+
+class EmbeddedElementPartBackend(ElementPartBackendBase):
+
+    @property
+    def from_datasrc(self):
+        assert False
+
+    def get_url(self, element_part):
+        return None
+
+    def is_cached(self, element_part):
+        return False
+
+    def is_update_needed(self, element_part):
+        return False
+
+    def update(self, element_part):
+        assert False
