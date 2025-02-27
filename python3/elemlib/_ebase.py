@@ -103,10 +103,38 @@ class Element:
         return True
 
     def is_update_needed(self, element_usage):
-        assert False
+        self._loadPartDict()
+
+        data = element_usage.get(self._etype, self._edatabase, self._eindex)
+
+        if "*" in data.need_cached_parts:
+            if "*" in data.need_parts:
+                partList = self._partDict.values()
+            else:
+                partList = [self._partDict[x] for x in data.need_parts]
+        else:
+            partList = [self._partDict[x] for x in data.need_cached_parts]
+        for p in partList:
+            if p.is_update_needed():
+                return True
+
+        return False
 
     def update(self, element_usage):
-        assert False
+        self._loadPartDict()
+
+        data = element_usage.get(self._etype, self._edatabase, self._eindex)
+
+        if "*" in data.need_cached_parts:
+            if "*" in data.need_parts:
+                partList = self._partDict.values()
+            else:
+                partList = [self._partDict[x] for x in data.need_parts]
+        else:
+            partList = [self._partDict[x] for x in data.need_cached_parts]
+        for p in partList:
+            if p.is_update_needed():
+                p.update()
 
     def purge(self):
         Util.forceDelete(self.get_local_dir())
