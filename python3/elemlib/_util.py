@@ -38,6 +38,17 @@ class Util:
         return True
 
     @staticmethod
+    def dictSingleGet(dictObj):
+        for k, v in dictObj.items():
+            return (k, v)
+
+    @staticmethod
+    def splitToTuple(s, d, count):
+        ret = s.split(d)
+        assert len(ret) == count
+        return tuple(ret)
+
+    @staticmethod
     def sqliteHasTables(dbConn, *tableNames):
         c = dbConn.cursor()
         for tableName in tableNames:
@@ -68,11 +79,6 @@ class Util:
             assert False
 
     @staticmethod
-    def dictSingleGet(dictObj):
-        for k, v in dictObj.items():
-            return (k, v)
-
-    @staticmethod
     def forceDelete(*pathList):
         for path in pathList:
             if os.path.islink(path):
@@ -86,6 +92,7 @@ class Util:
             else:
                 pass                        # path does not exist, do nothing
 
+    @staticmethod
     def removeEmptyDir(path):
         if len(os.listdir(path)) == 0:
             os.rmdir(path)
@@ -100,29 +107,6 @@ class Util:
         else:
             for fn in os.listdir(path):
                 Util.forceDelete(os.path.join(path, fn))
-
-    @staticmethod
-    def splitToTuple(s, d, count):
-        ret = s.split(d)
-        assert len(ret) == count
-        return tuple(ret)
-
-    @staticmethod
-    def readListFile(filename):
-        ret = []
-        with open(filename, "r") as f:
-            for line in f.read().split("\n"):
-                line = line.strip()
-                if line != "" and not line.startswith("#"):
-                    ret.append(line)
-        return ret
-
-    @staticmethod
-    def addItemToListFile(item, filename):
-        with open(filename, "a") as f:
-            f.write("\n")
-            f.write(item)
-            f.write("\n")
 
     @contextlib.contextmanager
     @staticmethod

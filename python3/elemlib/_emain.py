@@ -287,9 +287,3 @@ class Library:
         while row is not None:
             yield (row['edatabase'], row['eindex'])
             row = c.fetchone()
-
-    def _iterateNeededParts(self, etype, edatabase, eindex, element_usage):
-        if element_usage is None:
-            return True
-        # FIXME
-        return False
