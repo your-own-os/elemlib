@@ -22,9 +22,7 @@
 
 
 import os
-import enum
 from datetime import datetime
-from ._util import Util
 
 
 class RunningEnvironmentError(Exception):

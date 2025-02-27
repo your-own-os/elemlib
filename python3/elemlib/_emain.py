@@ -22,17 +22,13 @@
 
 
 import os
-import json
 import shutil
 import sqlite3
-import pathlib
 import fnmatch
 import tempfile
-import functools
-from datetime import datetime
 from ._util import Util
-from ._handy import Handy, DataError, InvalidCachedElement
-from ._ebase import Element, ElementPartBase
+from ._handy import Handy, DataError
+from ._ebase import Element
 
 
 class Library:

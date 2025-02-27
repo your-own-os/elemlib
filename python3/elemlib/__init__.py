@@ -32,6 +32,8 @@ __author__ = "fpemud@sina.com (Fpemud)"
 __version__ = "0.0.1"
 
 
-from ._ebase import ElementUsage
 from ._ebase import Element
+from ._ebase import ElementPart
+from ._ebase import ElementUsage
+
 from ._emain import Library
