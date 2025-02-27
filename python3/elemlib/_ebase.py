@@ -171,6 +171,7 @@ class ElementPart:
 
     @functools.cache
     def get_embed_parts(self):
+        self._loadBackend()
         c = self._elem._library._dbConnDict[self._elem._etype].cursor()
         c.execute('''
             SELECT p.embed_parts
