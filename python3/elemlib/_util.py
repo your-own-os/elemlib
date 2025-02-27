@@ -31,6 +31,13 @@ import contextlib
 class Util:
 
     @staticmethod
+    def listIn(list1, list2):
+        for item in list1:
+            if item not in list2:
+                return False
+        return True
+
+    @staticmethod
     def sqliteHasTables(dbConn, *tableNames):
         c = dbConn.cursor()
         for tableName in tableNames:

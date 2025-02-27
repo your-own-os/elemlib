@@ -36,6 +36,7 @@ class Element:
         self._etype = etype
         self._edatabase = edatabase
         self._eindex = eindex
+        self._partDict = None
 
     @property
     def etype(self):
@@ -50,52 +51,56 @@ class Element:
         return self._eindex
 
     def get_parts(self):
-        c = self._library._dbConnDict[self._etype].cursor()
-        c.execute('''
-            SELECT p.pname, p.embed_parts
-                FROM tmp.element_part AS p, tmp.datasrc AS d
-                WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.edatabase = ? AND p.eindex = ?
-        ''', (self._edatabase, self._eindex, ))
-        pset = set()
-        row = c.fetchone()
-        while row is not None:
-            pset.add(row["pname"])
-            for x in row["embed_parts"].split(","):
-                pset.add(x)
-            row = c.fetchone()
-        return [ElementPart(self, x) for x in pset]
+        self._loadPartDict()
+        return self._partDict.values()
 
+    @functools.cache
     def has_part(self, pname):
-        c = self._library._dbConnDict[self._etype].cursor()
-        c.execute('''
-            SELECT DISTINCT p.pname, p.embed_parts
-                FROM tmp.element_part AS p, tmp.datasrc AS d
-                WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.edatabase = ? AND p.eindex = ? AND p.pname = ?
-        ''', (self._edatabase, self._eindex, pname, ))
-        row = c.fetchone()
-        while row is not None:
-            if row["pname"] == pname:
-                return True
-            if pname in row["embed_parts"].split(","):
-                return True
-            row = c.fetchone()
-        return False
+        self._loadPartDict()
+        return pname in self._partDict
 
     @functools.cache
     def get_part(self, pname):
-        assert self.has_part(pname)
-        return ElementPart(self, pname)
+        self._loadPartDict()
+        return self._partDict[pname]
 
     def is_usable(self, element_usage):
-        ret = True
-        data = element_usage.get_data(self._etype, self._edatabase, self._eindex)
+        self._loadPartDict()
 
-        if "*" in data.parts:
+        data = element_usage.get(self._etype, self._edatabase, self._eindex)
 
-        
+        def __inOtherParts(pname, parts):
+            for p in parts:
+                if p.pname == pname:
+                    continue
+                if pname in p.embed_parts:
+                    return True
+            return False
 
+        # check languages
+        # FIXME
+        pass
 
-        assert False
+        # check need_parts
+        if "*" in data.need_parts:
+            partList = self._partDict.values()
+        else:
+            partList = [self._partDict[x] for x in data.need_parts]
+        for p in partList:
+            if not p.is_cached() and p.get_url() is None and not __inOtherParts(p.pname, self._partDict.values()):
+                return False
+
+        # check need_cached_parts
+        if "*" in data.need_cached_parts:
+            # we use partList generated from data.need_parts
+            pass
+        else:
+            partList = [self._partDict[x] for x in data.need_cached_parts]
+        for p in partList:
+            if not p.is_cached():
+                return False
+
+        return True
 
     def is_update_needed(self, element_usage):
         assert False
@@ -109,6 +114,25 @@ class Element:
     def get_local_dir(self):
         d = Handy.SYSTEM_DIR if self._library._libType else Handy.USER_DIR
         return os.path.join(d, self._etype, self._edatabase, self._eindex)
+
+    def _loadPartDict(self):
+        if self._partDict is not None:
+            return
+
+        c = self._library._dbConnDict[self._etype].cursor()
+        c.execute('''
+            SELECT p.pname, p.embed_parts
+                FROM tmp.element_part AS p, tmp.datasrc AS d
+                WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.edatabase = ? AND p.eindex = ?
+        ''', (self._edatabase, self._eindex, ))
+        pset = set()
+        row = c.fetchone()
+        while row is not None:
+            pset.add(row["pname"])
+            for x in row["embed_parts"].split(","):
+                pset.add(x)
+            row = c.fetchone()
+        self._partDict = [ElementPart(self, x) for x in pset]
 
 
 class ElementPart:
@@ -148,12 +172,20 @@ class ElementUsage:
     def __init__(self):
         self._data = {}
 
-    def add_data(self, etype, edatabase, eindex, data):
+    def add(self, etype, edatabase, eindex, data):
         assert (etype, edatabase, eindex) not in self._data
         assert isinstance(data, ElementUsage.Data)
+        if "*" in data.need_languages:
+            assert len(data.need_languages) == 1
+        if "*" in data.need_parts:
+            assert len(data.need_parts) == 1
+        if "*" in data.need_cached_parts:
+            assert len(data.need_cached_parts) == 1
+        if "*" not in data.need_parts:
+            assert data.need_cached_parts == ["*"] or Util.listIn(data.need_cached_parts, data.need_parts)
         self._data[(etype, edatabase, eindex)] = data
 
-    def get_data(self, etype, edatabase, eindex):
+    def get(self, etype, edatabase, eindex):
         ret = self.Data()
 
         for k, data in self._data.items():
