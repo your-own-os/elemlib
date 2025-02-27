@@ -79,13 +79,14 @@ class Element:
         else:
             partList = [self._partDict[x] for x in need.parts]
         for p in partList:
-            if p.is_cached():
+            p._loadBackend()
+            if p._backend.is_cached():
                 continue
-            if not p.is_update_needed():
-                # (p.is_cached() is False and p.is_update_needed() is False) means this part is not cachable
+            if not p._backend.is_update_needed():
+                # (p.is_cached() is False and p._backend.is_update_needed() is False) means this part is not cachable
                 continue
             if not ("*" in need.cached_parts or p.pname in need.cached_parts):
-                if p.get_url() is not None:
+                if p._backend.get_url() is not None:
                     # this part can be used without caching
                     continue
             return False
@@ -105,7 +106,8 @@ class Element:
         else:
             partList = [self._partDict[x] for x in need.cached_parts]
         for p in partList:
-            if p.is_update_needed():
+            p._loadBackend()
+            if p._backend.is_update_needed():
                 return True
 
         return False
@@ -123,8 +125,9 @@ class Element:
         else:
             partList = [self._partDict[x] for x in need.cached_parts]
         for p in partList:
-            if p.is_update_needed():
-                p.update()
+            p._loadBackend()
+            if p._backend.is_update_needed():
+                p._backend.update()
 
     def purge(self):
         for p in self._partDict.values():
@@ -177,10 +180,18 @@ class ElementPart:
         return c.fetchone()["embed_parts"].split(",")
 
     def get_url(self):
+        self._loadBackend()
         return self._backend.get_url(self)
 
     def is_cached(self):
+        self._loadBackend()
         return self._backend.is_cached(self)
+
+    def _loadBackend(self):
+        if self._backend is not None:
+            return
+
+        assert False
 
 
 class ElementUsage:
