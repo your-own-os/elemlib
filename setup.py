@@ -34,11 +34,9 @@ setup(
     packages=[
         'elemlib',
         'elemlib.edatasrc',
-        'elemlib.etype',
     ],
     package_dir={
         'elemlib': 'python3/elemlib',
         'elemlib.edatasrc': 'python3/elemlib/edatasrc',
-        'elemlib.etype': 'python3/elemlib/etype',
     }
 )
