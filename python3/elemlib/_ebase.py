@@ -320,8 +320,8 @@ class DataSourceBase(abc.ABC):
 
 class SyncDataBackendBase(abc.ABC):
 
-    @abc.abstractmethod
     @property
+    @abc.abstractmethod
     def from_datasrc(self):
         pass
 
