@@ -336,8 +336,8 @@ class SyncDataBackendBase(abc.ABC):
 
 class ElementPartBackendBase(abc.ABC):
 
-    @abc.abstractmethod
     @property
+    @abc.abstractmethod
     def from_datasrc(self):
         pass
 
