@@ -1,7 +1,11 @@
 what is element?
-1. element should be files when stored locally
-2. element should have no dependencies
+1. element must be stored as files when stored locally
+2. element must have no dependencies
 3. element must have a source
 4. element has flags
-5. human user should know, understand and use elements
-6. there're millions of elements
+5. there're millions of elements
+
+How element should be used?
+1. element should be used through application
+2. user must know each element, understand each element and use each element explicitly
+3. application must understand every element that it supports
