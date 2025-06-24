@@ -1,11 +1,16 @@
 what is element?
 1. element must be stored as files when stored locally
 2. element must have no dependencies
-3. element must have a source
-4. element has flags
+3. element has standard id & flags & parts
+4. elemnts with same id+flags and same parts (some part can be optional) must provide exactly the same experience to user, but can provide different files to application
 5. there're millions of elements
 
-How element should be used?
+how element should be used?
 1. element should be used through application
 2. user must know each element, understand each element and use each element explicitly
 3. application must understand every element that it supports
+
+how to obtain element?
+1. data source stores element info locally for query
+2. data source cache element parts according to id & flags
+3. mutilple data sources can provide the same element part
