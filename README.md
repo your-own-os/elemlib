@@ -1,12 +1,3 @@
-etypes:
-    ebook
-    game
-    movie
-    music_album
-    screensaver
-    tv_show
-    wallpaper
-
 edatabases:
     360
     bing
