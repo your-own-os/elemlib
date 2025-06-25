@@ -1,9 +1,10 @@
 what is element?
-1. element must be stored as files when stored locally
+1. element has standard id, full-id, flags, parts, profiles
 2. element must have no dependencies
-3. element has standard id & flags & parts
-4. elemnts with same id+flags and same parts (some part can be optional) must provide exactly the same experience to user, but can provide different files to application
+3. element must be stored as files locally
+4. elemnts with same full-id & flags & parts (some part can be optional) must provide exactly the same experience to user, but can provide different files to application
 5. there're millions of elements
+6. there're standard id <-> default-full-id mappings, user can override it using his/her own
 
 how element should be used?
 1. element should be used through application
@@ -11,6 +12,6 @@ how element should be used?
 3. application must understand every element that it supports
 
 how to obtain element?
-1. data source stores element info locally for query
-2. data source cache element parts according to id & flags
-3. mutilple data sources can provide the same element part
+1. data source stores element information locally for query
+2. data source caches element parts according to full-id & flags
+3. mutilple data sources can provide the same element part, and they can contain different files
