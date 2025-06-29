@@ -21,22 +21,29 @@
 # THE SOFTWARE.
 
 
-from .._ebase import DataSourceBase
+import os
+import json
+from datetime import datetime
+from .._ebase import ElementSourceBase
 
 
-class DataSource(DataSourceBase):
+class ElementSource(ElementSourceBase):
+
+    # some PSP games
+    # https://bbs.3dmgame.com/thread-6562469-1-1.html
+    # https://pan.baidu.com/s/1MGMDViVZcrcJNqoKc3Z4tw?pwd=6666#list/path=%2F
 
     @property
     def name(self):
-        return "igdb"
+        return "tdmgame"
 
     @property
     def description(self):
-        return "Video Game Database"
+        return "3DMGame"
 
     @property
     def homepage(self):
-        return "https://www.igdb.com"
+        return "https://www.3dmgame.com"
 
     @property
     def supported_etypes(self):
@@ -46,8 +53,12 @@ class DataSource(DataSourceBase):
     def supported_dir_types(self):
         return ["system", "user"]
 
-    def get_element(self, etype, edatabase, eindex):
+    @property
+    def retrieve_sync_data_last_update_time(self):
+        assert False
+
+    def get_sync_data_backend(self, etype):
         pass
 
-    def get_elements(self, query):
+    def get_element_part_backend(self, etype, esource, eindex, pname):
         pass

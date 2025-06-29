@@ -93,6 +93,10 @@ class Handy:
         return 0
 
     @staticmethod
+    def dataSrcGetSortedList(dataSrcDict, etype):
+        return sorted(dataSrcDict.values(), key=lambda x: x.get_priority(etype))
+
+    @staticmethod
     def dbReadSyncDataLastUpdateTime(c, schema, datasrc):
         c.execute("SELECT MAX(last_update_time) FROM %s.datasrc WHERE name = ?" % (schema), (datasrc, ))
         row = c.fetchone()

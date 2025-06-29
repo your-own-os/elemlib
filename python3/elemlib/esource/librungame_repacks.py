@@ -30,10 +30,10 @@ import subprocess
 from datetime import datetime
 from .._util import Util
 from .._handy import Handy
-from .._ebase import DataSourceBase, SyncDataBackendBase, ElementPartBackendBase
+from .._ebase import ElementSourceBase, SyncDataBackendBase, ElementPartBackendBase
 
 
-class DataSource(DataSourceBase):
+class ElementSource(ElementSourceBase):
 
     def __init__(self, tmp_dir):
         self._tmpDir = tmp_dir
@@ -64,7 +64,7 @@ class DataSource(DataSourceBase):
         return SyncDataBackend(self)
 
     @functools.cache
-    def get_element_part_backend(self, etype, edatabase, eindex, pname):
+    def get_element_part_backend(self, etype, esource, eindex, pname):
         assert etype == "game"
         return ElementPartBackend()
 
@@ -88,10 +88,10 @@ class SyncDataBackend(SyncDataBackendBase):
             try:
                 Handy.dbDeleteSyncData(c, "main", obj.name)
                 for fn in os.listdir(mntDir):
-                    edatabase, eindex = _idMap.reverse[fn]
+                    esource, eindex = _idMap.reverse[fn]
                     db_cursor.execute('''
-                        INSERT INTO main.element_part (edatabase, eindex, pname, embed_parts, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
-                    ''' % (edatabase, eindex, "main", "", self._datasrc.name))
+                        INSERT INTO main.element_part (esource, eindex, pname, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
+                    ''' % (esource, eindex, "main", self._datasrc.name))
 
                 db_cursor.execute("COMMIT")
             except BaseException:
@@ -110,7 +110,7 @@ class ElementPartBackend(ElementPartBackendBase):
 
     def get_url(self, element_part):
         if element_part.pname == "main":
-            gameName = _idMap[(element_part._elem.edatabase, element_part._elem.eindex)]
+            gameName = _idMap[(element_part._elem.esource, element_part._elem.eindex)]
             url = os.path.join("mirror://chinese-dos-games", gameName, gameName + ".7z")
             url = mrget.target_urls(url, protocols=["http", "https"], max_count=3)[0]
             return url
@@ -118,7 +118,7 @@ class ElementPartBackend(ElementPartBackendBase):
             return None
 
     def is_cached(self, element_part):
-        gameName = _idMap[(element_part._elem.edatabase, element_part._elem.eindex)]
+        gameName = _idMap[(element_part._elem.esource, element_part._elem.eindex)]
         gameFullfn = os.path.join(element_part._elem.get_local_dir(), gameName + ".7z")
         return os.path.exists(gameFullfn)
 
@@ -126,7 +126,7 @@ class ElementPartBackend(ElementPartBackendBase):
         return not self.is_cached(element_part)
 
     def update(self, element_part):
-        gameName = _idMap[(element_part._elem.edatabase, element_part._elem.eindex)]
+        gameName = _idMap[(element_part._elem.esource, element_part._elem.eindex)]
 
         url = mrget.target_urls("mirror://librungame-repacks", protocols=["http", "https"], max_count=3)[0]
 

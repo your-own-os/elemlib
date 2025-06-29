@@ -33,10 +33,10 @@ setup(
     ],
     packages=[
         'elemlib',
-        'elemlib.edatasrc',
+        'elemlib.esource',
     ],
     package_dir={
         'elemlib': 'python3/elemlib',
-        'elemlib.edatasrc': 'python3/elemlib/edatasrc',
+        'elemlib.esource': 'python3/elemlib/esource',
     }
 )

@@ -32,10 +32,10 @@ import subprocess
 from datetime import datetime
 from .._util import Util
 from .._handy import Handy
-from .._ebase import DataSourceBase, SyncDataBackendBase, ElementPartBackendBase
+from .._ebase import ElementSourceBase
 
 
-class DataSource(DataSourceBase):
+class ElementSource(ElementSourceBase):
 
     def __init__(self, tmpDir):
         self._tmpDir = tmpDir
@@ -60,30 +60,11 @@ class DataSource(DataSourceBase):
     def supported_dir_types(self):
         return ["system", "user"]
 
-    @functools.cache
-    def get_sync_data_backend(self, etype):
+    def retrieve_sync_data_last_update_time(self, etype):
         assert etype == "game"
-        return SyncDataBackend(self)
-
-    @functools.cache
-    def get_element_part_backend(self, etype, edatabase, eindex, pname):
-        assert etype == "game"
-        return ElementPartBackend()
-
-
-class SyncDataBackend(SyncDataBackendBase):
-
-    def __init__(self, datasrc):
-        self._datasrc = datasrc
-
-    @property
-    def from_datasrc(self):
-        return self._datasrc
-
-    def retrieve_last_update_time(self, etype):
         return datetime.min
 
-    def update(self, etype, db_cursor):
+    def update_sync_data(self, etype, db_cursor):
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
         with Util.mountHttpDir(url, parentDir=self._datasrc._tmpDir) as mntDir:
             db_cursor.execute("BEGIN TRANSACTION")
@@ -92,29 +73,32 @@ class SyncDataBackend(SyncDataBackendBase):
                 for fn in os.listdir(mntDir):
                     jsonData = json.loads(pathlib.Path(os.path.join(mntDir, "game.json")).read_text())
                     if fn in _idMap.reverse:
-                        edatabase, eindex = _idMap.reverse[fn]
+                        esource, eindex = _idMap.reverse[fn]
                     else:
-                        edatabase, eindex = "chinese-dos-games", fn
+                        esource, eindex = "chinese-dos-games", fn
                     db_cursor.execute('''
-                        INSERT INTO main.element_part (edatabase, eindex, pname, embed_parts, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
-                    ''' % (edatabase, eindex, "main", "thumbnail", self._datasrc.name))
+                        INSERT INTO main.element_part (esource, eindex, pname, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
+                    ''' % (esource, eindex, "main", self._datasrc.name))
 
                 db_cursor.execute("COMMIT")
             except BaseException:
                 db_cursor.execute("ROLLBACK")
                 raise
 
+    def get_cached_element_parts(self, element_id):
+        pass
 
-class ElementPartBackend(ElementPartBackendBase):
+    def is_element_part_cached(self, element_part):
+        pass
 
-    def __init__(self, datasrc):
-        self._datasrc = datasrc
+    def is_element_part_need_update(self, element_part):
+        pass
 
-    @property
-    def from_datasrc(self):
-        return self._datasrc
+    def update_element_part(self, element_part):
+        pass
 
-    def get_url(self, element_part):
+    def get_element_part_url(self, element_part):
+        assert etype == "game"
         if element_part.pname == "main":
             gameName = _getGameName(element_part)
             url = os.path.join("mirror://chinese-dos-games", gameName, gameName + ".zip")
@@ -122,6 +106,9 @@ class ElementPartBackend(ElementPartBackendBase):
             return url
         else:
             return None
+
+
+class ElementPartBackend(ElementPartBackendBase):
 
     def is_cached(self, element_part):
         assert element_part.pname in ["main", "thumbernail"]
@@ -169,8 +156,8 @@ _idMap = bidict({
 
 
 def _getGameName(element_part):
-    gameName = _idMap.get((element_part._elem.edatabase, element_part._elem.eindex), None)
+    gameName = _idMap.get((element_part._elem.esource, element_part._elem.eindex), None)
     if gameName is None:
-        assert element_part._elem.edatabase == "chinese-dos-games"
+        assert element_part._elem.esource == "chinese-dos-games"
         gameName = element_part._elem.eindex
     return gameName

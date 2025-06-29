@@ -41,12 +41,12 @@ class Library:
         self._dataSrcDict = {}
         if True:
             selfDir = os.path.dirname(os.path.realpath(__file__))
-            for fn in os.listdir(os.path.join(selfDir, "edatasrc")):
+            for fn in os.listdir(os.path.join(selfDir, "esource")):
                 if fn == "__init__.py" or not fn.endswith(".py"):
                     continue
                 modname = fn[:-3]    # remove ".py" extension
-                exec("from .edatasrc.%s import DataSource" % (modname))
-                self._dataSrcDict[modname] = eval("DataSource(os.path.join(self._tmpDir, modname))")
+                exec("from .esource.%s import ElementSource" % (modname))
+                self._dataSrcDict[modname] = eval("ElementSource(os.path.join(self._tmpDir, modname))")
 
         self._dbConnDict = {}
 
@@ -94,39 +94,48 @@ class Library:
                     c.execute("ROLLBACK")
                     raise
 
-    def has_element(self, etype, edatabase, eindex, element_usage=None):
+    def normalize_element(self, etype, esource, eindex):
+        dataSrc = self._dataSrcDict[esource]
+
+        while True:
+            newDataSrc = None
+            newIndex = None
+            for esource2, eindex2 in dataSrc.map_element(eindex):
+                assert self._dataSrcDict[esource2].get_priority(etype) > dataSrc.get_priority(etype)
+                if newDataSrc is None or self._dataSrcDict[esource2].get_priority(etype) > newDataSrc.get_priority(etype):
+                    newDataSrc = self._dataSrcDict[esource2]
+                    newIndex = eindex2
+
+            if newDataSrc is not None:
+                dataSrc = newDataSrc
+                eindex = newIndex
+                continue
+
+            return (dataSrc.name, eindex)
+
+    def has_element(self, etype, esource, eindex):
         self._ensureDbConn(etype)
 
         c = self._dbConnDict[etype].cursor()
         c.execute('''
-            SELECT p.edatabase, p.eindex
+            SELECT p.esource, p.eindex
                 FROM tmp.element_part AS p, tmp.datasrc AS d
-                WHERE p.from_datasrc = d.name AND p.db = d.db AND p.edatabase = ? AND p.eindex = ?
-        ''', (edatabase, eindex, ))
-        if c.fetchone() is None:
-            return False
+                WHERE p.from_datasrc = d.name AND p.db = d.db AND p.esource = ? AND p.eindex = ?
+        ''', (esource, eindex, ))
+        return c.fetchone() is not None
 
-        if element_usage is not None:
-            e = Element(self, etype, edatabase, eindex)
-            if not e.is_usable(element_usage):
-                return False
+    def get_element(self, etype, esource, eindex):
+        assert self.has_element(etype, esource, eindex)
+        return Element(self, etype, esource, eindex)
 
-        return True
-
-    def get_element(self, etype, edatabase, eindex, element_usage=None):
-        assert self.has_element(etype, edatabase, eindex, element_usage)
-        return Element(self, etype, edatabase, eindex)
-
-    def get_elements(self, etype, edatabase, eindex, element_usage=None):
+    def get_elements(self, etype, esource, eindex_wildcard):
         self._ensureDbConn(etype)
 
         ret = []
         for ed, ei in self._iterateSyncDataElements(etype):
-            if not fnmatch.fnmatch(ed, edatabase) or not fnmatch.fnmatch(ei, eindex):
+            if not fnmatch.fnmatch(ed, esource) or not fnmatch.fnmatch(ei, eindex_wildcard):
                 continue
-            e = Element(self, etype, ed, ei)
-            if element_usage is None or e.is_usable(element_usage):
-                ret.append(e)
+            ret.append(Element(self, etype, ed, ei))
         return ret
 
     def clean(self):
@@ -201,13 +210,10 @@ class Library:
                     PRIMARY KEY (name)
                 );
                 CREATE TABLE element_part (
-                    edatabase TEXT NOT NULL,
+                    esource TEXT NOT NULL,
                     eindex TEXT NOT NULL,
                     pname TEXT NOT NULL,
-                    embed_parts TEXT NOT NULL DEFAULT "",
-                    private_data TEXT,
-                    from_datasrc TEXT NOT NULL,
-                    PRIMARY KEY (edatabase, eindex, pname, from_datasrc)
+                    PRIMARY KEY (esource, eindex, pname)
                 );
             ''')
             break
@@ -275,11 +281,11 @@ class Library:
     def _iterateSyncDataElements(self, etype):
         c = self._dbConnDict[etype].cursor()
         c.execute('''
-            SELECT DISTINCT p.edatabase, p.eindex
+            SELECT DISTINCT p.esource, p.eindex
                 FROM tmp.element_part AS p, tmp.datasrc AS d
                 WHERE p.from_datasrc = d.name AND p.db = d.db
         ''')
         row = c.fetchone()
         while row is not None:
-            yield (row['edatabase'], row['eindex'])
+            yield (row['esource'], row['eindex'])
             row = c.fetchone()

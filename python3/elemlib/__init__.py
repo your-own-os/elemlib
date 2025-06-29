@@ -34,6 +34,5 @@ __version__ = "0.0.1"
 
 from ._ebase import Element
 from ._ebase import ElementPart
-from ._ebase import ElementUsage
 
 from ._emain import Library

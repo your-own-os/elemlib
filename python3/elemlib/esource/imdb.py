@@ -24,30 +24,26 @@
 import os
 import json
 from datetime import datetime
-from .._ebase import DataSourceBase
+from .._ebase import ElementSourceBase
 
 
-class DataSource(DataSourceBase):
-
-    # some PSP games
-    # https://bbs.3dmgame.com/thread-6562469-1-1.html
-    # https://pan.baidu.com/s/1MGMDViVZcrcJNqoKc3Z4tw?pwd=6666#list/path=%2F
+class ElementSource(ElementSourceBase):
 
     @property
     def name(self):
-        return "tdmgame"
+        return "imdb"
 
     @property
     def description(self):
-        return "3DMGame"
+        return "Internet Movie Database"
 
     @property
     def homepage(self):
-        return "https://www.3dmgame.com"
+        return "https://www.imdb.com"
 
     @property
     def supported_etypes(self):
-        return ["game"]
+        return ["movie", "tv-show"]
 
     @property
     def supported_dir_types(self):
@@ -60,5 +56,5 @@ class DataSource(DataSourceBase):
     def get_sync_data_backend(self, etype):
         pass
 
-    def get_element_part_backend(self, etype, edatabase, eindex, pname):
+    def get_element_part_backend(self, etype, esource, eindex, pname):
         pass

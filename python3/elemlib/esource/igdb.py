@@ -21,40 +21,33 @@
 # THE SOFTWARE.
 
 
-import os
-import json
-from datetime import datetime
-from .._ebase import DataSourceBase
+from .._ebase import ElementSourceBase
 
 
-class DataSource(DataSourceBase):
+class ElementSource(ElementSourceBase):
 
     @property
     def name(self):
-        return "github-bing-wallpaper"
+        return "igdb"
 
     @property
     def description(self):
-        return "GitHub repository for Bing Wallpapers"
+        return "Video Game Database"
 
     @property
     def homepage(self):
-        return "https://github.com/niumoo/bing-wallpaper"
+        return "https://www.igdb.com"
 
     @property
     def supported_etypes(self):
-        return ["wallpaper"]
+        return ["game"]
 
     @property
     def supported_dir_types(self):
         return ["system", "user"]
 
-    @property
-    def retrieve_sync_data_last_update_time(self):
-        assert False
-
-    def get_sync_data_backend(self, etype):
+    def get_element(self, etype, esource, eindex):
         pass
 
-    def get_element_part_backend(self, etype, edatabase, eindex, pname):
+    def get_elements(self, query):
         pass

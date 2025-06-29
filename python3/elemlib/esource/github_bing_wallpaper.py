@@ -24,26 +24,26 @@
 import os
 import json
 from datetime import datetime
-from .._ebase import DataSourceBase
+from .._ebase import ElementSourceBase
 
 
-class DataSource(DataSourceBase):
+class ElementSource(ElementSourceBase):
 
     @property
     def name(self):
-        return "imdb"
+        return "github-bing-wallpaper"
 
     @property
     def description(self):
-        return "Internet Movie Database"
+        return "GitHub repository for Bing Wallpapers"
 
     @property
     def homepage(self):
-        return "https://www.imdb.com"
+        return "https://github.com/niumoo/bing-wallpaper"
 
     @property
     def supported_etypes(self):
-        return ["movie", "tv-show"]
+        return ["wallpaper"]
 
     @property
     def supported_dir_types(self):
@@ -56,5 +56,5 @@ class DataSource(DataSourceBase):
     def get_sync_data_backend(self, etype):
         pass
 
-    def get_element_part_backend(self, etype, edatabase, eindex, pname):
+    def get_element_part_backend(self, etype, esource, eindex, pname):
         pass
