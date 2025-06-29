@@ -98,6 +98,8 @@ class Library:
         return Handy.elemGetMaxPriorityId(self._dataSrcDict, etype, esource, eindex)
 
     def has_element(self, etype, esource, eindex):
+        assert (esource, eindex) == self.normalize_element_id(etype, esource, eindex)
+
         self._ensureDbConn(etype)
 
         c = self._dbConnDict[etype].cursor()
