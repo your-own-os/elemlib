@@ -249,7 +249,11 @@ class ElementSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def map_element(self, etype, eindex):
+    def map_element_up(self, etype, eindex):
+        pass
+
+    @abc.abstractmethod
+    def map_element_down(self, etype, esource, eindex):
         pass
 
     @abc.abstractmethod

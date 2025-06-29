@@ -51,9 +51,9 @@ class DataError(Exception):
 
 class Handy:
 
-    SYSTEM_DIR = "/usr/share/elements"
+    SYSTEM_DIR = "/var/cache/elemlib"
 
-    USER_DIR = os.path.expanduser("~/.cache/elements")
+    USER_DIR = os.path.expanduser("~/.cache/elemlib")
 
     @staticmethod
     def compareVerion(ver1, ver2):
@@ -93,6 +93,10 @@ class Handy:
         return 0
 
     @staticmethod
+    def dataSrcFilterByEType(dataSrcDict, etype):
+        return [x for x in dataSrcDict.values() if etype in x.suported_etypes]
+
+    @staticmethod
     def dataSrcGetSortedList(dataSrcDict, etype):
         return sorted(dataSrcDict.values(), key=lambda x: x.get_priority(etype), reverse=True)
 
@@ -104,7 +108,7 @@ class Handy:
         while True:
             newDataSrc = None
             newIndex = None
-            for esource2, eindex2 in dataSrc.map_element(etype, eindex):
+            for esource2, eindex2 in dataSrc.map_element_up(etype, eindex):
                 assert dataSrcDict[esource2].get_priority(etype) > dataSrc.get_priority(etype)
                 if newDataSrc is None or dataSrcDict[esource2].get_priority(etype) > newDataSrc.get_priority(etype):
                     newDataSrc = dataSrcDict[esource2]
@@ -123,7 +127,7 @@ class Handy:
         oriLen = 0
         while len(ret) > oriLen:
             esource, eindex = ret[oriLen]
-            for esource2, eindex2 in dataSrcDict[esource].map_element(etype, eindex):
+            for esource2, eindex2 in dataSrcDict[esource].map_element_up(etype, eindex):
                 assert dataSrcDict[esource2].get_priority(etype) > dataSrcDict[esource].get_priority(etype)
                 if (esource2, eindex2) not in ret:
                     ret.append((esource2, eindex2))

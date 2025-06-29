@@ -61,38 +61,35 @@ class Library:
     def is_sync_needed(self, etype):
         self._ensureDbConn(etype)
 
-        for obj in self._dataSrcDict.values():
-            if etype in obj.supported_etypes:
-                localLastUpdateTime = Handy.dbReadSyncDataLastUpdateTime(self._dbConnDict[etype].cursor(), "tmp", obj.name)
-                if localLastUpdateTime is None or obj.retrieve_sync_data_last_update_time() > localLastUpdateTime:
-                    return True
+        for obj in Handy.dataSrcFilterByEType(self._dataSrcDict, etype):
+            localLastUpdateTime = Handy.dbReadSyncDataLastUpdateTime(self._dbConnDict[etype].cursor(), "tmp", obj.name)
+            if localLastUpdateTime is None or obj.retrieve_sync_data_last_update_time() > localLastUpdateTime:
+                return True
         return False
 
     def sync(self, etype):
         self._ensureDbConn(etype)
 
         c = self._dbConnDict[etype].cursor()
-        for obj in self._dataSrcDict.values():
-            if etype in obj.supported_etypes:
-                syncDataBackend = obj.get_sync_data_backend(etype)
-                dt = syncDataBackend.retrieve_last_update_time(etype)
-                c.execute("BEGIN TRANSACTION")
-                try:
-                    dt2 = Handy.dbReadSyncDataLastUpdateTime(c, "sys", obj.name)
-                    if dt2 is not None and dt2 >= dt:
-                        Handy.dbDeleteSyncData(c, "main", obj.name)
-                        c.execute("COMMIT")
-                        continue
-                    dt2 = Handy.dbReadSyncDataLastUpdateTime(c, "main", obj.name)
-                    if dt2 is not None and dt2 >= dt:
-                        c.execute("COMMIT")
-                        continue
-                    syncDataBackend.update(etype, c)
-                    c.dbWriteSyncDataLastUpdateTime(c, "main", obj.name, dt)
+        for obj in Handy.dataSrcFilterByEType(self._dataSrcDict, etype):
+            dt = obj.retrieve_sync_data_last_update_time(etype)
+            c.execute("BEGIN TRANSACTION")
+            try:
+                dt2 = Handy.dbReadSyncDataLastUpdateTime(c, "sys", obj.name)
+                if dt2 is not None and dt2 >= dt:
+                    Handy.dbDeleteSyncData(c, "main", obj.name)
                     c.execute("COMMIT")
-                except BaseException:
-                    c.execute("ROLLBACK")
-                    raise
+                    continue
+                dt2 = Handy.dbReadSyncDataLastUpdateTime(c, "main", obj.name)
+                if dt2 is not None and dt2 >= dt:
+                    c.execute("COMMIT")
+                    continue
+                obj.update_sync_data(etype, c)
+                c.dbWriteSyncDataLastUpdateTime(c, "main", obj.name, dt)
+                c.execute("COMMIT")
+            except BaseException:
+                c.execute("ROLLBACK")
+                raise
 
     def normalize_element_id(self, etype, esource, eindex):
         return Handy.elemGetMaxPriorityId(self._dataSrcDict, etype, esource, eindex)
@@ -105,8 +102,8 @@ class Library:
         c = self._dbConnDict[etype].cursor()
         c.execute('''
             SELECT p.esource, p.eindex
-                FROM tmp.element_part AS p, tmp.datasrc AS d
-                WHERE p.from_datasrc = d.name AND p.db = d.db AND p.esource = ? AND p.eindex = ?
+                FROM tmp.element_part AS p
+                WHERE p.esource = d.name AND p.db = d.db AND p.esource = ? AND p.eindex = ?
         ''', (esource, eindex, ))
         return c.fetchone() is not None
 
@@ -153,30 +150,19 @@ class Library:
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.dispose()
 
-    def _ensureDir(self, etype):
-        pathList = []
-        pathList.append(Handy.SYSTEM_DIR if self._libType else Handy.USER_DIR)
-        pathList.append(os.path.join(pathList[0], etype))
-
-        for path in pathList:
-            if not os.path.exists(path):
-                os.makedirs(path)
-                # FIXME: should ensure mode
-
     def _ensureDbConn(self, etype):
         if etype in self._dbConnDict:
             return
-
-        # current directory
-        self._ensureDir(etype)
 
         # current database
         conn = None
         cursor = None
         while True:
             baseDir = Handy.SYSTEM_DIR if self._libType else Handy.USER_DIR
+            os.makedirs(baseDir, exist_ok=True)
+            # FIXME: should ensure mode
 
-            fullfn = os.path.join(baseDir, etype, ".sync-data")
+            fullfn = os.path.join(baseDir, "%s.sync-data" % (etype))
             if os.path.exists(fullfn):
                 conn = sqlite3.connect(fullfn)
                 if Util.sqliteHasTables(conn, "datasrc", "element", "element_part"):
@@ -207,10 +193,10 @@ class Library:
         # parent database and union-view
         # SELECT should happen in tmp.*
         while True:
-            s = " UNION ALL ".join(["SELECT '%s' AS datasrc, %d AS priority" % (obj.name, obj.priority) for obj in self._dataSrcDict.values()])
+            s = " UNION ALL ".join(["SELECT '%s' AS datasrc, %d AS priority" % (x.name, x.get_priority(etype)) for x in self._dataSrcDict.values()])
 
             if not self._libType:
-                fullfn = os.path.join(Handy.SYSTEM_DIR, etype, ".sync-data")
+                fullfn = os.path.join(Handy.SYSTEM_DIR, "%s.sync-data" % (etype))
                 if os.path.exists(fullfn):
                     cursor.execute("ATTACH DATABASE '%s' AS sys" % (fullfn))
                     cursor.executescript('''
