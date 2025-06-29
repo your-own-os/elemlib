@@ -94,24 +94,8 @@ class Library:
                     c.execute("ROLLBACK")
                     raise
 
-    def normalize_element(self, etype, esource, eindex):
-        dataSrc = self._dataSrcDict[esource]
-
-        while True:
-            newDataSrc = None
-            newIndex = None
-            for esource2, eindex2 in dataSrc.map_element(eindex):
-                assert self._dataSrcDict[esource2].get_priority(etype) > dataSrc.get_priority(etype)
-                if newDataSrc is None or self._dataSrcDict[esource2].get_priority(etype) > newDataSrc.get_priority(etype):
-                    newDataSrc = self._dataSrcDict[esource2]
-                    newIndex = eindex2
-
-            if newDataSrc is not None:
-                dataSrc = newDataSrc
-                eindex = newIndex
-                continue
-
-            return (dataSrc.name, eindex)
+    def normalize_element_id(self, etype, esource, eindex):
+        return Handy.elemGetMaxPriorityId(self._dataSrcDict, etype, esource, eindex)
 
     def has_element(self, etype, esource, eindex):
         self._ensureDbConn(etype)

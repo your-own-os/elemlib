@@ -249,7 +249,7 @@ class ElementSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def map_element(self, eindex):
+    def map_element(self, etype, eindex):
         pass
 
     @abc.abstractmethod
@@ -261,7 +261,7 @@ class ElementSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def get_cached_element_parts(self, element_id):
+    def get_cached_element_parts(self, etype, eindex):
         pass
 
     @abc.abstractmethod

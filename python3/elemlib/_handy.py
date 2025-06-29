@@ -94,7 +94,44 @@ class Handy:
 
     @staticmethod
     def dataSrcGetSortedList(dataSrcDict, etype):
-        return sorted(dataSrcDict.values(), key=lambda x: x.get_priority(etype))
+        return sorted(dataSrcDict.values(), key=lambda x: x.get_priority(etype), reverse=True)
+
+    @staticmethod
+    def elementGetMaxPriorityId(dataSrcDict, etype, esource, eindex):
+        dataSrc = self._dataSrcDict[esource]
+        esource = None                          # we don't use esource anymore in this function
+
+        while True:
+            newDataSrc = None
+            newIndex = None
+            for esource2, eindex2 in dataSrc.map_element(etype, eindex):
+                assert self._dataSrcDict[esource2].get_priority(etype) > dataSrc.get_priority(etype)
+                if newDataSrc is None or self._dataSrcDict[esource2].get_priority(etype) > newDataSrc.get_priority(etype):
+                    newDataSrc = self._dataSrcDict[esource2]
+                    newIndex = eindex2
+
+            if newDataSrc is not None:
+                dataSrc = newDataSrc
+                eindex = newIndex
+                continue
+
+            return (dataSrc.name, eindex)
+
+
+
+    @staticmethod
+    def elementGetAllId(dataSrcDict, etype, esource, eindex):
+        ret = [(esource, eindex)]
+        oriLen = 0
+        while len(ret) > oriLen:
+            esource, eindex = ret[oriLen]
+            for esource2, eindex2 in dataSrcDict[esource].map_element(etype, eindex):
+                if (esource2, eindex2) in ret:
+                    continue
+                assert dataSrcDict[esource2].get_priority(etype) > dataSrcDict[esource].get_priority(etype)
+                ret.append((esource2, eindex2))
+            oriLen += 1
+        return ret
 
     @staticmethod
     def dbReadSyncDataLastUpdateTime(c, schema, datasrc):
