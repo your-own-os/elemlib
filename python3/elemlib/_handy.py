@@ -154,7 +154,7 @@ class Handy:
         c.execute("UPSERT INTO %s.datasrc (name, last_update_time) VALUES (?, ?)" % (schema), (datasrc, value.timestamp(), ))
 
     @staticmethod
-    def dbDeleteSyncData(c, schema, datasrc, db_cursor):
+    def dbDeleteSyncData(c, schema, datasrc):
         c.executescript('''
             BEGIN TRANSACTION;
             DELETE FROM %s.element_part WHERE from_datasrc = %s;

@@ -59,18 +59,15 @@ class Library:
         del self._libType
 
     def is_sync_needed(self, etype):
-        self._ensureDbConn(etype)
-
+        c = self._ensureDbConn(etype)
         for obj in Handy.dataSrcFilterByEType(self._dataSrcDict, etype):
-            localLastUpdateTime = Handy.dbReadSyncDataLastUpdateTime(self._dbConnDict[etype].cursor(), "tmp", obj.name)
+            localLastUpdateTime = Handy.dbReadSyncDataLastUpdateTime(c, "tmp", obj.name)
             if localLastUpdateTime is None or obj.retrieve_sync_data_last_update_time() > localLastUpdateTime:
                 return True
         return False
 
     def sync(self, etype):
-        self._ensureDbConn(etype)
-
-        c = self._dbConnDict[etype].cursor()
+        c = self._ensureDbConn(etype)
         for obj in Handy.dataSrcFilterByEType(self._dataSrcDict, etype):
             dt = obj.retrieve_sync_data_last_update_time(etype)
             c.execute("BEGIN TRANSACTION")
@@ -85,7 +82,7 @@ class Library:
                     c.execute("COMMIT")
                     continue
                 obj.update_sync_data(etype, c)
-                c.dbWriteSyncDataLastUpdateTime(c, "main", obj.name, dt)
+                Handy.dbWriteSyncDataLastUpdateTime(c, "main", obj.name, dt)
                 c.execute("COMMIT")
             except BaseException:
                 c.execute("ROLLBACK")
@@ -95,31 +92,32 @@ class Library:
         return Handy.elemGetMaxPriorityElementId(self._dataSrcDict, etype, esource, eindex)
 
     def has_element(self, etype, esource, eindex):
-        assert (esource, eindex) == self.normalize_element_id(etype, esource, eindex)
-
-        self._ensureDbConn(etype)
-
-        c = self._dbConnDict[etype].cursor()
-        c.execute('''
-            SELECT p.esource, p.eindex
-                FROM tmp.element_part AS p
-                WHERE p.esource = d.name AND p.db = d.db AND p.esource = ? AND p.eindex = ?
-        ''', (esource, eindex, ))
-        return c.fetchone() is not None
+        esource, eindex = Handy.elemGetMaxPriorityElementId(self._dataSrcDict, etype, esource, eindex)
+        return self._hasElement(etype, esource, eindex)
 
     def get_element(self, etype, esource, eindex):
-        assert self.has_element(etype, esource, eindex)
+        esource, eindex = Handy.elemGetMaxPriorityElementId(self._dataSrcDict, etype, esource, eindex)
+        assert self._hasElement(etype, esource, eindex)
         return Element(self, etype, esource, eindex)
 
     def get_elements(self, etype, esource, eindex_wildcard):
-        self._ensureDbConn(etype)
+        c = self._ensureDbConn(etype)
 
-        ret = []
-        for ed, ei in self._iterateSyncDataElements(etype):
-            if not fnmatch.fnmatch(ed, esource) or not fnmatch.fnmatch(ei, eindex_wildcard):
-                continue
-            ret.append(Element(self, etype, ed, ei))
-        return ret
+        elemIdSet = set()
+        if True:
+            c.execute('''
+                SELECT DISTINCT p.esource, p.eindex
+                    FROM tmp.element_part AS p, tmp.datasrc AS d
+                    WHERE p.esource = d.name AND p.db = d.db
+            ''')
+            row = c.fetchall()
+            while row is not None:
+                if (esource == "*" or row['esource'] == esource) and fnmatch.fnmatch(row['eindex'], eindex_wildcard):
+                    esource, eindex = Handy.elemGetMaxPriorityElementId(self._dataSrcDict, etype, row['esource'], row['eindex'])
+                    elemIdSet.add((esource, eindex))
+                row = c.fetchone()
+
+        return [Element(self, etype, esource, eindex) for esource, eindex in elemIdSet]
 
     def clean(self):
         if not self._libType:
@@ -249,15 +247,18 @@ class Library:
             break
 
         self._dbConnDict[etype] = conn
+        return cursor
 
-    def _iterateSyncDataElements(self, etype):
-        c = self._dbConnDict[etype].cursor()
-        c.execute('''
-            SELECT DISTINCT p.esource, p.eindex
-                FROM tmp.element_part AS p, tmp.datasrc AS d
-                WHERE p.from_datasrc = d.name AND p.db = d.db
-        ''')
-        row = c.fetchone()
-        while row is not None:
-            yield (row['esource'], row['eindex'])
-            row = c.fetchone()
+    def _hasElement(self, etype, esource, eindex):
+        elemIdList = Handy.elemGetAllElementIdList(self._dataSrcDict, etype, esource, eindex)
+
+        c = self._ensureDbConn(etype)
+        for esource, eindex in elemIdList:
+            c.execute('''
+                SELECT p.esource, p.eindex
+                    FROM tmp.element_part AS p
+                    WHERE p.esource = d.name AND p.db = d.db AND p.esource = ? AND p.eindex = ?
+            ''', (esource, eindex, ))
+            if c.fetchone() is not None:
+                return True
+        return False
