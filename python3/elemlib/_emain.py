@@ -92,12 +92,14 @@ class Library:
         return Handy.elemGetMaxPriorityElementId(self._dataSrcDict, etype, esource, eindex)
 
     def has_element(self, etype, esource, eindex):
+        c = self._ensureDbConn(etype)
         esource, eindex = Handy.elemGetMaxPriorityElementId(self._dataSrcDict, etype, esource, eindex)
-        return self._hasElement(etype, esource, eindex)
+        return self._hasElement(c, etype, esource, eindex)
 
     def get_element(self, etype, esource, eindex):
+        c = self._ensureDbConn(etype)
         esource, eindex = Handy.elemGetMaxPriorityElementId(self._dataSrcDict, etype, esource, eindex)
-        assert self._hasElement(etype, esource, eindex)
+        assert self._hasElement(c, etype, esource, eindex)
         return Element(self, etype, esource, eindex)
 
     def get_elements(self, etype, esource, eindex_wildcard):
@@ -105,11 +107,7 @@ class Library:
 
         elemIdSet = set()
         if True:
-            c.execute('''
-                SELECT DISTINCT p.esource, p.eindex
-                    FROM tmp.element_part AS p, tmp.datasrc AS d
-                    WHERE p.esource = d.name AND p.db = d.db
-            ''')
+            c.execute("SELECT DISTINCT p.esource, p.eindex FROM tmp.element_part AS p")
             row = c.fetchall()
             while row is not None:
                 if (esource == "*" or row['esource'] == esource) and fnmatch.fnmatch(row['eindex'], eindex_wildcard):
@@ -117,6 +115,7 @@ class Library:
                     elemIdSet.add((esource, eindex))
                 row = c.fetchone()
 
+        assert len(elemIdSet) > 0
         return [Element(self, etype, esource, eindex) for esource, eindex in elemIdSet]
 
     def clean(self):
@@ -127,8 +126,7 @@ class Library:
                 if not os.path.exists(os.path.join(etypeDir, ".sync-data")):
                     os.rmdir(etypeDir)
                     continue
-                self._ensureDbConn(etype)
-                c = self._dbConnDict[etype].cursor()
+                c = self._ensureDbConn(etype)
                 for obj in self._dataSrcDict.values():
                     if etype in obj.supported_etypes:
                         dt = obj.retrieve_sync_data_last_update_time(etype)
@@ -150,7 +148,7 @@ class Library:
 
     def _ensureDbConn(self, etype):
         if etype in self._dbConnDict:
-            return
+            return self._dbConnDict[etype].cursor()
 
         # current database
         conn = None
@@ -249,10 +247,8 @@ class Library:
         self._dbConnDict[etype] = conn
         return cursor
 
-    def _hasElement(self, etype, esource, eindex):
+    def _hasElement(self, c, etype, esource, eindex):
         elemIdList = Handy.elemGetAllElementIdList(self._dataSrcDict, etype, esource, eindex)
-
-        c = self._ensureDbConn(etype)
         for esource, eindex in elemIdList:
             c.execute('''
                 SELECT p.esource, p.eindex
