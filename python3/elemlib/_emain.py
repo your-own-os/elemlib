@@ -22,6 +22,7 @@
 
 
 import os
+import glob
 import shutil
 import sqlite3
 import fnmatch
@@ -34,7 +35,7 @@ from ._ebase import Element
 class Library:
 
     def __init__(self, system_library_or_user_library=False, read_only=False, tmp_dir=None):
-        self._libType = system_library_or_user_library
+        self._bSysOrUser = system_library_or_user_library
         self._bReadOnly = read_only
         self._tmpDir = tmp_dir if tmp_dir is not None else tempfile.mkdtemp()
 
@@ -56,7 +57,7 @@ class Library:
         del self._dataSrcDict
         del self._tmpDir
         del self._bReadOnly
-        del self._libType
+        del self._bSysOrUser
 
     def is_sync_needed(self, etype):
         c = self._ensureDbConn(etype)
@@ -123,13 +124,9 @@ class Library:
         return [Element(self, etype, esource, eindex) for esource, eindex in elemIdSet]
 
     def clean(self):
-        if not self._libType:
+        if not self._bSysOrUser:
             # delete old sync data in user directory
-            for etype in os.listdir(Handy.USER_DIR):
-                etypeDir = os.path.join(Handy.USER_DIR, etype)
-                if not os.path.exists(os.path.join(etypeDir, ".sync-data")):
-                    os.rmdir(etypeDir)
-                    continue
+            for etype in glob.glob(os.path.join(Handy.USER_DIR, "*.sync-data")):
                 c = self._ensureDbConn(etype)
                 for obj in self._dataSrcDict.values():
                     if etype in obj.supported_etypes:
@@ -158,7 +155,7 @@ class Library:
         conn = None
         cursor = None
         while True:
-            baseDir = Handy.SYSTEM_DIR if self._libType else Handy.USER_DIR
+            baseDir = Handy.SYSTEM_DIR if self._bSysOrUser else Handy.USER_DIR
             os.makedirs(baseDir, exist_ok=True)
             # FIXME: should ensure mode
 
@@ -195,7 +192,7 @@ class Library:
         while True:
             s = " UNION ALL ".join(["SELECT '%s' AS datasrc, %d AS priority" % (x.name, x.get_priority(etype)) for x in self._dataSrcDict.values()])
 
-            if not self._libType:
+            if not self._bSysOrUser:
                 fullfn = os.path.join(Handy.SYSTEM_DIR, "%s.sync-data" % (etype))
                 if os.path.exists(fullfn):
                     cursor.execute("ATTACH DATABASE '%s' AS sys" % (fullfn))
