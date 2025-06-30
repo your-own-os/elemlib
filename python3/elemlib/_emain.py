@@ -107,7 +107,11 @@ class Library:
 
         elemIdSet = set()
         if True:
-            c.execute("SELECT DISTINCT p.esource, p.eindex FROM tmp.element_part AS p")
+            c.execute('''
+                SELECT p.esource, p.eindex
+                    FROM tmp.element_part AS p, tmp.datasrc AS d
+                    WHERE p.esource = d.name AND p.db = d.db
+            ''')
             row = c.fetchall()
             while row is not None:
                 if (esource == "*" or row['esource'] == esource) and fnmatch.fnmatch(row['eindex'], eindex_wildcard):
