@@ -45,8 +45,8 @@ class Library:
                 if fn == "__init__.py" or not fn.endswith(".py"):
                     continue
                 modname = fn[:-3]    # remove ".py" extension
-                exec("from .esource.%s import ElementSource" % (modname))
-                self._dataSrcDict[modname] = eval("ElementSource(os.path.join(self._tmpDir, modname))")
+                exec("from .esource.%s import DataSource" % (modname))
+                self._dataSrcDict[modname] = eval("DataSource(os.path.join(self._tmpDir, modname))")
 
         self._dbConnDict = {}
 
@@ -92,7 +92,7 @@ class Library:
                 raise
 
     def normalize_element_id(self, etype, esource, eindex):
-        return Handy.elemGetMaxPriorityId(self._dataSrcDict, etype, esource, eindex)
+        return Handy.elemGetMaxPriorityElementId(self._dataSrcDict, etype, esource, eindex)
 
     def has_element(self, etype, esource, eindex):
         assert (esource, eindex) == self.normalize_element_id(etype, esource, eindex)

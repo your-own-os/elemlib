@@ -217,7 +217,7 @@ class ElementPart:
         assert self._backend is not None
 
 
-class ElementSourceBase(abc.ABC):
+class DataSourceBase(abc.ABC):
 
     @property
     @abc.abstractmethod
@@ -249,11 +249,11 @@ class ElementSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def map_element_up(self, etype, eindex):
+    def map_element(self, etype, esource, eindex):
         pass
 
     @abc.abstractmethod
-    def map_element_down(self, etype, esource, eindex):
+    def map_element_reverse(self, etype, eindex):
         pass
 
     @abc.abstractmethod

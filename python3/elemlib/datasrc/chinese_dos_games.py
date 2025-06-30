@@ -32,10 +32,10 @@ import subprocess
 from datetime import datetime
 from .._util import Util
 from .._handy import Handy
-from .._ebase import ElementSourceBase
+from .._ebase import DataSourceBase
 
 
-class ElementSource(ElementSourceBase):
+class DataSource(DataSourceBase):
 
     def __init__(self, tmpDir):
         self._tmpDir = tmpDir

@@ -21,10 +21,10 @@
 # THE SOFTWARE.
 
 
-from .._ebase import ElementSourceBase
+from .._ebase import DataSourceBase
 
 
-class ElementSource(ElementSourceBase):
+class DataSource(DataSourceBase):
 
     @property
     def name(self):

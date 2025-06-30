@@ -24,10 +24,10 @@
 import os
 import json
 from datetime import datetime
-from .._ebase import ElementSourceBase
+from .._ebase import DataSourceBase
 
 
-class ElementSource(ElementSourceBase):
+class DataSource(DataSourceBase):
 
     # some PSP games
     # https://bbs.3dmgame.com/thread-6562469-1-1.html

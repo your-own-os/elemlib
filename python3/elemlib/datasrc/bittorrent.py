@@ -28,10 +28,10 @@ import pathlib
 from datetime import datetime
 from .._util import Util
 from .._handy import Handy
-from .._ebase import ElementSourceBase, SyncDataBackendBase, ElementPartBackendBase
+from .._ebase import DataSourceBase
 
 
-class ElementSource(ElementSourceBase):
+class DataSource(DataSourceBase):
 
     @property
     def name(self):

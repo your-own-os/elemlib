@@ -101,36 +101,42 @@ class Handy:
         return sorted(dataSrcDict.values(), key=lambda x: x.get_priority(etype), reverse=True)
 
     @staticmethod
-    def elemGetMaxPriorityId(dataSrcDict, etype, esource, eindex):
-        dataSrc = dataSrcDict[esource]
-        esource = None                          # we don't use esource anymore in this function
+    def elemGetMaxPriorityElementId(dataSrcDict, etype, esource, eindex):
+        # get elementId in data source that has the highest priority
+        # by iteratively invoking DataSource.map_element_reverse()
 
         while True:
-            newDataSrc = None
+            newSource = None
             newIndex = None
-            for esource2, eindex2 in dataSrc.map_element_up(etype, eindex):
-                assert dataSrcDict[esource2].get_priority(etype) > dataSrc.get_priority(etype)
-                if newDataSrc is None or dataSrcDict[esource2].get_priority(etype) > newDataSrc.get_priority(etype):
-                    newDataSrc = dataSrcDict[esource2]
+            for esource2, eindex2 in dataSrcDict[esource].map_element_reverse(etype, eindex):
+                assert dataSrcDict[esource2].get_priority(etype) > dataSrcDict[esource].get_priority(etype)
+                if newSource is None or dataSrcDict[esource2].get_priority(etype) > dataSrcDict[newSource].get_priority(etype):
+                    newSource = esource2
                     newIndex = eindex2
 
-            if newDataSrc is not None:
-                dataSrc = newDataSrc
+            if newSource is not None:
+                esource = newSource
                 eindex = newIndex
                 continue
 
-            return (dataSrc.name, eindex)
+            return (esource, eindex)
 
     @staticmethod
-    def elemGetAllId(dataSrcDict, etype, esource, eindex):
+    def elemGetAllElementIdList(dataSrcDict, etype, esource, eindex):
+        # get elementId in data source that has the highest priority
+        # by iteratively invoking DataSource.map_element_reverse()
+
         ret = [(esource, eindex)]
         oriLen = 0
         while len(ret) > oriLen:
             esource, eindex = ret[oriLen]
-            for esource2, eindex2 in dataSrcDict[esource].map_element_up(etype, eindex):
-                assert dataSrcDict[esource2].get_priority(etype) > dataSrcDict[esource].get_priority(etype)
-                if (esource2, eindex2) not in ret:
-                    ret.append((esource2, eindex2))
+            for dataSrc in dataSrcDict.values():
+                if dataSrc.name != esource:
+                    eindex2 = dataSrc.map_element(etype, esource, eindex)
+                    if eindex2 is not None:
+                        assert dataSrc.get_priority(etype) < dataSrcDict[esource].get_priority(etype)
+                        if (dataSrc.name, eindex2) not in ret:
+                            ret.append((dataSrc.name, eindex2))
             oriLen += 1
         return ret
 
