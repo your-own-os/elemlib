@@ -141,8 +141,8 @@ class Handy:
         return ret
 
     @staticmethod
-    def dbReadSyncDataLastUpdateTime(c, schema, datasrc):
-        c.execute("SELECT MAX(last_update_time) FROM %s.datasrc WHERE name = ?" % (schema), (datasrc, ))
+    def dbReadSyncDataLastUpdateTime(conn, schema, datasrc):
+        c = conn.execute("SELECT MAX(last_update_time) FROM %s.datasrc WHERE name = ?" % (schema), (datasrc, ))
         row = c.fetchone()
         if row is not None:
             return datetime.fromtimestamp(row['last_update_time'])
@@ -150,14 +150,12 @@ class Handy:
             return None
 
     @staticmethod
-    def dbWriteSyncDataLastUpdateTime(c, schema, datasrc, value):
-        c.execute("UPSERT INTO %s.datasrc (name, last_update_time) VALUES (?, ?)" % (schema), (datasrc, value.timestamp(), ))
+    def dbWriteSyncDataLastUpdateTime(conn, schema, datasrc, value):
+        conn.execute("UPSERT INTO %s.datasrc (name, last_update_time) VALUES (?, ?)" % (schema), (datasrc, value.timestamp(), ))
 
     @staticmethod
-    def dbDeleteSyncData(c, schema, datasrc):
-        c.executescript('''
-            BEGIN TRANSACTION;
+    def dbDeleteSyncData(conn, schema, datasrc):
+        conn.executescript('''
             DELETE FROM %s.element_part WHERE from_datasrc = %s;
             DELETE FROM %s.datasrc WHERE name = %s;
-            COMMIT;
         ''' % (schema, datasrc, schema, datasrc))

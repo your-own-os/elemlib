@@ -179,42 +179,42 @@ class ElementPart:
     def __init__(self, element, pname):
         self._elem = element
         self._pname = pname
-        self._backend = None
+        self._dataSrc = None
 
     @property
     def pname(self):
         return self._pname
 
     def is_cached(self):
-        self._loadBackend()
-        return self._backend.is_cached(self)
+        self._loadDataSrc()
+        return self._dataSrc.is_cached(self)
 
-    def _loadBackend(self):
-        if self._backend is not None:
+    def _loadDataSrc(self):
+        if self._dataSrc is not None:
             return
 
         c = self._elem._library._dbConnDict[self._elem._etype].cursor()
         c.execute('''
-            SELECT DISTINCT p.from_datasrc
+            SELECT DISTINCT p.esource
                 FROM tmp.element_part AS p, tmp.datasrc AS d
-                WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.esource = ? AND p.eindex = ? AND p.pname = ?
+                WHERE (p.esource = d.name AND p.db = d.db) AND p.esource = ? AND p.eindex = ? AND p.pname = ?
         ''', (self._elem._esource, self._elem._eindex, self._pname))
         ret = c.fetchall()
 
         if len(ret) == 0:
-            self._backend = EmbeddedElementPartBackend()
+            self._dataSrc = EmbeddedElementPartBackend()
             return
 
         # use first datasrc or the first datasrc which is cached
         for row in ret:
             datasrcObj = self._elem._library._dataSrcDict[row["from_datasrc"]]
             backendObj = datasrcObj.get_element_part_backend(self._elem._etype, self._elem._esource, self._elem._eindex, self._pname)
-            if self._backend is None:
-                self._backend = backendObj
+            if self._dataSrc is None:
+                self._dataSrc = backendObj
             if backendObj.is_cached(self):
-                self._backend = backendObj
+                self._dataSrc = backendObj
                 return
-        assert self._backend is not None
+        assert self._dataSrc is not None
 
 
 class DataSourceBase(abc.ABC):
