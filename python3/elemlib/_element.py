@@ -39,6 +39,7 @@ class Element:
         self._esource = esource
         self._eindex = eindex
         self._elementIdList = elementIdList
+
         self._partDict = None
 
     @property
@@ -61,7 +62,7 @@ class Element:
         self._ensurePartDict()
         return [self._partDict[x] for x in pnames]
 
-    def is_cache_need_update(self, pnames=None):
+    def is_element_part_cache_need_update(self, pnames=None):
         self._ensurePartDict()
 
         if pnames is None:
@@ -73,10 +74,9 @@ class Element:
             p._loadDataSrc()
             if p._dataSrc.is_element_part_cache_need_update(self._etype, p._eindex, p._pname):
                 return True
-
         return False
 
-    def cache(self, pnames=None):
+    def cache_element_parts(self, pnames=None):
         self._ensurePartDict()
 
         dt = datetime.now()
@@ -117,14 +117,3 @@ class Element:
         except BaseException:
             self._partDict = None
             raise
-
-    def _getDataSrcAndIndexForPart(self, partObj):
-        # data source which do cache takes priority
-        for esource, eindex in partObj._elementIdList:
-            dataSrc = self._library._dataSrcDict[esource]
-            ret = dataSrc.get_element_part_cache_last_update_time(self._etype, eindex, partObj.name)
-            if ret is not None:
-                return (dataSrc, eindex)
-
-        # simply returns the first
-        return (self._library._dataSrcDict[partObj._elementIdList[0][0]], partObj._elementIdList[0][1])
