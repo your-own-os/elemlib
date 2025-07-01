@@ -36,6 +36,7 @@ from .._ebase import DataSourceBase, SyncDataBackendBase, ElementPartBackendBase
 class DataSource(DataSourceBase):
 
     def __init__(self, tmp_dir):
+        self._cacheDir = "/var/cache/librungame-repacks"
         self._tmpDir = tmp_dir
 
     @property
@@ -58,86 +59,96 @@ class DataSource(DataSourceBase):
     def supported_dir_types(self):
         return ["system", "user"]
 
-    @functools.cache
-    def get_sync_data_backend(self, etype):
+    def get_priority(self, etype):
         assert etype == "game"
-        return SyncDataBackend(self)
+        return 9000
 
-    @functools.cache
-    def get_element_part_backend(self, etype, esource, eindex, pname):
+    def map_element(self, etype, esource, eindex):
         assert etype == "game"
-        return ElementPartBackend()
 
+        return _idMap.get((esource, eindex), None)
 
-class SyncDataBackend(SyncDataBackendBase):
+    def map_element_reverse(self, etype, eindex):
+        assert etype == "game"
 
-    def __init__(self, datasrc):
-        self._datasrc = datasrc
+        ret = _idMap.reverse.get(eindex, None)
+        if ret is not None:
+            return [ret]
+        else:
+            return []
 
-    @property
-    def from_datasrc(self):
-        return self._datasrc
+    def retrieve_sync_data_last_update_time(self, etype):
+        assert etype == "game"
 
-    def retrieve_last_update_time(self, etype):
         return datetime.min
 
-    def update(self, etype, conn):
+    def update_sync_data(self, etype, db_conn):
+        assert etype == "game"
+
         url = mrget.target_urls("mirror://librungame-repacks", protocols=["http", "https"], max_count=3)[0]
         with Util.mountHttpDir(url, parentDir=self._datasrc._tmpDir) as mntDir:
-            conn.execute("BEGIN TRANSACTION")
-            try:
-                Handy.dbSyncDataDelete(c, "main", obj.name)
+            with db_conn:
+                Handy.dbSyncDataDelete(db_conn, "main", self.name)
                 for fn in os.listdir(mntDir):
-                    esource, eindex = _idMap.reverse[fn]
-                    conn.execute('''
-                        INSERT INTO main.element_part (esource, eindex, pname, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
-                    ''' % (esource, eindex, "main", self._datasrc.name))
-
-                conn.execute("COMMIT")
-            except BaseException:
-                conn.execute("ROLLBACK")
-                raise
+                    db_conn.execute('''
+                        INSERT INTO main.element_part (esource, eindex, pname) VALUES (%s, %s, %s);
+                    ''', (self.name, fn, "main", ))
 
 
-class ElementPartBackend(ElementPartBackendBase):
+    def get_element_part_url(self, etype, eindex, pname):
+        assert etype == "game"
 
-    def __init__(self, datasrc):
-        self._datasrc = datasrc
-
-    @property
-    def from_datasrc(self):
-        return self._datasrc
-
-    def get_url(self, element_part):
-        if element_part.pname == "main":
-            gameName = _idMap[(element_part._elem.esource, element_part._elem.eindex)]
-            url = os.path.join("mirror://chinese-dos-games", gameName, gameName + ".7z")
+        if pname == "main":
+            url = os.path.join("mirror://librungame-repacks", eindex, eindex + ".7z")
             url = mrget.target_urls(url, protocols=["http", "https"], max_count=3)[0]
             return url
         else:
             return None
 
-    def is_cached(self, element_part):
-        gameName = _idMap[(element_part._elem.esource, element_part._elem.eindex)]
-        gameFullfn = os.path.join(element_part._elem.get_local_dir(), gameName + ".7z")
+    def test_element_part_url(self, etype, eindex, pname):
+        assert False
+
+    def is_element_part_cache_update_needed(self, etype, eindex, pname):
+        assert etype == "game"
+        assert pname == "main"
+
+        gameFullfn = os.path.join(self._cacheDir, eindex + ".7z")
         return os.path.exists(gameFullfn)
 
-    def is_update_needed(self, element_part):
-        return not self.is_cached(element_part)
+    def get_element_part_cache_last_update_time(self, etype, eindex, pname):
+        assert etype == "game"
+        assert pname == "main"
 
-    def update(self, element_part):
-        gameName = _idMap[(element_part._elem.esource, element_part._elem.eindex)]
+        gameFullfn = os.path.join(self._cacheDir, eindex + ".7z")
+        if os.path.exists(gameFullfn):
+            return datetime.fromtimestamp(os.getmtime(gameFullfn))
+        else:
+            return None
+
+    def get_element_part_cache_local_path(self, etype, eindex, pname):
+        assert etype == "game"
+        assert pname == "main"
+
+        gameFullfn = os.path.join(self._cacheDir, eindex + ".7z")
+        if os.path.exists(gameFullfn):
+            return gameFullfn
+        else:
+            return None
+
+    def cache_element_part(self, etype, eindex, pname, cache_time):
+        assert etype == "game"
+        assert pname == "main"
 
         url = mrget.target_urls("mirror://librungame-repacks", protocols=["http", "https"], max_count=3)[0]
 
         # use tmpDir to make sure the update operation is atomic
-        tmpDir = os.path.join(element_part._elem.get_local_dir(), ".update")
+        tmpDir = os.path.join(self._cacheDir, ".update")
         Util.forceMakeEmptyDir(tmpDir)
 
-        gameFile = os.path.join(tmpDir, gameName + ".7z")
-        subprocess.check_call(["wget", "-q", "-O", gameFile, os.path.join(url, gameName, gamename + ".7z")])
+        gameFile = os.path.join(tmpDir, eindex + ".7z")
+        subprocess.check_call(["wget", "-q", "-O", gameFile, os.path.join(url, eindex, eindex + ".7z")])
 
-        dstGameFile = os.path.join(element_part._elem.get_local_dir(), gameName + ".7z")
+        dstGameFile = os.path.join(self._cacheDir, eindex + ".7z")
         shutil.move(gameFile, dstGameFile)
 
         os.rmdir(tmpDir)

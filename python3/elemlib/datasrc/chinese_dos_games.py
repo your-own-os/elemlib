@@ -82,9 +82,12 @@ class DataSource(DataSourceBase):
 
     def retrieve_sync_data_last_update_time(self, etype):
         assert etype == "game"
+
         return datetime.min
 
     def update_sync_data(self, etype, db_conn):
+        assert etype == "game"
+
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
         with Util.mountHttpDir(url, parentDir=self._tmpDir) as mntDir:
             with db_conn:
