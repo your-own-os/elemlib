@@ -22,6 +22,7 @@
 
 
 import os
+import itertools
 from ._util import Util
 from ._handy import Handy
 from ._elempart import ElementPart
@@ -29,11 +30,12 @@ from ._elempart import ElementPart
 
 class Element:
 
-    def __init__(self, library, etype, esource, eindex):
+    def __init__(self, library, etype, esource, eindex, elementIdList):
         self._library = library
         self._etype = etype
         self._esource = esource
         self._eindex = eindex
+        self._elementIdList = elementIdList
         self._partDict = None
 
     @property
@@ -49,7 +51,7 @@ class Element:
         return self._eindex
 
     def has_part(self, pname, in_cache=False):
-        self._loadPartDict()
+        self._ensurePartDict()
 
         p = self._partDict.get(pname, None)
         if p is None:
@@ -69,7 +71,7 @@ class Element:
         return False
 
     def get_part(self, pname, in_cache=False):
-        self._loadPartDict()
+        self._ensurePartDict()
 
         p = self._partDict[pname]
         if not in_cache:
@@ -80,7 +82,7 @@ class Element:
         return p
 
     def has_parts(self, pnames, in_cache=False):
-        self._loadPartDict()
+        self._ensurePartDict()
 
         if not in_cache:
             if "*" in pnames:
@@ -106,11 +108,11 @@ class Element:
         return True
 
     def get_parts(self, pnames, in_cache=False):
-        self._loadPartDict()
+        self._ensurePartDict()
         return [self._partDict[x] for x in pnames]
 
     def is_update_needed(self, element_usage):
-        self._loadPartDict()
+        self._ensurePartDict()
 
         need = element_usage.get(self._etype, self._esource, self._eindex)
 
@@ -129,7 +131,7 @@ class Element:
         return False
 
     def update(self, element_usage):
-        self._loadPartDict()
+        self._ensurePartDict()
 
         need = element_usage.get(self._etype, self._esource, self._eindex)
 
@@ -146,25 +148,29 @@ class Element:
                 p._backend.update()
 
     def purge(self):
+        self._ensurePartDict()
         for p in self._partDict.values():
-            for dataSrcName in Handy.dbElemPartGetDataSources(self._library._dbConnDict[self._etype], self._esource, self._eindex, p.pname):
-                self._library._dataSrcDict[dataSrcName].purge_element_part(self._etype, self._esource, self._eindex, p.pname)
+            for esource, eindex in p._elementIdList:
+                self._library._dataSrcDict[esource].purge_element_part(self._etype, esource, eindex, p.pname)
 
-    def _loadPartDict(self):
+    def _ensurePartDict(self):
         if self._partDict is not None:
             return
 
         self._partDict = {}
         try:
             c = self._library._dbConnDict[self._etype].execute('''
-                SELECT DISTINCT p.pname
+                SELECT DISTINCT p.esource, p.eindex, p.pname
                     FROM tmp.element_part AS p, tmp.datasrc AS d
-                    WHERE (p.esource = d.name AND p.db = d.db) AND p.esource = ? AND p.eindex = ?
-            ''', (self._esource, self._eindex, ))
+                    WHERE (p.esource = d.name AND p.db = d.db) AND (%s)
+            ''' % (" OR ".join("(p.esource = ? AND p.eindex = ?)" * len(self._elementIdList))), itertools.chain(self._elementIdList))
             row = c.fetchone()
             while row is not None:
-                self._partDict[row["pname"]] = ElementPart(self, row["pname"])
+                self._partDict.setdefault(row["pname"], set()).add((row["esource"], row["eindex"]))
                 row = c.fetchone()
+
+            for pname, elemIdSet in self._partDict.items():
+                self._partDict[pname] = ElementPart(self, pname, elemIdSet)
         except BaseException:
             self._partDict = None
             raise

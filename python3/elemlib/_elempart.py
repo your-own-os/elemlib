@@ -23,9 +23,10 @@
 
 class ElementPart:
 
-    def __init__(self, element, pname):
+    def __init__(self, element, pname, elementIdList):
         self._elem = element
         self._pname = pname
+        self._elementIdList = elementIdList
         self._dataSrc = None
 
     @property

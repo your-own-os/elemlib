@@ -88,15 +88,15 @@ class Library:
     def has_element(self, etype, esource, eindex):
         conn = self._ensureDbConn(etype)
         esource, eindex = Handy.elemGetMaxPriorityElementId(self._dataSrcDict, etype, esource, eindex)
-        elemIdList = Handy.elemGetAllElementIdList(self._dataSrcDict, etype, esource, eindex)
-        return self._hasAnyElement(conn, elemIdList)
+        elementIdList = Handy.elemGetAllElementIdList(self._dataSrcDict, etype, esource, eindex)
+        return self._hasAnyElement(conn, elementIdList)
 
     def get_element(self, etype, esource, eindex):
         conn = self._ensureDbConn(etype)
         esource, eindex = Handy.elemGetMaxPriorityElementId(self._dataSrcDict, etype, esource, eindex)
-        elemIdList = Handy.elemGetAllElementIdList(self._dataSrcDict, etype, esource, eindex)
-        assert self._hasAnyElement(conn, elemIdList)
-        return Element(self, etype, esource, eindex)
+        elementIdList = Handy.elemGetAllElementIdList(self._dataSrcDict, etype, esource, eindex)
+        assert self._hasAnyElement(conn, elementIdList)
+        return Element(self, etype, esource, eindex, elementIdList)
 
     def get_elements(self, etype, esource, eindex_wildcard):
         conn = self._ensureDbConn(etype)
@@ -114,9 +114,13 @@ class Library:
                     esource, eindex = Handy.elemGetMaxPriorityElementId(self._dataSrcDict, etype, row['esource'], row['eindex'])
                     elemIdSet.add((esource, eindex))
                 row = c.fetchone()
+            assert len(elemIdSet) > 0
 
-        assert len(elemIdSet) > 0
-        return [Element(self, etype, esource, eindex) for esource, eindex in elemIdSet]
+        ret = []
+        for esource, eindex in elemIdSet:
+            elementIdList = Handy.elemGetAllElementIdList(self._dataSrcDict, etype, esource, eindex)
+            ret.append(Element(self, etype, esource, eindex, elementIdList))
+        return ret
 
     def clean(self):
         # delete sync data in user directory that is older than in system directory
@@ -125,8 +129,8 @@ class Library:
                 conn = self._ensureDbConn(etype)
                 for obj in self._dataSrcDict.values():
                     if etype in obj.supported_etypes:
+                        dt = obj.retrieve_sync_data_last_update_time(etype)
                         with conn:
-                            dt = obj.retrieve_sync_data_last_update_time(etype)
                             dt2 = Handy.dbSyncDataReadLastUpdateTime(conn, "sys", obj.name)
                             if dt2 is not None and dt2 >= dt:
                                 Handy.dbSyncDataDelete(conn, "main", obj.name)
@@ -241,8 +245,8 @@ class Library:
         return conn
 
     @staticmethod
-    def _hasAnyElement(conn, elemIdList):
-        for esource, eindex in elemIdList:
+    def _hasAnyElement(conn, elementIdList):
+        for esource, eindex in elementIdList:
             c = conn.execute('''
                 SELECT p.esource, p.eindex
                     FROM tmp.element_part AS p
