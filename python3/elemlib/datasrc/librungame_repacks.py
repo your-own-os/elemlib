@@ -81,21 +81,21 @@ class SyncDataBackend(SyncDataBackendBase):
     def retrieve_last_update_time(self, etype):
         return datetime.min
 
-    def update(self, etype, db_cursor):
+    def update(self, etype, conn):
         url = mrget.target_urls("mirror://librungame-repacks", protocols=["http", "https"], max_count=3)[0]
         with Util.mountHttpDir(url, parentDir=self._datasrc._tmpDir) as mntDir:
-            db_cursor.execute("BEGIN TRANSACTION")
+            conn.execute("BEGIN TRANSACTION")
             try:
                 Handy.dbDeleteSyncData(c, "main", obj.name)
                 for fn in os.listdir(mntDir):
                     esource, eindex = _idMap.reverse[fn]
-                    db_cursor.execute('''
+                    conn.execute('''
                         INSERT INTO main.element_part (esource, eindex, pname, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
                     ''' % (esource, eindex, "main", self._datasrc.name))
 
-                db_cursor.execute("COMMIT")
+                conn.execute("COMMIT")
             except BaseException:
-                db_cursor.execute("ROLLBACK")
+                conn.execute("ROLLBACK")
                 raise
 
 

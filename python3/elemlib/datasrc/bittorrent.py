@@ -56,10 +56,10 @@ class DataSource(DataSourceBase):
     def retrieve_sync_data_last_update_time(self, etype):
         return datetime.min
 
-    def update_sync_data(self, etype, db_cursor):
+    def update_sync_data(self, etype, conn):
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
         with Util.mountHttpDir(url, parentDir=self._datasrc._tmpDir) as mntDir:
-            db_cursor.execute("BEGIN TRANSACTION")
+            conn.execute("BEGIN TRANSACTION")
             try:
                 Handy.dbDeleteSyncData(c, "main", obj.name)
                 for fn in os.listdir(mntDir):
@@ -68,11 +68,11 @@ class DataSource(DataSourceBase):
                         esource, eindex = _idMap.reverse[fn]
                     else:
                         esource, eindex = "chinese-dos-games", fn
-                    db_cursor.execute('''
+                    conn.execute('''
                         INSERT INTO main.element_part (esource, eindex, pname, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
                     ''' % (esource, eindex, "main", self._datasrc.name))
 
-                db_cursor.execute("COMMIT")
+                conn.execute("COMMIT")
             except BaseException:
-                db_cursor.execute("ROLLBACK")
+                conn.execute("ROLLBACK")
                 raise

@@ -64,25 +64,25 @@ class DataSource(DataSourceBase):
         assert etype == "game"
         return datetime.min
 
-    def update_sync_data(self, etype, db_cursor):
+    def update_sync_data(self, etype, conn):
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
         with Util.mountHttpDir(url, parentDir=self._datasrc._tmpDir) as mntDir:
-            db_cursor.execute("BEGIN TRANSACTION")
+            conn.execute("BEGIN TRANSACTION")
             try:
-                Handy.dbDeleteSyncData(db_cursor, "main", self._datasrc.name)
+                Handy.dbDeleteSyncData(conn, "main", self._datasrc.name)
                 for fn in os.listdir(mntDir):
                     jsonData = json.loads(pathlib.Path(os.path.join(mntDir, "game.json")).read_text())
                     if fn in _idMap.reverse:
                         esource, eindex = _idMap.reverse[fn]
                     else:
                         esource, eindex = "chinese-dos-games", fn
-                    db_cursor.execute('''
+                    conn.execute('''
                         INSERT INTO main.element_part (esource, eindex, pname, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
                     ''' % (esource, eindex, "main", self._datasrc.name))
 
-                db_cursor.execute("COMMIT")
+                conn.execute("COMMIT")
             except BaseException:
-                db_cursor.execute("ROLLBACK")
+                conn.execute("ROLLBACK")
                 raise
 
     def get_cached_element_parts(self, element_id):

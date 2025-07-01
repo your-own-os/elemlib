@@ -189,6 +189,9 @@ class ElementPart:
         self._loadDataSrc()
         return self._dataSrc.is_cached(self)
 
+    def is_usable(self):
+        pass
+
     def _loadDataSrc(self):
         if self._dataSrc is not None:
             return
@@ -258,28 +261,26 @@ class DataSourceBase(abc.ABC):
 
     @abc.abstractmethod
     def retrieve_sync_data_last_update_time(self, etype):
+        # can return None, means it has not been synchronized
         pass
 
     @abc.abstractmethod
-    def update_sync_data(self, etype, db_cursor):
+    def update_sync_data(self, etype, db_conn):
         pass
 
     @abc.abstractmethod
-    def get_cached_element_parts(self, etype, eindex):
+    def get_element_part_last_update_time(self, etype, eindex, pname):
+        # can return None, means it is not cached
         pass
 
     @abc.abstractmethod
-    def is_element_part_cached(self, element_part):
+    def is_element_part_need_update(self, etype, eindex, pname):
         pass
 
     @abc.abstractmethod
-    def is_element_part_need_update(self, element_part):
+    def get_element_part_url(self, etype, eindex, pname):
         pass
 
     @abc.abstractmethod
-    def update_element_part(self, element_part):
-        pass
-
-    @abc.abstractmethod
-    def get_element_part_url(self, element_part):
+    def update_element_part(self, etype, eindex, pname):
         pass
