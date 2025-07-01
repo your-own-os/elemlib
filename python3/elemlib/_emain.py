@@ -117,8 +117,8 @@ class Library:
         return [Element(self, etype, esource, eindex) for esource, eindex in elemIdSet]
 
     def clean(self):
+        # delete sync data in user directory that is older than in system directory
         if not self._bSysOrUser:
-            # delete old sync data in user directory
             for etype in glob.glob(os.path.join(Handy.USER_DIR, "*.sync-data")):
                 conn = self._ensureDbConn(etype)
                 for obj in self._dataSrcDict.values():
@@ -127,7 +127,11 @@ class Library:
                             dt = obj.retrieve_sync_data_last_update_time(etype)
                             dt2 = Handy.dbReadSyncDataLastUpdateTime(conn, "sys", obj.name)
                             if dt2 is not None and dt2 >= dt:
-                                    Handy.dbDeleteSyncData(conn, "main", obj.name)
+                                Handy.dbDeleteSyncData(conn, "main", obj.name)
+
+        # delete redundant files for each data source
+        for obj in self._dataSrcDict.values():
+            obj.clean()
 
     def __enter__(self):
         return self

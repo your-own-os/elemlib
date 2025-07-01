@@ -65,6 +65,7 @@ class DataSourceBase(abc.ABC):
 
     @abc.abstractmethod
     def retrieve_sync_data_last_update_time(self, etype):
+        # get last update time on cloud side
         pass
 
     @abc.abstractmethod
@@ -88,4 +89,12 @@ class DataSourceBase(abc.ABC):
 
     @abc.abstractmethod
     def cache_element_part(self, etype, eindex, pname, cache_time):
+        pass
+
+    @abc.abstractmethod
+    def purge_element_part(self, etype, eindex, pname):
+        pass
+
+    @abc.abstractmethod
+    def clean(self, etype):
         pass

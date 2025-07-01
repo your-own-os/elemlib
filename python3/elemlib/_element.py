@@ -24,6 +24,7 @@
 import os
 from ._util import Util
 from ._handy import Handy
+from ._elempart import ElementPart
 
 
 class Element:
@@ -78,10 +79,10 @@ class Element:
         assert p._backend.is_cached()
         return p
 
-    def has_parts(self, pnames, cached_only=False):
+    def has_parts(self, pnames, in_cache=False):
         self._loadPartDict()
 
-        if not cached_only:
+        if not in_cache:
             if "*" in pnames:
                 return True
             else:
@@ -104,7 +105,7 @@ class Element:
             return False
         return True
 
-    def get_parts(self, pnames, cached_only=False):
+    def get_parts(self, pnames, in_cache=False):
         self._loadPartDict()
         return [self._partDict[x] for x in pnames]
 
@@ -149,26 +150,21 @@ class Element:
             p._backend = None
         Util.forceDelete(self.get_local_dir())
 
-    def get_local_dir(self):
-        d = Handy.SYSTEM_DIR if self._library._libType else Handy.USER_DIR
-        return os.path.join(d, self._etype, self._esource, self._eindex)
-
     def _loadPartDict(self):
         if self._partDict is not None:
             return
 
-        c = self._library._dbConnDict[self._etype].cursor()
-        c.execute('''
-            SELECT p.pname, p.embed_parts
-                FROM tmp.element_part AS p, tmp.datasrc AS d
-                WHERE (p.from_datasrc = d.name AND p.db = d.db) AND p.esource = ? AND p.eindex = ?
-        ''', (self._esource, self._eindex, ))
-        pset = set()
-        row = c.fetchone()
-        while row is not None:
-            pset.add(row["pname"])
-            for x in row["embed_parts"].split(","):
-                pset.add(x)
+        self._partDict = {}
+        try:
+            c = self._library._dbConnDict[self._etype].execute('''
+                SELECT DISTINCT p.pname
+                    FROM tmp.element_part AS p, tmp.datasrc AS d
+                    WHERE (p.esource = d.name AND p.db = d.db) AND p.esource = ? AND p.eindex = ?
+            ''', (self._esource, self._eindex, ))
             row = c.fetchone()
-        self._partDict = [ElementPart(self, x) for x in pset]
-
+            while row is not None:
+                self._partDict[row["pname"]] = ElementPart(self, row["pname"])
+                row = c.fetchone()
+        except BaseException:
+            self._partDict = None
+            raise
