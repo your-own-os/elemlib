@@ -261,7 +261,6 @@ class DataSourceBase(abc.ABC):
 
     @abc.abstractmethod
     def retrieve_sync_data_last_update_time(self, etype):
-        # can return None, means it has not been synchronized
         pass
 
     @abc.abstractmethod
@@ -269,18 +268,20 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def get_element_part_last_update_time(self, etype, eindex, pname):
-        # can return None, means it is not cached
-        pass
-
-    @abc.abstractmethod
     def is_element_part_need_update(self, etype, eindex, pname):
         pass
 
     @abc.abstractmethod
-    def get_element_part_url(self, etype, eindex, pname):
+    def get_element_part_last_cache_time(self, etype, eindex, pname):
+        # can return None, means it is not cached
+        # this is not cache operation finish time, is batch cache operation start time
         pass
 
     @abc.abstractmethod
-    def update_element_part(self, etype, eindex, pname):
+    def get_element_part_url(self, etype, eindex, pname):
+        # can return None, means it can only be used locally
+        pass
+
+    @abc.abstractmethod
+    def cache_element_part(self, etype, eindex, pname, cache_time):
         pass
