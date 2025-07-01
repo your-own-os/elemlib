@@ -83,11 +83,6 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def get_element_part_url(self, etype, eindex, pname):
-        # can return None, means it can only be used locally
-        pass
-
-    @abc.abstractmethod
     def cache_element_part(self, etype, eindex, pname, cache_time):
         pass
 
@@ -96,5 +91,14 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def clean(self, etype, all=False):
+    def get_element_part_url(self, etype, eindex, pname):
+        # can return None, means it can only be used locally
+        pass
+
+    @abc.abstractmethod
+    def test_element_part_url(self, etype, eindex, pname):
+        pass
+
+    @abc.abstractmethod
+    def clean(self, etype, all_cache=False):
         pass

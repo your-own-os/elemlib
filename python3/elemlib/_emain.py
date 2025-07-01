@@ -22,7 +22,6 @@
 
 
 import os
-import glob
 import shutil
 import sqlite3
 import fnmatch
@@ -122,7 +121,7 @@ class Library:
             ret.append(Element(self, etype, esource, eindex, elementIdList))
         return ret
 
-    def clean(self, etype, all=False):
+    def clean(self, etype, all_cache=False):
         # delete sync data in user directory that is older than in system directory
         if not self._bSysOrUser:
             conn = self._ensureDbConn(etype, bNoCreate=True)
@@ -137,7 +136,7 @@ class Library:
 
         # delete redundant files for each data source, or delete all files for each data source
         for obj in self._dataSrcDict.values():
-            obj.clean(etype, all=all)
+            obj.clean(etype, all_cache=all_cache)
 
     def __enter__(self):
         return self
@@ -153,10 +152,12 @@ class Library:
         conn = None
         while True:
             baseDir = Handy.SYSTEM_DIR if self._bSysOrUser else Handy.USER_DIR
-            if bNoCreate and not os.path.exists(baseDir):
-                return None
-            os.makedirs(baseDir, exist_ok=True)
+            if not os.path.exists(baseDir):
+                if bNoCreate:
+                    return None
+                os.makedirs(baseDir)
             # FIXME: should ensure mode
+            pass
 
             fullfn = os.path.join(baseDir, "%s.sync-data" % (etype))
             if os.path.exists(fullfn):

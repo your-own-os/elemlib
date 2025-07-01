@@ -50,41 +50,10 @@ class Element:
     def eindex(self):
         return self._eindex
 
-    def has_part(self, pname, in_cache=False):
+    def has_parts(self, pnames, locally=False):
         self._ensurePartDict()
 
-        p = self._partDict.get(pname, None)
-        if p is None:
-            return False
-        if not in_cache:
-            return True
-
-        p._loadBackend()
-        if p._backend.is_cached():
-            return True
-        if not p._backend.is_update_needed():
-            # (p.is_cached() is False and p._backend.is_update_needed() is False) means this part is not cachable
-            return True
-        if p._backend.get_url() is None:                # FIXME
-            # this part can be used without caching
-            return True
-        return False
-
-    def get_part(self, pname, in_cache=False):
-        self._ensurePartDict()
-
-        p = self._partDict[pname]
-        if not in_cache:
-            return p
-
-        p._loadBackend()
-        assert p._backend.is_cached()
-        return p
-
-    def has_parts(self, pnames, in_cache=False):
-        self._ensurePartDict()
-
-        if not in_cache:
+        if not locally:
             if "*" in pnames:
                 return True
             else:
@@ -107,11 +76,11 @@ class Element:
             return False
         return True
 
-    def get_parts(self, pnames, in_cache=False):
+    def get_parts(self, pnames, locally=False):
         self._ensurePartDict()
         return [self._partDict[x] for x in pnames]
 
-    def is_update_needed(self, element_usage):
+    def is_update_needed(self, pnames):
         self._ensurePartDict()
 
         need = element_usage.get(self._etype, self._esource, self._eindex)
@@ -130,7 +99,7 @@ class Element:
 
         return False
 
-    def update(self, element_usage):
+    def update(self, pnames):
         self._ensurePartDict()
 
         need = element_usage.get(self._etype, self._esource, self._eindex)
