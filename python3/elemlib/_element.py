@@ -23,6 +23,7 @@
 
 import os
 import itertools
+from datetime import datetime
 from ._util import Util
 from ._handy import Handy
 from ._elempart import ElementPart
@@ -60,29 +61,40 @@ class Element:
         self._ensurePartDict()
         return [self._partDict[x] for x in pnames]
 
-    def is_update_needed(self, pnames=None):
+    def is_cache_need_update(self, pnames=None):
         self._ensurePartDict()
 
         if pnames is None:
             partList = self._partDict.values()
         else:
             partList = [self._partDict[x] for x in pnames]
+
         for p in partList:
-
-
-
+            p._loadDataSrc()
+            if p._dataSrc.is_element_part_cache_need_update(self._etype, p._eindex, p._pname):
+                return True
 
         return False
 
-    def update(self, pnames=None):
+    def cache(self, pnames=None):
         self._ensurePartDict()
 
+        dt = datetime.now()
 
-    def purge(self):
+        if pnames is None:
+            partList = self._partDict.values()
+        else:
+            partList = [self._partDict[x] for x in pnames]
+
+        for p in partList:
+            p._loadDataSrc()
+            p._dataSrc.cache_element_part(self._etype, p._eindex, p._pname, dt)
+
+    def uncache(self):
         self._ensurePartDict()
         for p in self._partDict.values():
             for esource, eindex in p._elementIdList:
-                self._library._dataSrcDict[esource].uncache_element_part(self._etype, esource, eindex, p.pname)
+                self._library._dataSrcDict[esource].uncache_element_part(self._etype, eindex, p.pname)
 
     def _ensurePartDict(self):
         if self._partDict is not None:
@@ -105,3 +117,14 @@ class Element:
         except BaseException:
             self._partDict = None
             raise
+
+    def _getDataSrcAndIndexForPart(self, partObj):
+        # data source which do cache takes priority
+        for esource, eindex in partObj._elementIdList:
+            dataSrc = self._library._dataSrcDict[esource]
+            ret = dataSrc.get_element_part_cache_last_update_time(self._etype, eindex, partObj.name)
+            if ret is not None:
+                return (dataSrc, eindex)
+
+        # simply returns the first
+        return (self._library._dataSrcDict[partObj._elementIdList[0][0]], partObj._elementIdList[0][1])

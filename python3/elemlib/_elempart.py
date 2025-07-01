@@ -24,10 +24,14 @@
 class ElementPart:
 
     def __init__(self, element, pname, elementIdList):
+        assert len(elementIdList) > 0
+
         self._elem = element
         self._pname = pname
         self._elementIdList = elementIdList
+
         self._dataSrc = None
+        self._eindex = None
 
     @property
     def pname(self):
@@ -39,7 +43,7 @@ class ElementPart:
     def get_local_path(self):
         pass
 
-    def get_last_cache_time(self):
+    def get_cache_last_update_time(self):
         self._loadDataSrc()
         return self._dataSrc.is_cached(self)
 
@@ -47,25 +51,15 @@ class ElementPart:
         if self._dataSrc is not None:
             return
 
-        c = self._elem._library._dbConnDict[self._elem._etype].cursor()
-        c.execute('''
-            SELECT DISTINCT p.esource
-                FROM tmp.element_part AS p, tmp.datasrc AS d
-                WHERE (p.esource = d.name AND p.db = d.db) AND p.esource = ? AND p.eindex = ? AND p.pname = ?
-        ''', (self._elem._esource, self._elem._eindex, self._pname))
-        ret = c.fetchall()
-
-        if len(ret) == 0:
-            self._dataSrc = EmbeddedElementPartBackend()
-            return
-
-        # use first datasrc or the first datasrc which is cached
-        for row in ret:
-            datasrcObj = self._elem._library._dataSrcDict[row["from_datasrc"]]
-            backendObj = datasrcObj.get_element_part_backend(self._elem._etype, self._elem._esource, self._elem._eindex, self._pname)
-            if self._dataSrc is None:
-                self._dataSrc = backendObj
-            if backendObj.is_cached(self):
-                self._dataSrc = backendObj
+        # data source which do cache takes priority
+        for esource, eindex in self._elementIdList:
+            dataSrc = self._elem._library._dataSrcDict[esource]
+            ret = dataSrc.get_element_part_cache_last_update_time(self._etype, eindex, self._pname)
+            if ret is not None:
+                self._dataSrc = dataSrc
+                self._eindex = eindex
                 return
-        assert self._dataSrc is not None
+
+        # simply use the first
+        self._dataSrc = self._library._dataSrcDict[self._elementIdList[0][0]]
+        self._eindex = self._elementIdList[0][1]
