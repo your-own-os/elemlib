@@ -49,12 +49,50 @@ class DataSource(DataSourceBase):
     def supported_dir_types(self):
         return ["system", "user"]
 
-    @property
-    def retrieve_sync_data_last_update_time(self):
-        assert False
+    def get_priority(self, etype):
+        assert etype in self.supported_etypes
+        return 9000
 
-    def get_sync_data_backend(self, etype):
-        pass
+    def map_element(self, etype, esource, eindex):
+        assert etype in self.supported_etypes
+        return None
 
-    def get_element_part_backend(self, etype, esource, eindex, pname):
-        pass
+    def map_element_reverse(self, etype, eindex):
+        assert etype in self.supported_etypes
+        return []
+
+    def retrieve_sync_data_last_update_time(self, etype):
+        assert etype in self.supported_etypes
+
+    def update_sync_data(self, etype, db_conn):
+        assert etype in self.supported_etypes
+
+    def get_element_part_url(self, etype, eindex, pname):
+        assert etype in self.supported_etypes
+
+    def test_element_part_url(self, etype, eindex, pname):
+        assert etype in self.supported_etypes
+
+    def is_element_part_cache_update_needed(self, etype, eindex, pname):
+        assert etype in self.supported_etypes
+
+    def get_element_part_cache_last_update_time(self, etype, eindex, pname):
+        assert etype in self.supported_etypes
+
+    def get_element_part_cache_local_path(self, etype, eindex, pname):
+        assert etype in self.supported_etypes
+
+    def cache_element_part(self, etype, eindex, pname, cache_time):
+        assert etype in self.supported_etypes
+
+    def uncache_element_part(self, etype, eindex, pname):
+        assert etype in self.supported_etypes
+
+    def clean(self, etype, all_cache=False):
+        assert etype in self.supported_etypes
+
+        if not all_cache:
+            # FIXME: how to find redundant files?
+            pass
+        else:
+            Util.forceDelete(self._cacheDir)
