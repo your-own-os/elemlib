@@ -168,3 +168,19 @@ class DataSource(DataSourceBase):
         shutil.move(gameFile, dstGameFile)
 
         os.rmdir(tmpDir)
+
+    def uncache_element_part(self, etype, eindex, pname):
+        assert etype == "game"
+        assert pname in ["main", "thumbernail"]
+
+        gameFullfn = os.path.join(self._cacheDir, eindex + ".7z")
+        Util.forceDelete(gameFullfn)
+
+    def clean(self, etype, all_cache=False):
+        assert etype == "game"
+
+        if not all_cache:
+            # FIXME: how to find redundant files?
+            pass
+        else:
+            Util.forceDelete(self._cacheDir)

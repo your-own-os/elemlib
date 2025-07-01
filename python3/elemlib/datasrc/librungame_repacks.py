@@ -153,6 +153,23 @@ class DataSource(DataSourceBase):
 
         os.rmdir(tmpDir)
 
+    def uncache_element_part(self, etype, eindex, pname):
+        assert etype == "game"
+        assert pname == "main"
+
+        gameFullfn = os.path.join(self._cacheDir, eindex + ".7z")
+        Util.forceDelete(gameFullfn)
+
+    def clean(self, etype, all_cache=False):
+        assert etype == "game"
+
+        if not all_cache:
+            # FIXME: how to find redundant files?
+            pass
+        else:
+            Util.forceDelete(self._cacheDir)
+
+
 
 _idMap = bidict({
     ("igdb", "ah-64-apache-air-assault")         : "ah-64-apache-air-assault",

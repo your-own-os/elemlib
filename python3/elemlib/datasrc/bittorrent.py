@@ -53,14 +53,26 @@ class DataSource(DataSourceBase):
     def supported_dir_types(self):
         return ["system", "user"]
 
+    def get_priority(self, etype):
+        assert etype in self.supported_etypes
+        return 9000
+
+    def map_element(self, etype, esource, eindex):
+        assert etype in self.supported_etypes
+        return None
+
+    def map_element_reverse(self, etype, eindex):
+        assert etype in self.supported_etypes
+        return []
+
     def retrieve_sync_data_last_update_time(self, etype):
+        assert etype in self.supported_etypes
         return datetime.min
 
-    def update_sync_data(self, etype, conn):
+    def update_sync_data(self, etype, db_conn):
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
         with Util.mountHttpDir(url, parentDir=self._datasrc._tmpDir) as mntDir:
-            conn.execute("BEGIN TRANSACTION")
-            try:
+            with db_conn:
                 Handy.dbSyncDataDelete(c, "main", obj.name)
                 for fn in os.listdir(mntDir):
                     jsonData = json.loads(pathlib.Path(os.path.join(mntDir, "game.json")).read_text())
@@ -72,7 +84,33 @@ class DataSource(DataSourceBase):
                         INSERT INTO main.element_part (esource, eindex, pname, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
                     ''' % (esource, eindex, "main", self._datasrc.name))
 
-                conn.execute("COMMIT")
-            except BaseException:
-                conn.execute("ROLLBACK")
-                raise
+    def get_element_part_url(self, etype, eindex, pname):
+        assert etype in self.supported_etypes
+
+    def test_element_part_url(self, etype, eindex, pname):
+        assert etype in self.supported_etypes
+        assert False
+
+    def is_element_part_cache_update_needed(self, etype, eindex, pname):
+        assert etype in self.supported_etypes
+
+    def get_element_part_cache_last_update_time(self, etype, eindex, pname):
+        assert etype in self.supported_etypes
+
+    def get_element_part_cache_local_path(self, etype, eindex, pname):
+        assert etype in self.supported_etypes
+
+    def cache_element_part(self, etype, eindex, pname, cache_time):
+        assert etype in self.supported_etypes
+
+    def uncache_element_part(self, etype, eindex, pname):
+        assert etype in self.supported_etypes
+
+    def clean(self, etype, all_cache=False):
+        assert etype in self.supported_etypes
+
+        if not all_cache:
+            # FIXME: how to find redundant files?
+            pass
+        else:
+            Util.forceDelete(self._cacheDir)
