@@ -122,11 +122,11 @@ class Library:
             ret.append(Element(self, etype, esource, eindex, elementIdList))
         return ret
 
-    def clean(self):
+    def clean(self, etype, all=False):
         # delete sync data in user directory that is older than in system directory
         if not self._bSysOrUser:
-            for etype in glob.glob(os.path.join(Handy.USER_DIR, "*.sync-data")):
-                conn = self._ensureDbConn(etype)
+            conn = self._ensureDbConn(etype, bNoCreate=True)
+            if conn is not None:
                 for obj in self._dataSrcDict.values():
                     if etype in obj.supported_etypes:
                         dt = obj.retrieve_sync_data_last_update_time(etype)
@@ -135,9 +135,9 @@ class Library:
                             if dt2 is not None and dt2 >= dt:
                                 Handy.dbSyncDataDelete(conn, "main", obj.name)
 
-        # delete redundant files for each data source
+        # delete redundant files for each data source, or delete all files for each data source
         for obj in self._dataSrcDict.values():
-            obj.clean()
+            obj.clean(etype, all=all)
 
     def __enter__(self):
         return self
@@ -145,7 +145,7 @@ class Library:
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.dispose()
 
-    def _ensureDbConn(self, etype):
+    def _ensureDbConn(self, etype, bNoCreate=False):
         if etype in self._dbConnDict:
             return self._dbConnDict[etype]
 
@@ -153,6 +153,8 @@ class Library:
         conn = None
         while True:
             baseDir = Handy.SYSTEM_DIR if self._bSysOrUser else Handy.USER_DIR
+            if bNoCreate and not os.path.exists(baseDir):
+                return None
             os.makedirs(baseDir, exist_ok=True)
             # FIXME: should ensure mode
 
@@ -166,6 +168,11 @@ class Library:
                     if self._bReadOnly:
                         raise DataError("invalid database file \"%s\"" % (fullfn))
                     Util.forceDelete(fullfn)
+                    if bNoCreate:
+                        return None
+            else:
+                if bNoCreate:
+                    return None
 
             conn = sqlite3.connect("file:%s%s" % (fullfn, "?mode=ro" if self._bReadOnly else ""), uri=True)
             conn.executescript('''

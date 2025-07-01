@@ -96,5 +96,5 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def clean(self, etype):
+    def clean(self, etype, all=False):
         pass
