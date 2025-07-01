@@ -38,14 +38,16 @@ class ElementPart:
         return self._pname
 
     def get_url(self):
-        pass
+        self._loadDataSrc()
+        self._dataSrc.get_element_part_url(self._elem._etype, self._eindex, self._pname)
 
     def get_local_path(self):
-        pass
+        self._loadDataSrc()
+        self._dataSrc.get_element_part_cache_local_path(self._elem._etype, self._eindex, self._pname)
 
     def get_cache_last_update_time(self):
         self._loadDataSrc()
-        return self._dataSrc.is_cached(self)
+        self._dataSrc.get_element_part_cache_last_update_time(self._elem._etype, self._eindex, self._pname)
 
     def _loadDataSrc(self):
         if self._dataSrc is not None:

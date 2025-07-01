@@ -62,7 +62,7 @@ class Element:
         self._ensurePartDict()
         return [self._partDict[x] for x in pnames]
 
-    def is_element_part_cache_need_update(self, pnames=None):
+    def is_cache_update_needed(self, pnames=None):
         self._ensurePartDict()
 
         if pnames is None:
@@ -76,7 +76,7 @@ class Element:
                 return True
         return False
 
-    def cache_element_parts(self, pnames=None):
+    def cache(self, pnames=None):
         self._ensurePartDict()
 
         dt = datetime.now()

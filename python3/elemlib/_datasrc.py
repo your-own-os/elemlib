@@ -82,7 +82,7 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def is_element_part_cache_need_update(self, etype, eindex, pname):
+    def is_element_part_cache_update_needed(self, etype, eindex, pname):
         pass
 
     @abc.abstractmethod
