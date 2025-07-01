@@ -24,10 +24,8 @@
 import os
 import json
 import mrget
-import bidict
 import shutil
 import pathlib
-import functools
 import subprocess
 from datetime import datetime
 from .._util import Util
@@ -38,6 +36,7 @@ from .._ebase import DataSourceBase
 class DataSource(DataSourceBase):
 
     def __init__(self, tmpDir):
+        self._cacheDir = "/var/cache/chinese-dos-games"
         self._tmpDir = tmpDir
 
     @property
@@ -60,71 +59,89 @@ class DataSource(DataSourceBase):
     def supported_dir_types(self):
         return ["system", "user"]
 
+    def get_priority(self, etype):
+        assert etype == "game"
+        return 9000
+
+    def map_element(self, etype, esource, eindex):
+        assert etype == "game"
+
+        if esource == "idgb":
+            if eindex == "richman-3":
+                return "大富翁3"
+
+        return None
+
+    def map_element_reverse(self, etype, eindex):
+        assert etype == "game"
+
+        if eindex == "大富翁3":
+            return ["idgb", "richman-3"]
+
+        return []
+
     def retrieve_sync_data_last_update_time(self, etype):
         assert etype == "game"
         return datetime.min
 
-    def update_sync_data(self, etype, conn):
+    def update_sync_data(self, etype, db_conn):
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
-        with Util.mountHttpDir(url, parentDir=self._datasrc._tmpDir) as mntDir:
-            conn.execute("BEGIN TRANSACTION")
-            try:
-                Handy.dbSyncDataDelete(conn, "main", self._datasrc.name)
+        with Util.mountHttpDir(url, parentDir=self._tmpDir) as mntDir:
+            with db_conn:
+                Handy.dbSyncDataDelete(db_conn, "main", self.name)
                 for fn in os.listdir(mntDir):
-                    jsonData = json.loads(pathlib.Path(os.path.join(mntDir, "game.json")).read_text())
-                    if fn in _idMap.reverse:
-                        esource, eindex = _idMap.reverse[fn]
-                    else:
-                        esource, eindex = "chinese-dos-games", fn
-                    conn.execute('''
-                        INSERT INTO main.element_part (esource, eindex, pname, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
-                    ''' % (esource, eindex, "main", self._datasrc.name))
+                    db_conn.execute('''
+                        INSERT INTO main.element_part (esource, eindex, pname) VALUES (?, ?, ?);
+                    ''', (self.name, fn, "main", ))
 
-                conn.execute("COMMIT")
-            except BaseException:
-                conn.execute("ROLLBACK")
-                raise
-
-    def get_cached_element_parts(self, element_id):
-        pass
-
-    def is_element_part_cached(self, element_part):
-        pass
-
-    def is_element_part_need_update(self, element_part):
-        pass
-
-    def update_element_part(self, element_part):
-        pass
-
-    def get_element_part_url(self, element_part):
+    def get_element_part_url(self, etype, eindex, pname):
         assert etype == "game"
-        if element_part.pname == "main":
-            gameName = _getGameName(element_part)
-            url = os.path.join("mirror://chinese-dos-games", gameName, gameName + ".zip")
+
+        if pname == "main":
+            url = os.path.join("mirror://chinese-dos-games", eindex, eindex + ".zip")
             url = mrget.target_urls(url, protocols=["http", "https"], max_count=3)[0]
             return url
         else:
             return None
 
+    def test_element_part_url(self, etype, eindex, pname):
+        assert False
 
-class ElementPartBackend(ElementPartBackendBase):
+    def is_element_part_cache_update_needed(self, etype, eindex, pname):
+        assert etype == "game"
+        assert pname in ["main", "thumbernail"]
 
-    def is_cached(self, element_part):
-        assert element_part.pname in ["main", "thumbernail"]
-        gameName = _getGameName(element_part)
-        gameFullfn = os.path.join(element_part._elem.get_local_dir(), gameName + ".zip")
-        return os.path.exists(gameFullfn)
+        gameFullfn = os.path.join(self._cacheDir, eindex, eindex + ".zip")
+        return not os.path.exists(gameFullfn)
 
-    def is_update_needed(self, element_part):
-        return not self.is_cached(element_part)
+    def get_element_part_cache_last_update_time(self, etype, eindex, pname):
+        assert etype == "game"
+        assert pname in ["main", "thumbernail"]
 
-    def update(self, element_part):
-        gameName = _getGameName(element_part)
+        gameFullfn = os.path.join(self._cacheDir, eindex, eindex + ".zip")
+        if os.path.exists(gameFullfn):
+            return datetime.fromtimestamp(os.getmtime(gameFullfn))
+        else:
+            return None
+
+    def get_element_part_cache_local_path(self, etype, eindex, pname):
+        assert etype == "game"
+        assert pname in ["main", "thumbernail"]
+
+        gameFullfn = os.path.join(self._cacheDir, eindex, eindex + ".zip")
+        if os.path.exists(gameFullfn):
+            return gameFullfn
+        else:
+            return None
+
+    def cache_element_part(self, etype, eindex, pname, cache_time):
+        assert etype == "game"
+        assert pname in ["main", "thumbernail"]
+
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
 
         # use tmpDir to make sure the update operation is atomic
-        tmpDir = os.path.join(element_part._elem.get_local_dir(), ".update")
+        tmpDir = os.path.join(self._cacheDir, ".update")
         Util.forceMakeEmptyDir(tmpDir)
 
         jsonFile = os.path.join(tmpDir, "game.json")
@@ -135,29 +152,16 @@ class ElementPartBackend(ElementPartBackendBase):
         coverFile = os.path.join(tmpDir, jsonData["coverFilename"])
         subprocess.check_call(["wget", "-q", "-O", coverFile, os.path.join(url, os.path.basename(coverFile))])
 
-        gameFile = os.path.join(tmpDir, gameName + ".zip")
+        gameFile = os.path.join(tmpDir, eindex + ".zip")
         subprocess.check_call(["wget", "-q", "-O", coverFile, os.path.join(url, os.path.basename(gameFile))])
 
-        dstJsonFile = os.path.join(element_part._elem.get_local_dir(), "game.json")
+        dstJsonFile = os.path.join(self._cacheDir, eindex, "game.json")
         shutil.move(jsonFile, dstJsonFile)
 
-        dstCoverFile = os.path.join(element_part._elem.get_local_dir(), jsonData["coverFilename"])
+        dstCoverFile = os.path.join(self._cacheDir, eindex, jsonData["coverFilename"])
         shutil.move(coverFile, dstCoverFile)
 
-        dstGameFile = os.path.join(element_part._elem.get_local_dir(), gameName + ".zip")
+        dstGameFile = os.path.join(self._cacheDir, eindex, eindex + ".zip")
         shutil.move(gameFile, dstGameFile)
 
         os.rmdir(tmpDir)
-
-
-_idMap = bidict({
-    ("igdb", "richman-3"): "大富翁3",
-})
-
-
-def _getGameName(element_part):
-    gameName = _idMap.get((element_part._elem.esource, element_part._elem.eindex), None)
-    if gameName is None:
-        assert element_part._elem.esource == "chinese-dos-games"
-        gameName = element_part._elem.eindex
-    return gameName
