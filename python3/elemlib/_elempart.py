@@ -33,15 +33,15 @@ class ElementPart:
     def pname(self):
         return self._pname
 
-    def get_last_cache_time(self):
-        self._loadDataSrc()
-        return self._dataSrc.is_cached(self)
+    def get_url(self):
+        pass
 
     def get_local_path(self):
         pass
 
-    def get_url(self):
-        pass
+    def get_last_cache_time(self):
+        self._loadDataSrc()
+        return self._dataSrc.is_cached(self)
 
     def _loadDataSrc(self):
         if self._dataSrc is not None:

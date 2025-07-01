@@ -73,16 +73,6 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def is_element_part_need_update(self, etype, eindex, pname):
-        pass
-
-    @abc.abstractmethod
-    def get_element_part_last_cache_time(self, etype, eindex, pname):
-        # can return None, means it is not cached
-        # this is not cache operation finish time, is batch cache operation start time
-        pass
-
-    @abc.abstractmethod
     def get_element_part_url(self, etype, eindex, pname):
         # can return None, means it can only be used locally
         pass
@@ -92,11 +82,26 @@ class DataSourceBase(abc.ABC):
         pass
 
     @abc.abstractmethod
+    def is_element_part_cache_need_update(self, etype, eindex, pname):
+        pass
+
+    @abc.abstractmethod
+    def get_element_part_cache_last_update_time(self, etype, eindex, pname):
+        # can return None, means it is not cached
+        # this is not cache operation finish time, is batch cache operation start time
+        pass
+
+    @abc.abstractmethod
+    def get_element_part_cache_local_path(self, etype, eindex, pname):
+        # can return None, means it is not cached
+        pass
+
+    @abc.abstractmethod
     def cache_element_part(self, etype, eindex, pname, cache_time):
         pass
 
     @abc.abstractmethod
-    def purge_element_part(self, etype, eindex, pname):
+    def uncache_element_part(self, etype, eindex, pname):
         pass
 
     @abc.abstractmethod

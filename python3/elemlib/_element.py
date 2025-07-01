@@ -31,6 +31,8 @@ from ._elempart import ElementPart
 class Element:
 
     def __init__(self, library, etype, esource, eindex, elementIdList):
+        assert (esource, eindex) == elementIdList[0]
+
         self._library = library
         self._etype = etype
         self._esource = esource
@@ -120,7 +122,7 @@ class Element:
         self._ensurePartDict()
         for p in self._partDict.values():
             for esource, eindex in p._elementIdList:
-                self._library._dataSrcDict[esource].purge_element_part(self._etype, esource, eindex, p.pname)
+                self._library._dataSrcDict[esource].uncache_element_part(self._etype, esource, eindex, p.pname)
 
     def _ensurePartDict(self):
         if self._partDict is not None:
