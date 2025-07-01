@@ -123,9 +123,6 @@ class Handy:
 
     @staticmethod
     def elemGetAllElementIdList(dataSrcDict, etype, esource, eindex):
-        # get elementId in data source that has the highest priority
-        # by iteratively invoking DataSource.map_element_reverse()
-
         ret = [(esource, eindex)]
         oriLen = 0
         while len(ret) > oriLen:
@@ -138,7 +135,7 @@ class Handy:
                         if (dataSrc.name, eindex2) not in ret:
                             ret.append((dataSrc.name, eindex2))
             oriLen += 1
-        return ret
+        return ret          # FIXME: the returned list should be in order
 
     @staticmethod
     def dbSyncDataReadLastUpdateTime(conn, schema, datasrc):

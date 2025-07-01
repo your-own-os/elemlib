@@ -52,71 +52,31 @@ class Element:
     def eindex(self):
         return self._eindex
 
-    def has_parts(self, pnames, locally=False):
+    def get_all_part_names(self):
+        self._ensurePartDict()
+        return self._partDict.keys()
+
+    def get_parts(self, pnames):
+        self._ensurePartDict()
+        return [self._partDict[x] for x in pnames]
+
+    def is_update_needed(self, pnames=None):
         self._ensurePartDict()
 
-        if not locally:
-            if "*" in pnames:
-                return True
-            else:
-                return all(x in self._partDict for x in pnames)
-
-        if "*" in pnames:
+        if pnames is None:
             partList = self._partDict.values()
         else:
             partList = [self._partDict[x] for x in pnames]
         for p in partList:
-            p._loadBackend()
-            if p._backend.is_cached():
-                continue
-            if not p._backend.is_update_needed():
-                # (p.is_cached() is False and p._backend.is_update_needed() is False) means this part is not cachable
-                continue
-            if p._backend.get_url() is None:                # FIXME
-                # this part can be used without caching
-                continue
-            return False
-        return True
 
-    def get_parts(self, pnames, locally=False):
-        self._ensurePartDict()
-        return [self._partDict[x] for x in pnames]
 
-    def is_update_needed(self, pnames):
-        self._ensurePartDict()
 
-        need = element_usage.get(self._etype, self._esource, self._eindex)
-
-        if "*" in need.cached_parts:
-            if "*" in need.parts:
-                partList = self._partDict.values()
-            else:
-                partList = [self._partDict[x] for x in need.parts]
-        else:
-            partList = [self._partDict[x] for x in need.cached_parts]
-        for p in partList:
-            p._loadBackend()
-            if p._backend.is_update_needed():
-                return True
 
         return False
 
-    def update(self, pnames):
+    def update(self, pnames=None):
         self._ensurePartDict()
 
-        need = element_usage.get(self._etype, self._esource, self._eindex)
-
-        if "*" in need.cached_parts:
-            if "*" in need.parts:
-                partList = self._partDict.values()
-            else:
-                partList = [self._partDict[x] for x in need.parts]
-        else:
-            partList = [self._partDict[x] for x in need.cached_parts]
-        for p in partList:
-            p._loadBackend()
-            if p._backend.is_update_needed():
-                p._backend.update()
 
     def purge(self):
         self._ensurePartDict()
