@@ -86,7 +86,7 @@ class SyncDataBackend(SyncDataBackendBase):
         with Util.mountHttpDir(url, parentDir=self._datasrc._tmpDir) as mntDir:
             conn.execute("BEGIN TRANSACTION")
             try:
-                Handy.dbDeleteSyncData(c, "main", obj.name)
+                Handy.dbSyncDataDelete(c, "main", obj.name)
                 for fn in os.listdir(mntDir):
                     esource, eindex = _idMap.reverse[fn]
                     conn.execute('''

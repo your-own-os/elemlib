@@ -141,7 +141,7 @@ class Handy:
         return ret
 
     @staticmethod
-    def dbReadSyncDataLastUpdateTime(conn, schema, datasrc):
+    def dbSyncDataReadLastUpdateTime(conn, schema, datasrc):
         c = conn.execute("SELECT MAX(last_update_time) FROM %s.datasrc WHERE name = ?" % (schema), (datasrc, ))
         row = c.fetchone()
         if row is not None:
@@ -150,12 +150,21 @@ class Handy:
             return None
 
     @staticmethod
-    def dbWriteSyncDataLastUpdateTime(conn, schema, datasrc, value):
+    def dbSyncDataWriteLastUpdateTime(conn, schema, datasrc, value):
         conn.execute("UPSERT INTO %s.datasrc (name, last_update_time) VALUES (?, ?)" % (schema), (datasrc, value.timestamp(), ))
 
     @staticmethod
-    def dbDeleteSyncData(conn, schema, datasrc):
+    def dbSyncDataDelete(conn, schema, datasrc):
         conn.executescript('''
             DELETE FROM %s.element_part WHERE from_datasrc = %s;
             DELETE FROM %s.datasrc WHERE name = %s;
         ''' % (schema, datasrc, schema, datasrc))
+
+    @staticmethod
+    def dbElemPartGetDataSources(conn, esource, eindex, pname):
+        c = conn.execute('''
+            SELECT DISTINCT p.esource
+                FROM tmp.element_part AS p, tmp.datasrc AS d
+                WHERE (p.esource = d.name AND p.db = d.db) AND p.esource = ? AND p.eindex = ? AND p.pname = ?
+        ''', (esource, eindex, pname, ))
+        return [row["esource"] for row in c.fetchall()]

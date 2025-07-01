@@ -62,7 +62,7 @@ class Library:
     def is_sync_needed(self, etype):
         conn = self._ensureDbConn(etype)
         for obj in Handy.dataSrcFilterByEType(self._dataSrcDict, etype):
-            localLastUpdateTime = Handy.dbReadSyncDataLastUpdateTime(conn, "tmp", obj.name)
+            localLastUpdateTime = Handy.dbSyncDataReadLastUpdateTime(conn, "tmp", obj.name)
             if localLastUpdateTime is None or obj.retrieve_sync_data_last_update_time() > localLastUpdateTime:
                 return True
         return False
@@ -72,15 +72,15 @@ class Library:
         for obj in Handy.dataSrcFilterByEType(self._dataSrcDict, etype):
             dt = obj.retrieve_sync_data_last_update_time(etype)
             with conn:
-                dt2 = Handy.dbReadSyncDataLastUpdateTime(conn, "sys", obj.name)
+                dt2 = Handy.dbSyncDataReadLastUpdateTime(conn, "sys", obj.name)
                 if dt2 is not None and dt2 >= dt:
-                    Handy.dbDeleteSyncData(conn, "main", obj.name)
+                    Handy.dbSyncDataDelete(conn, "main", obj.name)
                     continue
-                dt2 = Handy.dbReadSyncDataLastUpdateTime(conn, "main", obj.name)
+                dt2 = Handy.dbSyncDataReadLastUpdateTime(conn, "main", obj.name)
                 if dt2 is not None and dt2 >= dt:
                     continue
                 obj.update_sync_data(etype, conn)
-                Handy.dbWriteSyncDataLastUpdateTime(conn, "main", obj.name, dt)
+                Handy.dbSyncDataWriteLastUpdateTime(conn, "main", obj.name, dt)
 
     def normalize_element_id(self, etype, esource, eindex):
         return Handy.elemGetMaxPriorityElementId(self._dataSrcDict, etype, esource, eindex)
@@ -88,12 +88,14 @@ class Library:
     def has_element(self, etype, esource, eindex):
         conn = self._ensureDbConn(etype)
         esource, eindex = Handy.elemGetMaxPriorityElementId(self._dataSrcDict, etype, esource, eindex)
-        return self._hasElement(conn, etype, esource, eindex)
+        elemIdList = Handy.elemGetAllElementIdList(self._dataSrcDict, etype, esource, eindex)
+        return self._hasAnyElement(conn, elemIdList)
 
     def get_element(self, etype, esource, eindex):
         conn = self._ensureDbConn(etype)
         esource, eindex = Handy.elemGetMaxPriorityElementId(self._dataSrcDict, etype, esource, eindex)
-        assert self._hasElement(conn, etype, esource, eindex)
+        elemIdList = Handy.elemGetAllElementIdList(self._dataSrcDict, etype, esource, eindex)
+        assert self._hasAnyElement(conn, elemIdList)
         return Element(self, etype, esource, eindex)
 
     def get_elements(self, etype, esource, eindex_wildcard):
@@ -125,9 +127,9 @@ class Library:
                     if etype in obj.supported_etypes:
                         with conn:
                             dt = obj.retrieve_sync_data_last_update_time(etype)
-                            dt2 = Handy.dbReadSyncDataLastUpdateTime(conn, "sys", obj.name)
+                            dt2 = Handy.dbSyncDataReadLastUpdateTime(conn, "sys", obj.name)
                             if dt2 is not None and dt2 >= dt:
-                                Handy.dbDeleteSyncData(conn, "main", obj.name)
+                                Handy.dbSyncDataDelete(conn, "main", obj.name)
 
         # delete redundant files for each data source
         for obj in self._dataSrcDict.values():
@@ -238,8 +240,8 @@ class Library:
         self._dbConnDict[etype] = conn
         return conn
 
-    def _hasElement(self, conn, etype, esource, eindex):
-        elemIdList = Handy.elemGetAllElementIdList(self._dataSrcDict, etype, esource, eindex)
+    @staticmethod
+    def _hasAnyElement(conn, elemIdList):
         for esource, eindex in elemIdList:
             c = conn.execute('''
                 SELECT p.esource, p.eindex

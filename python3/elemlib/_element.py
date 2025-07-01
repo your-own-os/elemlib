@@ -147,8 +147,8 @@ class Element:
 
     def purge(self):
         for p in self._partDict.values():
-            p._backend = None
-        Util.forceDelete(self.get_local_dir())
+            for dataSrcName in Handy.dbElemPartGetDataSources(self._library._dbConnDict[self._etype], self._esource, self._eindex, p.pname):
+                self._library._dataSrcDict[dataSrcName].purge_element_part(self._etype, self._esource, self._eindex, p.pname)
 
     def _loadPartDict(self):
         if self._partDict is not None:

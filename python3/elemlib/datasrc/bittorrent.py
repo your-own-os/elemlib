@@ -61,7 +61,7 @@ class DataSource(DataSourceBase):
         with Util.mountHttpDir(url, parentDir=self._datasrc._tmpDir) as mntDir:
             conn.execute("BEGIN TRANSACTION")
             try:
-                Handy.dbDeleteSyncData(c, "main", obj.name)
+                Handy.dbSyncDataDelete(c, "main", obj.name)
                 for fn in os.listdir(mntDir):
                     jsonData = json.loads(pathlib.Path(os.path.join(mntDir, "game.json")).read_text())
                     if fn in _idMap.reverse:
