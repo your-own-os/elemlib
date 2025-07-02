@@ -17,7 +17,7 @@ setup(
     description="It's an element library, literally.",
     author='Fpemud',
     author_email='fpemud@sina.com',
-    url='http://github.com/your-own-os/elemlib',
+    url='https://github.com/your-own-os/elemlib',
     download_url='',
     license='GPLv3 License',
     platforms='Linux',
@@ -33,10 +33,10 @@ setup(
     ],
     packages=[
         'elemlib',
-        'elemlib.esource',
+        'elemlib.edatasrc',
     ],
     package_dir={
         'elemlib': 'python3/elemlib',
-        'elemlib.esource': 'python3/elemlib/esource',
+        'elemlib.edatasrc': 'python3/elemlib/edatasrc',
     }
 )
