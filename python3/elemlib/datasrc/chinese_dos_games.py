@@ -64,8 +64,6 @@ class DataSource(DataSourceBase):
         return 9000
 
     def map_element(self, etype, esource, eindex):
-        assert etype == "game"
-
         if esource == "idgb":
             if eindex == "richman-3":
                 return "大富翁3"
@@ -73,21 +71,15 @@ class DataSource(DataSourceBase):
         return None
 
     def map_element_reverse(self, etype, eindex):
-        assert etype == "game"
-
         if eindex == "大富翁3":
             return ["idgb", "richman-3"]
 
         return []
 
     def retrieve_sync_data_last_update_time(self, etype):
-        assert etype == "game"
-
         return datetime.min
 
     def update_sync_data(self, etype, db_conn):
-        assert etype == "game"
-
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
         with Util.mountHttpDir(url, parentDir=self._tmpDir) as mntDir:
             with db_conn:
@@ -98,8 +90,6 @@ class DataSource(DataSourceBase):
                     ''', (self.name, fn, "main", ))
 
     def get_element_part_url(self, etype, eindex, pname):
-        assert etype == "game"
-
         if pname == "main":
             url = os.path.join("mirror://chinese-dos-games", eindex, eindex + ".zip")
             url = mrget.target_urls(url, protocols=["http", "https"], max_count=3)[0]
@@ -111,14 +101,12 @@ class DataSource(DataSourceBase):
         assert False
 
     def is_element_part_cache_update_needed(self, etype, eindex, pname):
-        assert etype == "game"
         assert pname in ["main", "thumbernail"]
 
         gameFullfn = os.path.join(self._cacheDir, eindex, eindex + ".zip")
         return not os.path.exists(gameFullfn)
 
     def get_element_part_cache_last_update_time(self, etype, eindex, pname):
-        assert etype == "game"
         assert pname in ["main", "thumbernail"]
 
         gameFullfn = os.path.join(self._cacheDir, eindex, eindex + ".zip")
@@ -128,7 +116,6 @@ class DataSource(DataSourceBase):
             return None
 
     def get_element_part_cache_local_path(self, etype, eindex, pname):
-        assert etype == "game"
         assert pname in ["main", "thumbernail"]
 
         gameFullfn = os.path.join(self._cacheDir, eindex, eindex + ".zip")
@@ -138,7 +125,6 @@ class DataSource(DataSourceBase):
             return None
 
     def cache_element_part(self, etype, eindex, pname, cache_time):
-        assert etype == "game"
         assert pname in ["main", "thumbernail"]
 
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
@@ -170,15 +156,12 @@ class DataSource(DataSourceBase):
         os.rmdir(tmpDir)
 
     def uncache_element_part(self, etype, eindex, pname):
-        assert etype == "game"
         assert pname in ["main", "thumbernail"]
 
         gameFullfn = os.path.join(self._cacheDir, eindex + ".7z")
         Util.forceDelete(gameFullfn)
 
     def clean(self, etype, all_cache=False):
-        assert etype == "game"
-
         if not all_cache:
             # FIXME: how to find redundant files?
             pass

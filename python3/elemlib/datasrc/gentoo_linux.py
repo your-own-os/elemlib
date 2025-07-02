@@ -59,23 +59,32 @@ class DataSource(DataSourceBase):
         return ["system", "user"]
 
     def get_priority(self, etype):
-        assert etype == "game"
         return 9000
 
     def map_element(self, etype, esource, eindex):
-        assert etype in self.supported_etypes
         return None
 
     def map_element_reverse(self, etype, eindex):
-        assert etype in self.supported_etypes
         return []
 
     def retrieve_sync_data_last_update_time(self, etype):
-        assert etype in self.supported_etypes
         return datetime.min
 
     def update_sync_data(self, etype, db_conn):
         assert etype in self.supported_etypes
+
+
+        url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
+        with Util.mountHttpDir(url, parentDir=self._tmpDir) as mntDir:
+            with db_conn:
+                Handy.dbSyncDataDelete(db_conn, "main", self.name)
+                for fn in os.listdir(mntDir):
+                    db_conn.execute('''
+                        INSERT INTO main.element_part (esource, eindex, pname) VALUES (?, ?, ?);
+                    ''', (self.name, fn, "main", ))
+
+
+
 
     def get_element_part_url(self, etype, eindex, pname):
         assert etype in self.supported_etypes
@@ -93,17 +102,13 @@ class DataSource(DataSourceBase):
         assert etype in self.supported_etypes
 
     def cache_element_part(self, etype, eindex, pname, cache_time):
-        assert etype in self.supported_etypes
         # do nothing
+        pass
 
     def uncache_element_part(self, etype, eindex, pname):
-        assert etype in self.supported_etypes
+        # do nothing
+        pass
 
     def clean(self, etype, all_cache=False):
-        assert etype in self.supported_etypes
-
-        if not all_cache:
-            # FIXME: how to find redundant files?
-            pass
-        else:
-            Util.forceDelete(self._cacheDir)
+        # do nothing
+        pass
