@@ -107,24 +107,12 @@ class DataSource(DataSourceBase):
 
 
 _idMap = bidict({
-    ("igdb", "ah-64-apache-air-assault")         : "ah-64-apache-air-assault",
-    ("igdb", "beach-head-2002")                  : "beachhead2002",
-    ("igdb", "call-of-duty")                     : "call-of-duty",
-    ("igdb", "call-of-duty-2")                   : "call-of-duty2",
-    ("igdb", "dcs-world")                        : "dcs-world",
-    ("igdb", "grand-theft-auto-iii")             : "gta3",
-    ("igdb", "grand-theft-auto-san-andreas")     : "gta3-san-andreas",
-    ("igdb", "grand-theft-auto-vice-city")       : "gta3-vice-city",
-    ("igdb", "the-need-for-speed")               : "need-for-speed",
-    ("igdb", "need-for-speed-ii")                : "need-for-speed2",
-    ("igdb", "need-for-speed-iii-hot-pursuit")   : "need-for-speed3",
-    ("igdb", "need-for-speed-high-stakes")       : "need-for-speed4",
-    ("igdb", "need-for-speed-porsche-unleashed") : "need-for-speed5",
-    ("igdb", "need-for-speed-hot-pursuit-2")     : "need-for-speed6",
-    ("igdb", "need-for-speed-underground-2")     : "need-for-speed8",
-    ("igdb", "need-for-speed-most-wanted")       : "need-for-speed9",
-    ("igdb", "need-for-speed-carbon")            : "need-for-speed10",
-    ("igdb", "neighbours-from-hell--1")          : "neighbours-from-hell",
-    ("igdb", "plants-vs-zombies-goty-edition")   : "plants-vs-zombies",             # there's a plants-vs-zombies in igdb
-    ("igdb", "starcraft")                        : "starcraft",
+    ("igdb", "ah-64-apache-air-assault")         : "games-action/brutal-legend-gog",
+    ("igdb", "beach-head-2002")                  : "games-action/supertuxkart",
+    ("igdb", "call-of-duty")                     : "games-arcade/supertux",
+    ("igdb", "call-of-duty-2")                   : "games-fps/eduke32",
+    ("igdb", "dcs-world")                        : "games-fps/freedm",
+    ("igdb", "grand-theft-auto-iii")             : "games-fps/freedoom",
+    ("igdb", "grand-theft-auto-san-andreas")     : "games-puzzle/braid-gog",
+    ("igdb", "grand-theft-auto-vice-city")       : "games-puzzle/world-of-goo-hb",
 })
