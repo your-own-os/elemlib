@@ -71,35 +71,27 @@ class DataSource(DataSourceBase):
         return datetime.min
 
     def update_sync_data(self, etype, db_conn):
-        assert etype in self.supported_etypes
-
-
-        url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
-        with Util.mountHttpDir(url, parentDir=self._tmpDir) as mntDir:
-            with db_conn:
-                Handy.dbSyncDataDelete(db_conn, "main", self.name)
-                for fn in os.listdir(mntDir):
-                    db_conn.execute('''
-                        INSERT INTO main.element_part (esource, eindex, pname) VALUES (?, ?, ?);
-                    ''', (self.name, fn, "main", ))
-
-
-
+        with db_conn:
+            Handy.dbSyncDataDelete(db_conn, "main", self.name)
+            for 
+                db_conn.execute('''
+                    INSERT INTO main.element_part (esource, eindex, pname) VALUES (?, ?, ?);
+                ''', (self.name, fn, "main", ))
 
     def get_element_part_url(self, etype, eindex, pname):
-        assert etype in self.supported_etypes
+        return None
 
     def test_element_part_url(self, etype, eindex, pname):
-        assert etype in self.supported_etypes
+        return False
 
     def is_element_part_cache_update_needed(self, etype, eindex, pname):
-        assert etype in self.supported_etypes
+        return False
 
     def get_element_part_cache_last_update_time(self, etype, eindex, pname):
-        assert etype in self.supported_etypes
+        return None
 
     def get_element_part_cache_local_path(self, etype, eindex, pname):
-        assert etype in self.supported_etypes
+        assert False
 
     def cache_element_part(self, etype, eindex, pname, cache_time):
         # do nothing
@@ -112,3 +104,27 @@ class DataSource(DataSourceBase):
     def clean(self, etype, all_cache=False):
         # do nothing
         pass
+
+
+_idMap = bidict({
+    ("igdb", "ah-64-apache-air-assault")         : "ah-64-apache-air-assault",
+    ("igdb", "beach-head-2002")                  : "beachhead2002",
+    ("igdb", "call-of-duty")                     : "call-of-duty",
+    ("igdb", "call-of-duty-2")                   : "call-of-duty2",
+    ("igdb", "dcs-world")                        : "dcs-world",
+    ("igdb", "grand-theft-auto-iii")             : "gta3",
+    ("igdb", "grand-theft-auto-san-andreas")     : "gta3-san-andreas",
+    ("igdb", "grand-theft-auto-vice-city")       : "gta3-vice-city",
+    ("igdb", "the-need-for-speed")               : "need-for-speed",
+    ("igdb", "need-for-speed-ii")                : "need-for-speed2",
+    ("igdb", "need-for-speed-iii-hot-pursuit")   : "need-for-speed3",
+    ("igdb", "need-for-speed-high-stakes")       : "need-for-speed4",
+    ("igdb", "need-for-speed-porsche-unleashed") : "need-for-speed5",
+    ("igdb", "need-for-speed-hot-pursuit-2")     : "need-for-speed6",
+    ("igdb", "need-for-speed-underground-2")     : "need-for-speed8",
+    ("igdb", "need-for-speed-most-wanted")       : "need-for-speed9",
+    ("igdb", "need-for-speed-carbon")            : "need-for-speed10",
+    ("igdb", "neighbours-from-hell--1")          : "neighbours-from-hell",
+    ("igdb", "plants-vs-zombies-goty-edition")   : "plants-vs-zombies",             # there's a plants-vs-zombies in igdb
+    ("igdb", "starcraft")                        : "starcraft",
+})

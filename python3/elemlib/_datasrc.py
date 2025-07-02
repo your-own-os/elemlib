@@ -93,6 +93,7 @@ class DataSourceBase(abc.ABC):
     @etypeCheck
     @abc.abstractmethod
     def test_element_part_url(self, etype, eindex, pname):
+        # return True means test success
         pass
 
     @etypeCheck
