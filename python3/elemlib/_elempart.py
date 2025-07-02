@@ -63,5 +63,5 @@ class ElementPart:
                 return
 
         # simply use the first
-        self._dataSrc = self._library._dataSrcDict[self._elementIdList[0][0]]
+        self._dataSrc = self._elem._library._dataSrcDict[self._elementIdList[0][0]]
         self._eindex = self._elementIdList[0][1]
