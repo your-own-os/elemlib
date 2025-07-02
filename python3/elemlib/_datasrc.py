@@ -24,6 +24,13 @@
 import abc
 
 
+def etypeCheck(func):
+    def wrapper(self, etype, *args, **kwargs):
+        assert etype in self.supported_etypes
+        return func(self, etype, *args, **kwargs)
+    return wrapper
+
+
 class DataSourceBase(abc.ABC):
 
     @property
@@ -51,59 +58,72 @@ class DataSourceBase(abc.ABC):
     def supported_dir_types(self):
         pass
 
+    @etypeCheck
     @abc.abstractmethod
     def get_priority(self, etype):
         pass
 
+    @etypeCheck
     @abc.abstractmethod
     def map_element(self, etype, esource, eindex):
         pass
 
+    @etypeCheck
     @abc.abstractmethod
     def map_element_reverse(self, etype, eindex):
         pass
 
+    @etypeCheck
     @abc.abstractmethod
     def retrieve_sync_data_last_update_time(self, etype):
         # get last update time on cloud side
         pass
 
+    @etypeCheck
     @abc.abstractmethod
     def update_sync_data(self, etype, db_conn):
         pass
 
+    @etypeCheck
     @abc.abstractmethod
     def get_element_part_url(self, etype, eindex, pname):
         # can return None, means it can only be used locally
         pass
 
+    @etypeCheck
     @abc.abstractmethod
     def test_element_part_url(self, etype, eindex, pname):
         pass
 
+    @etypeCheck
     @abc.abstractmethod
     def is_element_part_cache_update_needed(self, etype, eindex, pname):
         pass
 
+    @etypeCheck
     @abc.abstractmethod
     def get_element_part_cache_last_update_time(self, etype, eindex, pname):
         # can return None, means it is not cached
         # this is not cache operation finish time, is batch cache operation start time
         pass
 
+    @etypeCheck
     @abc.abstractmethod
     def get_element_part_cache_local_path(self, etype, eindex, pname):
         # can return None, means it is not cached
         pass
 
+    @etypeCheck
     @abc.abstractmethod
     def cache_element_part(self, etype, eindex, pname, cache_time):
         pass
 
+    @etypeCheck
     @abc.abstractmethod
     def uncache_element_part(self, etype, eindex, pname):
         pass
 
+    @etypeCheck
     @abc.abstractmethod
     def clean(self, etype, all_cache=False):
         pass

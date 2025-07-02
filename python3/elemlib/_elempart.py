@@ -56,7 +56,7 @@ class ElementPart:
         # data source which do cache takes priority
         for esource, eindex in self._elementIdList:
             dataSrc = self._elem._library._dataSrcDict[esource]
-            ret = dataSrc.get_element_part_cache_last_update_time(self._etype, eindex, self._pname)
+            ret = dataSrc.get_element_part_cache_last_update_time(self._elem._etype, eindex, self._pname)
             if ret is not None:
                 self._dataSrc = dataSrc
                 self._eindex = eindex

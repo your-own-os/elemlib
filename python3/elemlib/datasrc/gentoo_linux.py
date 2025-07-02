@@ -94,6 +94,7 @@ class DataSource(DataSourceBase):
 
     def cache_element_part(self, etype, eindex, pname, cache_time):
         assert etype in self.supported_etypes
+        # do nothing
 
     def uncache_element_part(self, etype, eindex, pname):
         assert etype in self.supported_etypes
