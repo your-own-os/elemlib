@@ -28,7 +28,7 @@ import fnmatch
 import tempfile
 from ._util import Util
 from ._handy import Handy, DataError
-from ._ebase import Element
+from ._element import Element
 
 
 class Library:

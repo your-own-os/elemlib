@@ -37,11 +37,7 @@ class SyncError(Exception):
     pass
 
 
-class FetchError(Exception):
-    pass
-
-
-class InvalidCachedElement(Exception):
+class CacheError(Exception):
     pass
 
 
