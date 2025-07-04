@@ -58,19 +58,13 @@ class Element:
         self._ensurePartDict()
         return self._partDict.keys()
 
-    def get_parts(self, pnames):
+    def get_parts(self, pnames=None):
         self._ensurePartDict()
-        return [self._partDict[x] for x in pnames]
+        return self._partNamesToPartList(pnames)
 
     def is_cache_update_needed(self, pnames=None):
         self._ensurePartDict()
-
-        if pnames is None:
-            partList = self._partDict.values()
-        else:
-            partList = [self._partDict[x] for x in pnames]
-
-        for p in partList:
+        for p in self._partNamesToPartList(pnames):
             p._loadDataSrc()
             if p._dataSrc.is_element_part_cache_need_update(self._etype, p._eindex, p._pname):
                 return True
@@ -78,15 +72,8 @@ class Element:
 
     def cache(self, pnames=None):
         self._ensurePartDict()
-
         dt = datetime.now()
-
-        if pnames is None:
-            partList = self._partDict.values()
-        else:
-            partList = [self._partDict[x] for x in pnames]
-
-        for p in partList:
+        for p in self._partNamesToPartList(pnames):
             p._loadDataSrc()
             p._dataSrc.cache_element_part(self._etype, p._eindex, p._pname, dt)
 
@@ -117,3 +104,9 @@ class Element:
         except BaseException:
             self._partDict = None
             raise
+
+    def _partNamesToPartList(self, pnames):
+        if pnames is None:
+            return self._partDict.values()
+        else:
+            return [self._partDict[x] for x in pnames]
