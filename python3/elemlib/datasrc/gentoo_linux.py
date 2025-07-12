@@ -127,8 +127,14 @@ class MyUtil:
 
 _idMap = {
     "steam": {
+        "225260"            : ["games-action/brutal-legend-gog"],
+        "26800"             : ["games-puzzle/braid-gog", "games-puzzle/braid-hb"],
+        "22000"             : ["games-puzzle/world-of-goo-hb", "games-puzzle/world-of-goo-gog"],
     },
     "gog": {
+        "1207659253"        : ["games-action/brutal-legend-gog"],
+        "1461061433"        : ["games-puzzle/braid-gog", "games-puzzle/braid-hb"],
+        "1421855536"        : ["games-puzzle/world-of-goo-hb", "games-puzzle/world-of-goo-gog"],
     },
     "igdb": {
         "brutal-legend"     : ["games-action/brutal-legend-gog"],
