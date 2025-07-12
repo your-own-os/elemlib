@@ -26,6 +26,7 @@ import shutil
 import sqlite3
 import fnmatch
 import tempfile
+from datetime import datetime
 from ._util import Util
 from ._handy import Handy, DataError
 from ._element import Element
@@ -60,26 +61,21 @@ class Library:
 
     def is_sync_needed(self, etype):
         conn = self._ensureDbConn(etype)
-        for obj in Handy.dataSrcFilterByEType(self._dataSrcDict, etype):
-            localLastUpdateTime = Handy.dbSyncDataReadLastUpdateTime(conn, "tmp", obj.name)
-            if localLastUpdateTime is None or obj.retrieve_sync_data_last_update_time() > localLastUpdateTime:
+        for dataSrcObj in Handy.dataSrcFilterByType(self._dataSrcDict, etype):
+            lastUpdateTime = self._readLastUpdateTime(conn, "temp", dataSrcObj.name)
+            if lastUpdateTime is None or dataSrcObj.retrieve_sync_data_last_update_time() > lastUpdateTime:
                 return True
         return False
 
     def sync(self, etype):
         conn = self._ensureDbConn(etype)
-        for obj in Handy.dataSrcFilterByEType(self._dataSrcDict, etype):
-            dt = obj.retrieve_sync_data_last_update_time(etype)
+        for dataSrcObj in Handy.dataSrcFilterByType(self._dataSrcDict, etype):
+            dt = dataSrcObj.retrieve_sync_data_last_update_time(etype)
             with conn:
-                dt2 = Handy.dbSyncDataReadLastUpdateTime(conn, "sys", obj.name)
-                if dt2 is not None and dt2 >= dt:
-                    Handy.dbSyncDataDelete(conn, "main", obj.name)
-                    continue
-                dt2 = Handy.dbSyncDataReadLastUpdateTime(conn, "main", obj.name)
-                if dt2 is not None and dt2 >= dt:
-                    continue
-                obj.update_sync_data(etype, conn)
-                Handy.dbSyncDataWriteLastUpdateTime(conn, "main", obj.name, dt)
+                lastUpdateTime = self._readLastUpdateTime(conn, "temp", dataSrcObj.name)
+                if lastUpdateTime is None or dt > lastUpdateTime:
+                    dataSrcObj.update_sync_data(etype, conn)
+                    self._writeLastUpdateTime(conn, dataSrcObj.name, dt)
 
     def normalize_element_id(self, etype, esource, eindex):
         return Handy.elemGetMaxPriorityElementId(self._dataSrcDict, etype, esource, eindex)
@@ -104,8 +100,8 @@ class Library:
         if True:
             c = conn.execute('''
                 SELECT p.esource, p.eindex
-                    FROM tmp.element_part AS p, tmp.datasrc AS d
-                    WHERE p.esource = d.name AND p.db = d.db
+                    FROM tmp.element_part AS p
+                    JOIN tmp.datasrc AS d ON p.esource = d.name AND p.db = d.db
             ''')
             row = c.fetchone()
             while row is not None:
@@ -122,21 +118,21 @@ class Library:
         return ret
 
     def clean(self, etype, all_cache=False):
-        # delete sync data in user directory that is older than in system directory
+        # delete metadata in user directory that is older than in system directory
         if not self._bSysOrUser:
             conn = self._ensureDbConn(etype, bNoCreate=True)
             if conn is not None:
-                for obj in self._dataSrcDict.values():
-                    if etype in obj.supported_etypes:
-                        dt = obj.retrieve_sync_data_last_update_time(etype)
-                        with conn:
-                            dt2 = Handy.dbSyncDataReadLastUpdateTime(conn, "sys", obj.name)
-                            if dt2 is not None and dt2 >= dt:
-                                Handy.dbSyncDataDelete(conn, "main", obj.name)
+                with conn:
+                    for dataSrcObj in Handy.dataSrcFilterByType(self._dataSrcDict, etype):
+                        sysLastUpdateTime = self._readLastUpdateTime(conn, "sys", dataSrcObj.name)
+                        mainLastUpdateTime = self._readLastUpdateTime(conn, "main", dataSrcObj.name)
+                        if sysLastUpdateTime is not None and mainLastUpdateTime is not None and mainLastUpdateTime <= sysLastUpdateTime:
+                            conn.execute("DELETE FROM main.element_part WHERE esource = ?", (dataSrcObj.name, ))
+                            conn.execute("DELETE FROM main.datasrc WHERE name = ?", (dataSrcObj.name, ))
 
         # delete redundant files for each data source, or delete all files for each data source
-        for obj in self._dataSrcDict.values():
-            obj.clean(etype, all_cache=all_cache)
+        for dataSrcObj in Handy.dataSrcFilterByType(self._dataSrcDict, etype):
+            dataSrcObj.clean(etype, all_cache=all_cache)
 
     def __enter__(self):
         return self
@@ -200,7 +196,7 @@ class Library:
                                     GROUP BY datasrc, db
                             ),
                             _datasrc_priority (
-                                %s
+                                {s}
                             )
                         CREATE TEMP VIEW tmp.datasrc AS
                             SELECT *
@@ -214,10 +210,10 @@ class Library:
                             SELECT *, 'sys' AS db FROM sys.element_part
                             UNION ALL
                             SELECT *, 'main' AS db FROM main.element_part;
-                    ''' % (s))
+                    ''')
                     break
 
-            conn.executescript('''
+            conn.executescript(f'''
                 WITH
                     _valid_datasrc_key (
                         SELECT datasrc, 'sys' AS db, MAX(last_update_time)
@@ -225,7 +221,7 @@ class Library:
                             GROUP BY datasrc, db
                     ),
                     _datasrc_priority (
-                        %s
+                        {s}
                     )
                 CREATE TEMP VIEW tmp.datasrc AS
                     SELECT sys.*, priority, 'sys' AS db
@@ -234,7 +230,7 @@ class Library:
                             AND (name, db, last_update_time) IN _valid_datasrc_key;
                 CREATE TEMP VIEW tmp.element_part AS
                     SELECT *, 'sys' AS db FROM sys.element_part;
-            ''' % (s))
+            ''')
             break
 
         self._dbConnDict[etype] = conn
@@ -242,27 +238,50 @@ class Library:
 
     @staticmethod
     def _hasAnyElement(conn, elementIdList):
-        for esource, eindex in elementIdList:
-            c = conn.execute('''
-                SELECT p.esource, p.eindex
-                    FROM tmp.element_part AS p
-                    WHERE p.esource = d.name AND p.db = d.db AND p.esource = ? AND p.eindex = ?
-            ''', (esource, eindex, ))
-            if c.fetchone() is not None:
-                return True
+        s = " UNION ALL ".join([f"SELECT '{x}' AS esource, '{y}' AS eindex" for x, y in elementIdList])
+        c = conn.execute(f'''
+            WITH 
+                _filter AS (
+                    {s}
+                )
+            SELECT p.esource, p.eindex
+                FROM tmp.element_part AS p
+                JOIN tmp.datasrc AS d ON p.esource = d.name AND p.db = d.db
+                JOIN _filter AS f ON p.esource = f.esource AND p.eindex = f.eindex
+        ''')
+        if c.fetchone() is not None:
+            return True
         return False
 
-    def _getCreateTableSql(self):
+    @staticmethod
+    def _readLastUpdateTime(conn, schema, dataSrcName):
+        c = conn.execute(f"SELECT MAX(last_update_time) FROM {schema}.datasrc WHERE name = ?", (dataSrcName, ))
+        row = c.fetchone()
+        if row is not None:
+            return datetime.fromtimestamp(row[0])
+        else:
+            return None
+
+    @staticmethod
+    def _writeLastUpdateTime(conn, dataSrcName, dt):
+        conn.execute('''
+            UPSERT INTO main.datasrc
+            dataSrcName (name, last_update_time)
+                VALUES (?, ?)
+        ''', (dataSrcName, int(dt.timestamp()), ))
+
+    @staticmethod
+    def _getCreateTableSql():
         return '''
-            CREATE TABLE datasrc (
-                name TEXT,
-                last_update_time INTEGER NOT NULL,      -- as unix epoch, unit: second
-                PRIMARY KEY (name)
-            );
             CREATE TABLE element_part (
                 esource TEXT NOT NULL,
                 eindex TEXT NOT NULL,
                 pname TEXT NOT NULL,
                 PRIMARY KEY (esource, eindex, pname)
+            );
+            CREATE TABLE datasrc (
+                name TEXT,
+                last_update_time INTEGER NOT NULL,      -- as unix epoch, unit: second
+                PRIMARY KEY (name)
             );
         '''

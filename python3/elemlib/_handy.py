@@ -89,7 +89,7 @@ class Handy:
         return 0
 
     @staticmethod
-    def dataSrcFilterByEType(dataSrcDict, etype):
+    def dataSrcFilterByType(dataSrcDict, etype):
         return [x for x in dataSrcDict.values() if etype in x.suported_etypes]
 
     @staticmethod
@@ -132,32 +132,3 @@ class Handy:
                             ret.append((dataSrc.name, eindex2))
             oriLen += 1
         return ret          # FIXME: the returned list should be in order
-
-    @staticmethod
-    def dbSyncDataReadLastUpdateTime(conn, schema, datasrc):
-        c = conn.execute("SELECT MAX(last_update_time) FROM %s.datasrc WHERE name = ?" % (schema), (datasrc, ))
-        row = c.fetchone()
-        if row is not None:
-            return datetime.fromtimestamp(row['last_update_time'])
-        else:
-            return None
-
-    @staticmethod
-    def dbSyncDataWriteLastUpdateTime(conn, schema, datasrc, value):
-        conn.execute("UPSERT INTO %s.datasrc (name, last_update_time) VALUES (?, ?)" % (schema), (datasrc, value.timestamp(), ))
-
-    @staticmethod
-    def dbSyncDataDelete(conn, schema, datasrc):
-        conn.executescript('''
-            DELETE FROM %s.element_part WHERE from_datasrc = %s;
-            DELETE FROM %s.datasrc WHERE name = %s;
-        ''' % (schema, datasrc, schema, datasrc))
-
-    @staticmethod
-    def dbElemPartGetDataSources(conn, esource, eindex, pname):
-        c = conn.execute('''
-            SELECT DISTINCT p.esource
-                FROM tmp.element_part AS p, tmp.datasrc AS d
-                WHERE (p.esource = d.name AND p.db = d.db) AND p.esource = ? AND p.eindex = ? AND p.pname = ?
-        ''', (esource, eindex, pname, ))
-        return [row["esource"] for row in c.fetchall()]
