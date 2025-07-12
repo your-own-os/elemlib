@@ -93,8 +93,8 @@ class Element:
                         {s}
                     )
                 SELECT DISTINCT p.esource, p.eindex, p.pname
-                    FROM tmp.element_part AS p
-                    JOIN tmp.datasrc AS d ON p.esource = d.name AND p.db = d.db
+                    FROM temp.element_part AS p
+                    JOIN temp.datasrc AS d ON p.esource = d.name AND p.db = d.db
                     JOIN _filter AS f ON p.esource = f.esource AND p.eindex = f.eindex
             ''')
             row = c.fetchone()

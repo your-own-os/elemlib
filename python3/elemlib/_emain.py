@@ -99,9 +99,9 @@ class Library:
         elemIdSet = set()
         if True:
             c = conn.execute('''
-                SELECT p.esource, p.eindex
-                    FROM tmp.element_part AS p
-                    JOIN tmp.datasrc AS d ON p.esource = d.name AND p.db = d.db
+                SELECT DISTINCT p.esource, p.eindex
+                    FROM temp.element_part AS p
+                    JOIN temp.datasrc AS d ON p.esource = d.name AND p.db = d.db
             ''')
             row = c.fetchone()
             while row is not None:
@@ -176,7 +176,7 @@ class Library:
             break
 
         # parent database and union-view
-        # SELECT should happen in tmp.*
+        # SELECT should happen in temp.*
         while True:
             s = " UNION ALL ".join(["SELECT '%s' AS datasrc, %d AS priority" % (x.name, x.get_priority(etype)) for x in self._dataSrcDict.values()])
 
@@ -198,7 +198,7 @@ class Library:
                             _datasrc_priority (
                                 {s}
                             )
-                        CREATE TEMP VIEW tmp.datasrc AS
+                        CREATE TEMP VIEW temp.datasrc AS
                             SELECT *
                                 FROM (
                                     SELECT sys.*, priority, 'sys' AS db FROM sys.datasrc, _datasrc_priority WHERE sys.datasrc.name = _datasrc_priority.datasrc
@@ -206,7 +206,7 @@ class Library:
                                     SELECT sys.*, priority, 'main' AS db FROM main.datasrc, _datasrc_priority WHERE main.datasrc.name = _datasrc_priority.datasrc
                                 )
                                 WHERE (name, db, last_update_time) IN _valid_datasrc_key;
-                        CREATE TEMP VIEW tmp.element_part AS
+                        CREATE TEMP VIEW temp.element_part AS
                             SELECT *, 'sys' AS db FROM sys.element_part
                             UNION ALL
                             SELECT *, 'main' AS db FROM main.element_part;
@@ -223,12 +223,12 @@ class Library:
                     _datasrc_priority (
                         {s}
                     )
-                CREATE TEMP VIEW tmp.datasrc AS
+                CREATE TEMP VIEW temp.datasrc AS
                     SELECT sys.*, priority, 'sys' AS db
                         FROM sys.datasrc, _datasrc_priority
                         WHERE sys.datasrc.name = _datasrc_priority.datasrc
                             AND (name, db, last_update_time) IN _valid_datasrc_key;
-                CREATE TEMP VIEW tmp.element_part AS
+                CREATE TEMP VIEW temp.element_part AS
                     SELECT *, 'sys' AS db FROM sys.element_part;
             ''')
             break
@@ -244,9 +244,9 @@ class Library:
                 _filter AS (
                     {s}
                 )
-            SELECT p.esource, p.eindex
-                FROM tmp.element_part AS p
-                JOIN tmp.datasrc AS d ON p.esource = d.name AND p.db = d.db
+            SELECT DISTINCT p.esource, p.eindex
+                FROM temp.element_part AS p
+                JOIN temp.datasrc AS d ON p.esource = d.name AND p.db = d.db
                 JOIN _filter AS f ON p.esource = f.esource AND p.eindex = f.eindex
         ''')
         if c.fetchone() is not None:
