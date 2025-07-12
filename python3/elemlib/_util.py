@@ -25,12 +25,27 @@ import os
 import re
 import mrget
 import shutil
+import sqlglot
 import tempfile
 import contextlib
 import subprocess
 
 
 class Util:
+
+    @staticmethod
+    def sqliteCheckTables(dbConn, sql):
+        for item in sqlglot.parse(sql):
+            # FIXME
+            pass
+
+        # FIXME: should do extensively check
+        for m in re.finditer(r"CREATE TABLE (.*) \(", sql):
+            tableName = m.group(1)
+            c = dbConn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name=?", (tableName,))
+            if c.fetchone() is None:
+                return False
+        return True
 
     @staticmethod
     def listIn(list1, list2):

@@ -159,10 +159,10 @@ class Library:
             # FIXME: should ensure mode
             pass
 
-            fullfn = os.path.join(baseDir, "%s.sync-data" % (etype))
+            fullfn = os.path.join(baseDir, "%s.metadata" % (etype))
             if os.path.exists(fullfn):
                 conn = sqlite3.connect(fullfn)
-                if Util.sqliteHasTables(conn, "datasrc", "element", "element_part"):
+                if Util.sqliteCheckTables(conn, self._getCreateTableSql()):
                     break
                 else:
                     conn.close()
@@ -176,19 +176,7 @@ class Library:
                     return None
 
             conn = sqlite3.connect("file:%s%s" % (fullfn, "?mode=ro" if self._bReadOnly else ""), uri=True)
-            conn.executescript('''
-                CREATE TABLE datasrc (
-                    name TEXT,
-                    last_update_time TIMESTAMP NOT NULL,
-                    PRIMARY KEY (name)
-                );
-                CREATE TABLE element_part (
-                    esource TEXT NOT NULL,
-                    eindex TEXT NOT NULL,
-                    pname TEXT NOT NULL,
-                    PRIMARY KEY (esource, eindex, pname)
-                );
-            ''')
+            conn.executescript(self._getCreateTableSql())
             break
 
         # parent database and union-view
@@ -197,7 +185,7 @@ class Library:
             s = " UNION ALL ".join(["SELECT '%s' AS datasrc, %d AS priority" % (x.name, x.get_priority(etype)) for x in self._dataSrcDict.values()])
 
             if not self._bSysOrUser:
-                fullfn = os.path.join(Handy.SYSTEM_DIR, "%s.sync-data" % (etype))
+                fullfn = os.path.join(Handy.SYSTEM_DIR, "%s.metadata" % (etype))
                 if os.path.exists(fullfn):
                     conn.execute("ATTACH DATABASE '%s' AS sys" % (fullfn))
                     conn.executescript('''
@@ -263,3 +251,18 @@ class Library:
             if c.fetchone() is not None:
                 return True
         return False
+
+    def _getCreateTableSql(self):
+        return '''
+            CREATE TABLE datasrc (
+                name TEXT,
+                last_update_time INTEGER NOT NULL,      -- as unix epoch, unit: second
+                PRIMARY KEY (name)
+            );
+            CREATE TABLE element_part (
+                esource TEXT NOT NULL,
+                eindex TEXT NOT NULL,
+                pname TEXT NOT NULL,
+                PRIMARY KEY (esource, eindex, pname)
+            );
+        '''
