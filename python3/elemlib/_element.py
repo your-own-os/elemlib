@@ -64,7 +64,6 @@ class Element:
     def is_cache_update_needed(self, pnames=None):
         self._ensurePartDict()
         for p in self._partNamesToPartList(pnames):
-            p._loadDataSrc()
             if p._dataSrc.is_element_part_cache_need_update(self._etype, p._eindex, p._pname):
                 return True
         return False
@@ -73,12 +72,11 @@ class Element:
         self._ensurePartDict()
         dt = datetime.now()
         for p in self._partNamesToPartList(pnames):
-            p._loadDataSrc()
             p._dataSrc.cache_element_part(self._etype, p._eindex, p._pname, dt)
 
     def uncache(self):
         self._ensurePartDict()
-        for p in self._partDict.values():
+        for p in self._partNamesToPartList(None):
             for esource, eindex in p._elementIdList:
                 self._library._dataSrcDict[esource].uncache_element_part(self._etype, eindex, p.pname)
 
@@ -88,7 +86,7 @@ class Element:
 
         self._partDict = {}
         try:
-            s = " UNION ALL ".join(["SELECT '%s' AS esource, '%s' AS eindex" % (x, y) for x, y in self._elementIdList])
+            s = " UNION ALL ".join([f"SELECT '{x}' AS esource, '{y}' AS eindex" for x, y in self._elementIdList])
             c = self._library._dbConnDict[self._etype].execute(f'''
                 WITH 
                     _filter AS (

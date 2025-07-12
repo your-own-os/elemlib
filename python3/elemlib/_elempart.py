@@ -30,38 +30,44 @@ class ElementPart:
         self._pname = pname
         self._elementIdList = elementIdList
 
-        self._dataSrc = None
-        self._eindex = None
+        self._dataSrcReal = None
+        self._eindexReal = None
 
     @property
     def pname(self):
         return self._pname
 
     def get_url(self):
-        self._loadDataSrc()
-        self._dataSrc.get_element_part_url(self._elem._etype, self._eindex, self._pname)
+        self._dataSrc.get_element_part_url(self._elem._etype, self._eindexReal, self._pname)
 
     def get_local_path(self):
-        self._loadDataSrc()
-        self._dataSrc.get_element_part_cache_local_path(self._elem._etype, self._eindex, self._pname)
+        self._dataSrc.get_element_part_cache_local_path(self._elem._etype, self._eindexReal, self._pname)
 
     def get_cache_last_update_time(self):
-        self._loadDataSrc()
-        self._dataSrc.get_element_part_cache_last_update_time(self._elem._etype, self._eindex, self._pname)
+        self._dataSrc.get_element_part_cache_last_update_time(self._elem._etype, self._eindexReal, self._pname)
 
-    def _loadDataSrc(self):
-        if self._dataSrc is not None:
-            return
+    @property
+    def _dataSrc(self):
+        if self._dataSrcReal is None:
+            __ensureDataSrc()
+        return self._dataSrcReal
 
+    @property
+    def _eindex(self):
+        if self._eindexReal is None:
+            self.__ensureDataSrc()
+        return self._eindexReal
+
+    def __ensureDataSrc(self):
         # data source which do cache takes priority
         for esource, eindex in self._elementIdList:
             dataSrc = self._elem._library._dataSrcDict[esource]
             ret = dataSrc.get_element_part_cache_last_update_time(self._elem._etype, eindex, self._pname)
             if ret is not None:
-                self._dataSrc = dataSrc
-                self._eindex = eindex
+                self._dataSrcReal = dataSrc
+                self._eindexReal = eindex
                 return
 
         # simply use the first
-        self._dataSrc = self._elem._library._dataSrcDict[self._elementIdList[0][0]]
-        self._eindex = self._elementIdList[0][1]
+        self._dataSrcReal = self._elem._library._dataSrcDict[self._elementIdList[0][0]]
+        self._eindexReal = self._elementIdList[0][1]
