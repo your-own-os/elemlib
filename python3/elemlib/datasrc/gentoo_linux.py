@@ -21,15 +21,8 @@
 # THE SOFTWARE.
 
 
-import os
-import json
-import mrget
-import shutil
-import pathlib
-import subprocess
+import portage
 from datetime import datetime
-from .._util import Util
-from .._handy import Handy
 from .._ebase import DataSourceBase
 
 
@@ -62,21 +55,36 @@ class DataSource(DataSourceBase):
         return 9000
 
     def map_element(self, etype, esource, eindex):
-        return None
+        ret = _idMap.get(esource, {}).get(eindex, None)
+        return ret[0] if ret is not None else None
 
     def map_element_reverse(self, etype, eindex):
-        return []
+        ret = []
+        for k, v in _idMap.items():
+            for k2, v2 in v.items():
+                if eindex in v2:
+                    ret.append((k, k2))
+        return ret
 
     def retrieve_sync_data_last_update_time(self, etype):
-        return datetime.min
+        return datetime.now()
 
     def update_sync_data(self, etype, db_conn):
+        pkgSet = set()
+        for v in _idMap.values():
+            for v2 in v.values():
+                for pkg in v2:
+                    pkgSet.add(pkg)
+
         with db_conn:
-            Handy.dbSyncDataDelete(db_conn, "main", self.name)
-            for 
-                db_conn.execute('''
-                    INSERT INTO main.element_part (esource, eindex, pname) VALUES (?, ?, ?);
-                ''', (self.name, fn, "main", ))
+            db_conn.execute("DELETE FROM main.element_part WHERE esource = ?", (self.name, ))
+            for pkg in pkgSet:
+                if MyUtil.portageIsPkgInstalled(pkg):
+                    db_conn.execute('''
+                        INSERT INTO main.element_part
+                            (esource, eindex, pname)
+                            VALUES (?, ?, ?)
+                    ''', (self.name, pkg, "installed"))
 
     def get_element_part_url(self, etype, eindex, pname):
         return None
@@ -91,7 +99,7 @@ class DataSource(DataSourceBase):
         return None
 
     def get_element_part_cache_local_path(self, etype, eindex, pname):
-        assert False
+        return "/"
 
     def cache_element_part(self, etype, eindex, pname, cache_time):
         # do nothing
@@ -106,13 +114,28 @@ class DataSource(DataSourceBase):
         pass
 
 
-_idMap = bidict({
-    ("igdb", "ah-64-apache-air-assault")         : "games-action/brutal-legend-gog",
-    ("igdb", "beach-head-2002")                  : "games-action/supertuxkart",
-    ("igdb", "call-of-duty")                     : "games-arcade/supertux",
-    ("igdb", "call-of-duty-2")                   : "games-fps/eduke32",
-    ("igdb", "dcs-world")                        : "games-fps/freedm",
-    ("igdb", "grand-theft-auto-iii")             : "games-fps/freedoom",
-    ("igdb", "grand-theft-auto-san-andreas")     : "games-puzzle/braid-gog",
-    ("igdb", "grand-theft-auto-vice-city")       : "games-puzzle/world-of-goo-hb",
-})
+class MyUtil:
+
+    @staticmethod
+    def portageIsPkgInstalled(pkgName):
+        """pkgName can be package-name or package-atom"""
+
+        vartree = portage.db[portage.root]["vartree"]
+        varCpvList = vartree.dbapi.match(pkgName)
+        return len(varCpvList) != 0
+
+
+_idMap = {
+    "steam": {
+    },
+    "gog": {
+    },
+    "igdb": {
+        "brutal-legend"     : ["games-action/brutal-legend-gog"],
+        "supertux"          : ["games-arcade/supertux"],
+        "supertuxkart"      : ["games-action/supertuxkart"],
+        "freedoom"          : ["games-fps/freedoom"],
+        "braid"             : ["games-puzzle/braid-gog", "games-puzzle/braid-hb"],
+        "world-of-goo"      : ["games-puzzle/world-of-goo-hb", "games-puzzle/world-of-goo-gog"],
+    }
+}
