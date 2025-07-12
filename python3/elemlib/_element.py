@@ -22,7 +22,6 @@
 
 
 import os
-import itertools
 from datetime import datetime
 from ._util import Util
 from ._handy import Handy
@@ -89,14 +88,20 @@ class Element:
 
         self._partDict = {}
         try:
-            c = self._library._dbConnDict[self._etype].execute('''
+            s = " UNION ALL ".join(["SELECT '%s' AS esource, '%s' AS eindex" % (x, y) for x, y in self._elementIdList])
+            c = self._library._dbConnDict[self._etype].execute(f'''
+                WITH 
+                    _filter AS (
+                        {s}
+                    )
                 SELECT DISTINCT p.esource, p.eindex, p.pname
-                    FROM tmp.element_part AS p, tmp.datasrc AS d
-                    WHERE (p.esource = d.name AND p.db = d.db) AND (%s)
-            ''' % (" OR ".join("(p.esource = ? AND p.eindex = ?)" * len(self._elementIdList))), itertools.chain(self._elementIdList))
+                    FROM tmp.element_part AS p
+                    JOIN tmp.datasrc AS d ON p.esource = d.name AND p.db = d.db
+                    JOIN _filter AS f ON p.esource = f.esource AND p.eindex = f.eindex
+            ''')
             row = c.fetchone()
             while row is not None:
-                self._partDict.setdefault(row["pname"], set()).add((row["esource"], row["eindex"]))
+                self._partDict.setdefault(row[2], set()).add((row[0], row[1]))
                 row = c.fetchone()
 
             for pname, elemIdSet in self._partDict.items():
