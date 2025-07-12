@@ -240,7 +240,7 @@ class Library:
     def _hasAnyElement(conn, elementIdList):
         s = " UNION ALL ".join([f"SELECT '{x}' AS esource, '{y}' AS eindex" for x, y in elementIdList])
         c = conn.execute(f'''
-            WITH 
+            WITH
                 _filter AS (
                     {s}
                 )

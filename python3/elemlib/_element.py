@@ -21,10 +21,7 @@
 # THE SOFTWARE.
 
 
-import os
 from datetime import datetime
-from ._util import Util
-from ._handy import Handy
 from ._elempart import ElementPart
 
 
@@ -88,7 +85,7 @@ class Element:
         try:
             s = " UNION ALL ".join([f"SELECT '{x}' AS esource, '{y}' AS eindex" for x, y in self._elementIdList])
             c = self._library._dbConnDict[self._etype].execute(f'''
-                WITH 
+                WITH
                     _filter AS (
                         {s}
                     )
