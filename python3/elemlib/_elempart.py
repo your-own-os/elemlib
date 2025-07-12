@@ -24,7 +24,7 @@
 class ElementPart:
 
     def __init__(self, element, pname, elementIdList):
-        assert len(elementIdList) > 0
+        assert (element._esource, element._eindex) in elementIdList
 
         self._elem = element
         self._pname = pname
@@ -38,18 +38,18 @@ class ElementPart:
         return self._pname
 
     def get_url(self):
-        self._dataSrc.get_element_part_url(self._elem._etype, self._eindexReal, self._pname)
+        self._dataSrc.get_element_part_url(self._elem._etype, self._eindex, self._pname)
 
     def get_local_path(self):
-        self._dataSrc.get_element_part_cache_local_path(self._elem._etype, self._eindexReal, self._pname)
+        self._dataSrc.get_element_part_cache_local_path(self._elem._etype, self._eindex, self._pname)
 
     def get_cache_last_update_time(self):
-        self._dataSrc.get_element_part_cache_last_update_time(self._elem._etype, self._eindexReal, self._pname)
+        self._dataSrc.get_element_part_cache_last_update_time(self._elem._etype, self._eindex, self._pname)
 
     @property
     def _dataSrc(self):
         if self._dataSrcReal is None:
-            __ensureDataSrc()
+            self.__ensureDataSrc()
         return self._dataSrcReal
 
     @property
@@ -69,5 +69,5 @@ class ElementPart:
                 return
 
         # simply use the first
-        self._dataSrcReal = self._elem._library._dataSrcDict[self._elementIdList[0][0]]
-        self._eindexReal = self._elementIdList[0][1]
+        self._dataSrcReal, self._eindexReal = self._elementIdList[0]
+        self._dataSrcReal = self._elem._library._dataSrcDict[self._dataSrcReal]
