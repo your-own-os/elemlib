@@ -265,8 +265,8 @@ class Library:
     @staticmethod
     def _writeLastUpdateTime(conn, dataSrcName, dt):
         conn.execute('''
-            UPSERT INTO main.datasrc
-            dataSrcName (name, last_update_time)
+            INSERT OR REPLACE INTO main.datasrc
+                (name, last_update_time)
                 VALUES (?, ?)
         ''', (dataSrcName, int(dt.timestamp()), ))
 
@@ -277,6 +277,7 @@ class Library:
                 esource TEXT NOT NULL,
                 eindex TEXT NOT NULL,
                 pname TEXT NOT NULL,
+                private_data BLOB,
                 PRIMARY KEY (esource, eindex, pname)
             );
             CREATE TABLE datasrc (

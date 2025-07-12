@@ -1,16 +1,21 @@
 what is element?
 1. element has id & parts
 2. element id is defined by data source (prefixed by data source id), same element can have different id when provided by different data sources
-3. data sources know each other, they should provide id mappings, so that we can know which elements are same
+3. low priority data source should know high priority data source, they should provide id mappings, so that we can know which elements are same
 4. element must have no dependencies
-5. element must be stored as files locally
-6. elemnts with same id & parts must provide exactly the same experience to user, but can provide different files to application
-7. mutilple data sources can provide the same element part, and they can contain different files
-8. element should be used through application
-9. application must understand every element and its parts that it supports, for example which part is neccessary
-10. user must also know each element, understand each element and use each element explicitly
-11. there're millions of elements
+5. elemnts with same id & parts must provide exactly the same experience to user, but can provide different files to application
+6. mutilple data sources can provide the same element part, and they can contain different files
+7. element should be used through application
+8. application must understand every element and its parts that it supports, for example which part is neccessary
+9. user must also know each element, understand each element and use each element explicitly
+10. there're millions of elements
 
 how to obtain element?
-1. data source stores element information locally for query
-2. data source caches element parts by application requirement
+1. data source stores element metadata locally for query
+2. data source caches element parts as files locally, according to application requirement
+
+element wildcard examples:
+1. myabandonware/spacewar-*
+2. mame/*1945*
+3. igdb/*
+4. */*

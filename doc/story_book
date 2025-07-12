@@ -3,15 +3,4 @@ isbn
 author
 authors
 
-5. every data source knows database structure
-6. element has dir, part doesn't. file format in element dir is not known to core, only known by datasrc and user
-7. part version matchness is decided by user
-8. datasrc should ensure parts do not conflict, even between datasrces
-9. same name+version part provided by different datasrc CAN be different, but should provide SAME FUNCTION to user IN USER'S VIEW, user should know that this part has multiple file structures
-   for example two movie data part provide the same movie content (same length, same resolution, same bitrate) in different compress format is ok
-10. element and part object is not ensured to be consistent if the local_dir alters
 11. descript is a kind of part, because it needs to support i18n
-
-
-TODO:
-2. different part is in different dir? datasrc copy to merge them?
