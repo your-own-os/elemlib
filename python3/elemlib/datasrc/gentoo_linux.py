@@ -23,7 +23,8 @@
 
 import portage
 from datetime import datetime
-from .._ebase import DataSourceBase
+from .._handy import ElementMapType1
+from .._datasrc import DataSourceBase
 
 
 class DataSource(DataSourceBase):
@@ -55,16 +56,10 @@ class DataSource(DataSourceBase):
         return 9000
 
     def map_element(self, etype, esource, eindex):
-        ret = _idMap.get(esource, {}).get(eindex, None)
-        return ret[0] if ret is not None else None
+        return _idMap.map_element(etype, esource, eindex)
 
     def map_element_reverse(self, etype, eindex):
-        ret = []
-        for k, v in _idMap.items():
-            for k2, v2 in v.items():
-                if eindex in v2:
-                    ret.append((k, k2))
-        return ret
+        return _idMap.map_element_reverse(etype, eindex)
 
     def retrieve_sync_data_last_update_time(self, etype):
         return datetime.now()
@@ -87,13 +82,13 @@ class DataSource(DataSourceBase):
                     ''', (self.name, pkg, "installed"))
 
     def get_element_part_url(self, etype, eindex, pname):
-        return None
+        return None                         # local only
 
     def test_element_part_url(self, etype, eindex, pname):
-        return False
+        assert False
 
     def is_element_part_cache_update_needed(self, etype, eindex, pname):
-        return False
+        return False                        # update through other means
 
     def get_element_part_cache_last_update_time(self, etype, eindex, pname):
         return None
@@ -125,7 +120,7 @@ class MyUtil:
         return len(varCpvList) != 0
 
 
-_idMap = {
+_idMap = ElementMapType1({
     "steam": {
         "225260"            : ["games-action/brutal-legend-gog"],
         "26800"             : ["games-puzzle/braid-gog", "games-puzzle/braid-hb"],
@@ -144,4 +139,4 @@ _idMap = {
         "braid"             : ["games-puzzle/braid-gog", "games-puzzle/braid-hb"],
         "world-of-goo"      : ["games-puzzle/world-of-goo-hb", "games-puzzle/world-of-goo-gog"],
     }
-}
+})

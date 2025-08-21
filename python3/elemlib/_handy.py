@@ -131,3 +131,21 @@ class Handy:
                             ret.append((dataSrc.name, eindex2))
             oriLen += 1
         return ret          # FIXME: the returned list should be in order
+
+
+class ElementMapType1:
+
+    def __init__(self, data):
+        self._data = data
+
+    def map_element(self, etype, esource, eindex):
+        ret = self._data.get(esource, {}).get(eindex, None)
+        return ret[0] if ret is not None else None
+
+    def map_element_reverse(self, etype, eindex):
+        ret = []
+        for k, v in self._data.items():
+            for k2, v2 in v.items():
+                if eindex in v2:
+                    ret.append((k, k2))
+        return ret
