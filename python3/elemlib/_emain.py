@@ -26,6 +26,7 @@ import shutil
 import sqlite3
 import fnmatch
 import tempfile
+import importlib
 from datetime import datetime
 from ._util import Util
 from ._handy import Handy, DataError
@@ -42,12 +43,12 @@ class Library:
         self._dataSrcDict = {}
         if True:
             selfDir = os.path.dirname(os.path.realpath(__file__))
-            for fn in os.listdir(os.path.join(selfDir, "esource")):
+            for fn in os.listdir(os.path.join(selfDir, "datasrc")):
                 if fn == "__init__.py" or not fn.endswith(".py"):
                     continue
                 modname = fn[:-3]    # remove ".py" extension
-                exec("from .esource.%s import DataSource" % (modname))
-                self._dataSrcDict[modname] = eval("DataSource(os.path.join(self._tmpDir, modname))")
+                clazz = getattr(importlib.import_module(".datasrc.%s" % (modname), package=__package__), "DataSource")
+                self._dataSrcDict[modname] = clazz(os.path.join(self._tmpDir, modname))
 
         self._dbConnDict = {}
 

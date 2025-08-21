@@ -4,12 +4,12 @@ import elemlib
 
 
 with elemlib.Library(system_library_or_user_library=True) as sysLib:
-    print("- Synchronize metadata..."):
+    print("- Synchronize metadata...")
     for etype in FmConst.supportElementTypes:
         print("    - Type %s..." % (etype))
         sysLib.sync(etype)
 
-    print("- Update cached elements..."):
+    print("- Update cached elements...")
     for etype in FmConst.supportElementTypes:
         for elem in sysLib.get_elements(etype, "*", "*"):
             print("    - Type: %s, Source: %s, Index: %s..." % (elem.etype, elem.esource, elem.eindex))
