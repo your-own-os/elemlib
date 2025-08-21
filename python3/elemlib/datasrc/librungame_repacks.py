@@ -30,7 +30,7 @@ import subprocess
 from datetime import datetime
 from .._util import Util
 from .._handy import Handy
-from .._ebase import DataSourceBase, SyncDataBackendBase, ElementPartBackendBase
+from .._datasrc import DataSourceBase
 
 
 class DataSource(DataSourceBase):

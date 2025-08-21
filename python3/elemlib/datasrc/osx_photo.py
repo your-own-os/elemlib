@@ -21,11 +21,13 @@
 # THE SOFTWARE.
 
 
-from elemlib import EwProvider
-from elemlib import ElementWallpaper
+from .._datasrc import DataSourceBase
 
 
-class ProviderImpl(EwProvider):
+class DataSource(DataSourceBase):
+
+    def __init__(self, tmpDir):
+        self._tmpDir = tmpDir
 
     @property
     def name(self):
@@ -40,50 +42,48 @@ class ProviderImpl(EwProvider):
         return "https://osx.photo"
 
     @property
-    def supported_element_types(self):
+    def supported_etypes(self):
         return ["wallpaper"]
 
     @property
     def supported_dir_types(self):
         return ["system", "user"]
 
-    def sync(self, common):
-        common.add(ElementWallpaper({
-            "name": "Leopard",
-            "usage": "simple",
-            "files_by_resolution": {
-                "6016x3760": "https://osx.photo/assets/A_La_Carte/6K/Leopard(6K).jpg",
-                "3207x3208": "https://osx.photo/assets/A_La_Carte/iPad/Leopard(iPad).jpg",
-                "1627x3520": "https://osx.photo/assets/A_La_Carte/iPhone/Leopard(iPhone).jpg",
-            },
-        }))
-        common.add(ElementWallpaper({
-            "name": "SnowLeopard",
-            "usage": "simple",
-            "files_by_resolution": {
-                "6016x3760": "https://osx.photo/assets/A_La_Carte/6K/SnowLeopard(6K)(v2).jpg",
-                "3207x3208": "https://osx.photo/assets/A_La_Carte/iPad/SnowLeopard(iPad)(v2).jpg",
-                "1627x3520": "https://osx.photo/assets/A_La_Carte/iPhone/SnowLeopard(iPhone)(v2).jpg",
-            },
-        }))
-        common.add(ElementWallpaper({
-            "name": "Lion",
-            "usage": "simple",
-            "files_by_resolution": {
-                "6016x3760": "https://osx.photo/assets/A_La_Carte/6K/Lion(6K)(v2).jpg",
-                "3207x3208": "https://osx.photo/assets/A_La_Carte/iPad/Lion(iPad)(v2).jpg",
-                "1627x3520": "https://osx.photo/assets/A_La_Carte/iPhone/Lion(iPhone)(v2).jpg",
-            },
-        }))
-        common.add(ElementWallpaper({
-            "name": "Mountain",
-            "usage": "simple",
-            "files_by_resolution": {
-                "6016x3760": "https://osx.photo/assets/A_La_Carte/6K/Mountain(6K).jpg",
-                "3207x3208": "https://osx.photo/assets/A_La_Carte/iPad/Mountain(iPad).jpg",
-                "1627x3520": "https://osx.photo/assets/A_La_Carte/iPhone/Mountain(iPhone).jpg",
-            },
-        }))
 
-    def is_sync_aged(self, common):
-        return False
+#     common.add(ElementWallpaper({
+#         "name": "Leopard",
+#         "usage": "simple",
+#         "files_by_resolution": {
+#             "6016x3760": "https://osx.photo/assets/A_La_Carte/6K/Leopard(6K).jpg",
+#             "3207x3208": "https://osx.photo/assets/A_La_Carte/iPad/Leopard(iPad).jpg",
+#             "1627x3520": "https://osx.photo/assets/A_La_Carte/iPhone/Leopard(iPhone).jpg",
+#         },
+#     }))
+#     common.add(ElementWallpaper({
+#         "name": "SnowLeopard",
+#         "usage": "simple",
+#         "files_by_resolution": {
+#             "6016x3760": "https://osx.photo/assets/A_La_Carte/6K/SnowLeopard(6K)(v2).jpg",
+#             "3207x3208": "https://osx.photo/assets/A_La_Carte/iPad/SnowLeopard(iPad)(v2).jpg",
+#             "1627x3520": "https://osx.photo/assets/A_La_Carte/iPhone/SnowLeopard(iPhone)(v2).jpg",
+#         },
+#     }))
+#     common.add(ElementWallpaper({
+#         "name": "Lion",
+#         "usage": "simple",
+#         "files_by_resolution": {
+#             "6016x3760": "https://osx.photo/assets/A_La_Carte/6K/Lion(6K)(v2).jpg",
+#             "3207x3208": "https://osx.photo/assets/A_La_Carte/iPad/Lion(iPad)(v2).jpg",
+#             "1627x3520": "https://osx.photo/assets/A_La_Carte/iPhone/Lion(iPhone)(v2).jpg",
+#         },
+#     }))
+#     common.add(ElementWallpaper({
+#         "name": "Mountain",
+#         "usage": "simple",
+#         "files_by_resolution": {
+#             "6016x3760": "https://osx.photo/assets/A_La_Carte/6K/Mountain(6K).jpg",
+#             "3207x3208": "https://osx.photo/assets/A_La_Carte/iPad/Mountain(iPad).jpg",
+#             "1627x3520": "https://osx.photo/assets/A_La_Carte/iPhone/Mountain(iPhone).jpg",
+#         },
+#     }))
+

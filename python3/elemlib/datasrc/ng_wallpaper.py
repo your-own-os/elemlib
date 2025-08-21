@@ -24,11 +24,13 @@
 import os
 import json
 from datetime import datetime
-from retrowh import GameInfo, GameFileInfo
-from retrowh import EwProvider, ProviderNotSynchronized, BadProviderContent, GameNotInProvider
+from .._datasrc import DataSourceBase
 
 
-class ProviderImpl(EwProvider):
+class DataSource(DataSourceBase):
+
+    def __init__(self, tmpDir):
+        self._tmpDir = tmpDir
 
     @property
     def name(self):
@@ -43,27 +45,9 @@ class ProviderImpl(EwProvider):
         return "https://github.com/niumoo/bing-wallpaper"
 
     @property
-    def supported_element_types(self):
+    def supported_etypes(self):
         return ["wallpaper"]
 
     @property
     def supported_dir_types(self):
         return ["system", "user"]
-
-    def sync(self, common):
-        pass
-
-    def is_synced(self):
-        pass
-
-    def is_sync_aged(self):
-        pass
-
-    def get_last_sync_datetime(self):
-        pass
-
-    def get_elements(self, common, element_type, query):
-        pass
-
-    def supplement_elements(self, common, element_type, elements):
-        pass

@@ -27,127 +27,169 @@ import json
 import shutil
 import subprocess
 from datetime import datetime
-from retrowh import GameInfo
-from retrowh import EwProvider, ProviderNotSynchronized, BadProviderContent, GameNotInProvider
+from .._datasrc import DataSourceBase
+# from retrowh import GameInfo
+# from retrowh import EwProvider, ProviderNotSynchronized, BadProviderContent, GameNotInProvider
 
 
-class ProviderImpl(EwProvider):
+class DataSource(DataSourceBase):
+
+    def __init__(self, tmpDir):
+        self._tmpDir = tmpDir
 
     @property
     def name(self):
         return "wolfanoz-3tb"
 
     @property
-    def supported_element_types(self):
-        return ["retro-game"]
+    def description(self):
+        return ""
 
     @property
-    def last_sync_datetime(self):
+    def homepage(self):
+        return ""
+
+    @property
+    def supported_etypes(self):
+        return ["game"]
+
+    @property
+    def supported_dir_types(self):
+        return ["system", "user"]
+
+    def retrieve_sync_data_last_update_time(self, etype):
         return datetime.min
 
-    def sync(self, common):
+    def update_sync_data(self, etype, db_conn):
         pass
 
-    def has_game(self, common, game_platform, game_name):
-        data = self._parseGamesJson(common.cache_dir)
-        if data is None:
-            raise ProviderNotSynchronized(self.name)
+    def get_element_part_url(self, etype, eindex, pname):
+        return None                         # local only
 
-        if game_platform != GamePlatform.DOS:
-            return False
-        if game_name not in data:
-            return False
-        return True
+    def test_element_part_url(self, etype, eindex, pname):
+        assert False
 
-    def list_games(self, common):
-        if not self._isGamesJsonExist(common.cache_dir):
-            raise ProviderNotSynchronized(self.name)
+    def is_element_part_cache_update_needed(self, etype, eindex, pname):
+        return False                        # update through other means
 
-        ret = []
-        for k, v in self._parseGamesJson(common.cache_dir).items():
-            if k != v["identifier"]:
-                raise BadProviderContent(self.name, "Bad data for game \"%s\" in data source \"%s\"" % (k, self.name))
-            ret.append(GameId("dos", k))
-        return ret
+    def get_element_part_cache_last_update_time(self, etype, eindex, pname):
+        return None
 
-    def get_game_info(self, common, game_platform, game_name):
-        ret = self._parseGamesJson(common.cache_dir).get(game_platform, game_name)
-        if ret is None:
-            raise GameNotInProvider(self.name, game_platform, game_name)
-        else:
-            return GameInfo(
-                default_language="zh_CN",
-                names=self._toNames(ret),
-                release_year=ret.get("releaseYear"),
-            )
+    def get_element_part_cache_local_path(self, etype, eindex, pname):
+        return "/"
 
-        # "executable": "PM2.COM",
-        # "links": {
-        #     "Princess Maker 2 - Wikipedia": "https://en.wikipedia.org/wiki/Princess_Maker_2"
-        # },
-        # "coverFilename": "cover.jpg",
+    def cache_element_part(self, etype, eindex, pname, cache_time):
+        # do nothing
+        pass
 
-    def _isGamesJsonExist(self, cacheDir):
-        fullfn = os.path.join(cacheDir, "game.json")
-        return os.path.exists(fullfn)
+    def uncache_element_part(self, etype, eindex, pname):
+        # do nothing
+        pass
 
-    def _parseGamesJson(self, cacheDir):
-        jsonData = None
-        with open(os.path.join(cacheDir, "game.json"), "r") as f:
-            jsonData = json.load(f)["games"]
-        return jsonData
+    def clean(self, etype, all_cache=False):
+        # do nothing
+        pass
 
-    def _toNames(self, oneGameData):
-        ret = {}
-        if "zh-Hans" in oneGameData:
-            ret["zh_CN"] = oneGameData["zh-Hans"]
-        if "zh-Hant" in oneGameData:
-            ret["zh_TW"] = oneGameData["zh-Hant"]
-        if "en" in oneGameData:
-            ret["en_US"] = oneGameData["en"]
-        return ret
+# def has_game(self, common, game_platform, game_name):
+#     data = self._parseGamesJson(common.cache_dir)
+#     if data is None:
+#         raise ProviderNotSynchronized(self.name)
 
+#     if game_platform != GamePlatform.DOS:
+#         return False
+#     if game_name not in data:
+#         return False
+#     return True
 
-class Util:
+# def list_games(self, common):
+#     if not self._isGamesJsonExist(common.cache_dir):
+#         raise ProviderNotSynchronized(self.name)
 
-    @staticmethod
-    def gitPull(url, path):
-        if os.path.exists(path):
-            for fullfn in glob.glob(os.path.join(path, ".git", "**", "*.lock"), recursive=True):
-                # FIXME:
-                # should detect if this lock file is currently occupied by a git process?
-                # git simply creates a plain file, or creates a real lock file?
-                Util.force_rm(fullfn)
-            subprocess.run(["git", "-C", path, "reset", "-q", "--hard"])  # revert any modifications
-            subprocess.run(["git", "-C", path, "clean", "-q", "-xfd"])    # delete untracked files
-            with TempChdir(path):
-                subprocess.run(["/usr/libexec/robust_layer/git", "pull", "-q"])
-        else:
-            # FIXME: check url
-            subprocess.run(["git", "clone", "-q", url, path])
+#     ret = []
+#     for k, v in self._parseGamesJson(common.cache_dir).items():
+#         if k != v["identifier"]:
+#             raise BadProviderContent(self.name, "Bad data for game \"%s\" in data source \"%s\"" % (k, self.name))
+#         ret.append(GameId("dos", k))
+#     return ret
 
-    @staticmethod
-    def force_rm(path):
-        if os.path.islink(path):
-            os.remove(path)
-        elif os.path.isfile(path):
-            os.remove(path)
-        elif os.path.isdir(path):
-            shutil.rmtree(path)
-        elif os.path.lexists(path):
-            os.remove(path)             # other type of file, such as device node
-        else:
-            pass                        # path does not exist, do nothing
+# def get_game_info(self, common, game_platform, game_name):
+#     ret = self._parseGamesJson(common.cache_dir).get(game_platform, game_name)
+#     if ret is None:
+#         raise GameNotInProvider(self.name, game_platform, game_name)
+#     else:
+#         return GameInfo(
+#             default_language="zh_CN",
+#             names=self._toNames(ret),
+#             release_year=ret.get("releaseYear"),
+#         )
+
+#     # "executable": "PM2.COM",
+#     # "links": {
+#     #     "Princess Maker 2 - Wikipedia": "https://en.wikipedia.org/wiki/Princess_Maker_2"
+#     # },
+#     # "coverFilename": "cover.jpg",
+
+# def _isGamesJsonExist(self, cacheDir):
+#     fullfn = os.path.join(cacheDir, "game.json")
+#     return os.path.exists(fullfn)
+
+# def _parseGamesJson(self, cacheDir):
+#     jsonData = None
+#     with open(os.path.join(cacheDir, "game.json"), "r") as f:
+#         jsonData = json.load(f)["games"]
+#     return jsonData
+
+# def _toNames(self, oneGameData):
+#     ret = {}
+#     if "zh-Hans" in oneGameData:
+#         ret["zh_CN"] = oneGameData["zh-Hans"]
+#     if "zh-Hant" in oneGameData:
+#         ret["zh_TW"] = oneGameData["zh-Hant"]
+#     if "en" in oneGameData:
+#         ret["en_US"] = oneGameData["en"]
+#     return ret
 
 
-class TempChdir:
+# class Util:
 
-    def __init__(self, dirname):
-        self.olddir = os.getcwd()
-        os.chdir(dirname)
+#     @staticmethod
+#     def gitPull(url, path):
+#         if os.path.exists(path):
+#             for fullfn in glob.glob(os.path.join(path, ".git", "**", "*.lock"), recursive=True):
+#                 # FIXME:
+#                 # should detect if this lock file is currently occupied by a git process?
+#                 # git simply creates a plain file, or creates a real lock file?
+#                 Util.force_rm(fullfn)
+#             subprocess.run(["git", "-C", path, "reset", "-q", "--hard"])  # revert any modifications
+#             subprocess.run(["git", "-C", path, "clean", "-q", "-xfd"])    # delete untracked files
+#             with TempChdir(path):
+#                 subprocess.run(["/usr/libexec/robust_layer/git", "pull", "-q"])
+#         else:
+#             # FIXME: check url
+#             subprocess.run(["git", "clone", "-q", url, path])
 
-    def __enter__(self):
-        return self
+#     @staticmethod
+#     def force_rm(path):
+#         if os.path.islink(path):
+#             os.remove(path)
+#         elif os.path.isfile(path):
+#             os.remove(path)
+#         elif os.path.isdir(path):
+#             shutil.rmtree(path)
+#         elif os.path.lexists(path):
+#             os.remove(path)             # other type of file, such as device node
+#         else:
+#             pass                        # path does not exist, do nothing
 
-    def __exit__(self, type, value, traceback):
-        os.chdir(self.olddir)
+
+# class TempChdir:
+
+#     def __init__(self, dirname):
+#         self.olddir = os.getcwd()
+#         os.chdir(dirname)
+
+#     def __enter__(self):
+#         return self
+
+#     def __exit__(self, type, value, traceback):
+#         os.chdir(self.olddir)

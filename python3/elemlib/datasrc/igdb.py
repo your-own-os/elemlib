@@ -22,7 +22,7 @@
 
 
 from .._util import Util
-from .._ebase import DataSourceBase
+from .._datasrc import DataSourceBase
 
 
 class DataSource(DataSourceBase):

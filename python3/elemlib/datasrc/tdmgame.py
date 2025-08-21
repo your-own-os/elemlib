@@ -24,7 +24,7 @@
 import os
 import json
 from datetime import datetime
-from .._ebase import DataSourceBase
+from .._datasrc import DataSourceBase
 
 
 class DataSource(DataSourceBase):
@@ -32,6 +32,9 @@ class DataSource(DataSourceBase):
     # some PSP games
     # https://bbs.3dmgame.com/thread-6562469-1-1.html
     # https://pan.baidu.com/s/1MGMDViVZcrcJNqoKc3Z4tw?pwd=6666#list/path=%2F
+
+    def __init__(self, tmpDir):
+        self._tmpDir = tmpDir
 
     @property
     def name(self):
@@ -56,9 +59,3 @@ class DataSource(DataSourceBase):
     @property
     def retrieve_sync_data_last_update_time(self):
         assert False
-
-    def get_sync_data_backend(self, etype):
-        pass
-
-    def get_element_part_backend(self, etype, esource, eindex, pname):
-        pass
