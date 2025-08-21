@@ -1,3 +1,5 @@
+#!python3
+
 import ftplib
 import urllib
 import mrget
