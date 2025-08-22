@@ -180,6 +180,8 @@ class Library:
         # SELECT should happen in temp.*
         while True:
             s = " UNION ALL ".join(["SELECT '%s' AS datasrc, %d AS priority" % (x.name, x.get_priority(etype)) for x in Handy.dataSrcFilterByType(self._dataSrcDict, etype)])
+            if s == "":
+                s = "SELECT NULL AS datasrc, NULL AS priority WHERE 0"
 
             if not self._bSysOrUser:
                 fullfn = os.path.join(Handy.SYSTEM_DIR, "%s.metadata" % (etype))
