@@ -58,5 +58,3 @@ class DataSource(DataSourceBase):
     @property
     def retrieve_sync_data_last_update_time(self):
         assert False
-
-

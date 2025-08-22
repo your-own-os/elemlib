@@ -162,7 +162,7 @@ class ElementMapType2:
         return ret if ret is not None else None
 
     def map_element_reverse(self, eindex):
-        ret = _idMap.reverse.get(eindex, None)
+        ret = self._data.reverse.get(eindex, None)
         if ret is not None:
             return [ret]
         else:
