@@ -33,6 +33,9 @@ from .._datasrc import DataSourceBase
 
 class DataSource(DataSourceBase):
 
+    def __init__(self, tmpDir):
+        self._tmpDir = tmpDir
+
     @property
     def name(self):
         return "bittorrent"
