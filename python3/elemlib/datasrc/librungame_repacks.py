@@ -24,7 +24,6 @@
 import os
 import mrget
 import shutil
-import functools
 import subprocess
 from datetime import datetime
 from .._util import Util
@@ -86,7 +85,6 @@ class DataSource(DataSourceBase):
                     db_conn.execute('''
                         INSERT INTO main.element_part (esource, eindex, pname) VALUES (%s, %s, %s);
                     ''', (self.name, fn, "main", ))
-
 
     def get_element_part_url(self, etype, eindex, pname):
         assert etype == "game"
