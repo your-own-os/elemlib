@@ -179,58 +179,62 @@ class Library:
         # parent database and union-view
         # SELECT should happen in temp.*
         while True:
-            s = " UNION ALL ".join(["SELECT '%s' AS datasrc, %d AS priority" % (x.name, x.get_priority(etype)) for x in self._dataSrcDict.values()])
+            s = " UNION ALL ".join(["SELECT '%s' AS datasrc, %d AS priority" % (x.name, x.get_priority(etype)) for x in Handy.dataSrcFilterByType(self._dataSrcDict, etype)])
 
             if not self._bSysOrUser:
                 fullfn = os.path.join(Handy.SYSTEM_DIR, "%s.metadata" % (etype))
                 if os.path.exists(fullfn):
                     conn.execute("ATTACH DATABASE '%s' AS sys" % (fullfn))
-                    conn.executescript('''
+                    conn.execute('''
                         WITH
                             _valid_datasrc_key (
                                 SELECT name, db, MAX(last_update_time)
                                     FROM (
-                                        SELECT sys.*, 'sys' AS db FROM sys.datasrc
+                                        SELECT *, 'sys' AS db FROM sys.datasrc
                                         UNION ALL
-                                        SELECT sys.*, 'main' AS db FROM main.datasrc
+                                        SELECT *, 'main' AS db FROM main.datasrc
                                     )
-                                    GROUP BY datasrc, db
+                                    GROUP BY name, db
                             ),
                             _datasrc_priority (
                                 {s}
                             )
-                        CREATE TEMP VIEW temp.datasrc AS
+                        CREATE TEMP VIEW datasrc AS
                             SELECT *
                                 FROM (
-                                    SELECT sys.*, priority, 'sys' AS db FROM sys.datasrc, _datasrc_priority WHERE sys.datasrc.name = _datasrc_priority.datasrc
+                                    SELECT sys.datasrc.*, priority, 'sys' AS db FROM sys.datasrc, _datasrc_priority WHERE sys.datasrc.name = _datasrc_priority.datasrc
                                     UNION ALL
-                                    SELECT sys.*, priority, 'main' AS db FROM main.datasrc, _datasrc_priority WHERE main.datasrc.name = _datasrc_priority.datasrc
+                                    SELECT main.datasrc.*, priority, 'main' AS db FROM main.datasrc, _datasrc_priority WHERE main.datasrc.name = _datasrc_priority.datasrc
                                 )
-                                WHERE (name, db, last_update_time) IN _valid_datasrc_key;
-                        CREATE TEMP VIEW temp.element_part AS
+                                WHERE (name, db, last_update_time) IN _valid_datasrc_key
+                    ''')
+                    conn.execute('''
+                        CREATE TEMP VIEW element_part AS
                             SELECT *, 'sys' AS db FROM sys.element_part
                             UNION ALL
-                            SELECT *, 'main' AS db FROM main.element_part;
+                            SELECT *, 'main' AS db FROM main.element_part
                     ''')
                     break
 
             conn.executescript(f'''
                 WITH
                     _valid_datasrc_key (
-                        SELECT datasrc, 'sys' AS db, MAX(last_update_time)
+                        SELECT name, 'sys' AS db, MAX(last_update_time)
                             FROM sys.datasrc
-                            GROUP BY datasrc, db
+                            GROUP BY name, db
                     ),
                     _datasrc_priority (
                         {s}
                     )
-                CREATE TEMP VIEW temp.datasrc AS
-                    SELECT sys.*, priority, 'sys' AS db
+                CREATE TEMP VIEW datasrc AS
+                    SELECT sys.datasrc.*, priority, 'sys' AS db
                         FROM sys.datasrc, _datasrc_priority
                         WHERE sys.datasrc.name = _datasrc_priority.datasrc
-                            AND (name, db, last_update_time) IN _valid_datasrc_key;
-                CREATE TEMP VIEW temp.element_part AS
-                    SELECT *, 'sys' AS db FROM sys.element_part;
+                            AND (name, db, last_update_time) IN _valid_datasrc_key
+            ''')
+            conn.execute('''
+                CREATE TEMP VIEW element_part AS
+                    SELECT *, 'sys' AS db FROM sys.element_part
             ''')
             break
 

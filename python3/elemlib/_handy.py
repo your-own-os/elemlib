@@ -90,7 +90,7 @@ class Handy:
 
     @staticmethod
     def dataSrcFilterByType(dataSrcDict, etype):
-        return [x for x in dataSrcDict.values() if etype in x.suported_etypes]
+        return [x for x in dataSrcDict.values() if etype in x.supported_etypes]
 
     @staticmethod
     def dataSrcGetSortedList(dataSrcDict, etype):
