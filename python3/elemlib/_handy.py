@@ -22,6 +22,7 @@
 
 
 import os
+from bidict import bidict
 
 
 class RunningEnvironmentError(Exception):
@@ -138,14 +139,31 @@ class ElementMapType1:
     def __init__(self, data):
         self._data = data
 
-    def map_element(self, etype, esource, eindex):
+    def map_element(self, esource, eindex):
         ret = self._data.get(esource, {}).get(eindex, None)
         return ret[0] if ret is not None else None
 
-    def map_element_reverse(self, etype, eindex):
+    def map_element_reverse(self, eindex):
         ret = []
         for k, v in self._data.items():
             for k2, v2 in v.items():
                 if eindex in v2:
                     ret.append((k, k2))
         return ret
+
+
+class ElementMapType2:
+
+    def __init__(self, data):
+        self._data = bidict(data)
+
+    def map_element(self, esource, eindex):
+        ret = self._data.get(esource, {}).get(eindex, None)
+        return ret if ret is not None else None
+
+    def map_element_reverse(self, eindex):
+        ret = _idMap.reverse.get(eindex, None)
+        if ret is not None:
+            return [ret]
+        else:
+            return []

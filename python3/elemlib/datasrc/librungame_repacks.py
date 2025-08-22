@@ -23,13 +23,13 @@
 
 import os
 import mrget
-import bidict
 import shutil
 import functools
 import subprocess
 from datetime import datetime
 from .._util import Util
 from .._handy import Handy
+from .._handy import ElementMapType2
 from .._datasrc import DataSourceBase
 
 
@@ -65,21 +65,14 @@ class DataSource(DataSourceBase):
 
     def map_element(self, etype, esource, eindex):
         assert etype == "game"
-
-        return _idMap.get((esource, eindex), None)
+        return _idMap.map_element(esource, eindex)
 
     def map_element_reverse(self, etype, eindex):
         assert etype == "game"
-
-        ret = _idMap.reverse.get(eindex, None)
-        if ret is not None:
-            return [ret]
-        else:
-            return []
+        return _idMap.map_element_reverse(eindex)
 
     def retrieve_sync_data_last_update_time(self, etype):
         assert etype == "game"
-
         return datetime.min
 
     def update_sync_data(self, etype, db_conn):
@@ -170,8 +163,7 @@ class DataSource(DataSourceBase):
             Util.forceDelete(self._cacheDir)
 
 
-
-_idMap = bidict({
+_idMap = ElementMapType2({
     ("igdb", "ah-64-apache-air-assault")         : "ah-64-apache-air-assault",
     ("igdb", "beach-head-2002")                  : "beachhead2002",
     ("igdb", "call-of-duty")                     : "call-of-duty",

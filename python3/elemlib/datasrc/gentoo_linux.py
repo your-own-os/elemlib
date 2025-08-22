@@ -56,10 +56,10 @@ class DataSource(DataSourceBase):
         return 9000
 
     def map_element(self, etype, esource, eindex):
-        return _idMap.map_element(etype, esource, eindex)
+        return _idMap.map_element(esource, eindex)
 
     def map_element_reverse(self, etype, eindex):
-        return _idMap.map_element_reverse(etype, eindex)
+        return _idMap.map_element_reverse(eindex)
 
     def retrieve_sync_data_last_update_time(self, etype):
         return datetime.now()
