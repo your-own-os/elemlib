@@ -28,22 +28,27 @@ import mrget
 import shutil
 import subprocess
 from datetime import datetime
-from iptvwh import GameInfo
-from iptvwh import EwProvider, ProviderNotSynchronized, BadProviderContent, SourceNotInProvider
 
 
-class ProviderImpl(EwProvider):
+class DataSource(DataSourceBase):
+
+    def __init__(self, tmp_dir):
+        self._tmpDir = tmp_dir
 
     @property
     def name(self):
         return "iptv-org"
 
     @property
+    def description(self):
+        return ""
+
+    @property
     def homepage(self):
         return "https://iptv-org.github.io"
 
     @property
-    def supported_element_types(self):
+    def supported_etypes(self):
         return ["ipvt-live-source"]
 
     @property
