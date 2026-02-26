@@ -198,15 +198,12 @@ class Library:
                                     )
                                     GROUP BY name, db
                             ),
-                            _datasrc_priority (
-                                {s}
-                            )
                         CREATE TEMP VIEW datasrc AS
                             SELECT *
                                 FROM (
-                                    SELECT sys.datasrc.*, priority, 'sys' AS db FROM sys.datasrc, _datasrc_priority WHERE sys.datasrc.name = _datasrc_priority.datasrc
+                                    SELECT sys.datasrc.*, 'sys' AS db FROM sys.datasrc
                                     UNION ALL
-                                    SELECT main.datasrc.*, priority, 'main' AS db FROM main.datasrc, _datasrc_priority WHERE main.datasrc.name = _datasrc_priority.datasrc
+                                    SELECT main.datasrc.*, 'main' AS db FROM main.datasrc
                                 )
                                 WHERE (name, db, last_update_time) IN _valid_datasrc_key
                     ''')
@@ -225,14 +222,10 @@ class Library:
                             FROM sys.datasrc
                             GROUP BY name, db
                     ),
-                    _datasrc_priority (
-                        {s}
-                    )
                 CREATE TEMP VIEW datasrc AS
-                    SELECT sys.datasrc.*, priority, 'sys' AS db
-                        FROM sys.datasrc, _datasrc_priority
-                        WHERE sys.datasrc.name = _datasrc_priority.datasrc
-                            AND (name, db, last_update_time) IN _valid_datasrc_key
+                    SELECT sys.datasrc.*, 'sys' AS db
+                        FROM sys.datasrc
+                        WHERE (name, db, last_update_time) IN _valid_datasrc_key
             ''')
             conn.execute('''
                 CREATE TEMP VIEW element_part AS

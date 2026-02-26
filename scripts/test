@@ -1,11 +1,12 @@
 #!/usr/bin/python3
 
+import os
 import elemlib
 
 
 a = ["cd-album", "game", "movie", "tv-show", "wallpaper"]
 
-with elemlib.Library(system_library_or_user_library=False) as sysLib:
+with elemlib.Library(system_library_or_user_library=(os.getuid() == 0)) as sysLib:
     print("- Synchronize metadata...")
     for etype in a:
         print("    - Type %s..." % (etype))
