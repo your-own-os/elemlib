@@ -198,18 +198,18 @@ class Library:
                                 WHERE (name, db, last_update_time) IN (
                                     SELECT name, db, MAX(last_update_time)
                                         FROM (
-                                            SELECT *, 'sys' AS db FROM sys.datasrc
+                                            SELECT sys.datasrc.*, 'sys' AS db FROM sys.datasrc
                                             UNION ALL
-                                            SELECT *, 'main' AS db FROM main.datasrc
+                                            SELECT main.datasrc.*, 'main' AS db FROM main.datasrc
                                         )
                                         GROUP BY name, db
                                 )
                     ''')
                     conn.execute('''
                         CREATE TEMP VIEW element_part AS
-                            SELECT *, 'sys' AS db FROM sys.element_part
+                            SELECT sys.element_part.*, 'sys' AS db FROM sys.element_part
                             UNION ALL
-                            SELECT *, 'main' AS db FROM main.element_part
+                            SELECT main.element_part.*, 'main' AS db FROM main.element_part
                     ''')
                     break
 
