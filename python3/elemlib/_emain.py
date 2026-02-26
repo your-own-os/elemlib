@@ -189,7 +189,7 @@ class Library:
                     conn.execute("ATTACH DATABASE '%s' AS sys" % (fullfn))
                     conn.execute('''
                         WITH
-                            _valid_datasrc_key (
+                            _valid_datasrc_key AS (
                                 SELECT name, db, MAX(last_update_time)
                                     FROM (
                                         SELECT *, 'sys' AS db FROM sys.datasrc
@@ -197,7 +197,7 @@ class Library:
                                         SELECT *, 'main' AS db FROM main.datasrc
                                     )
                                     GROUP BY name, db
-                            ),
+                            )
                         CREATE TEMP VIEW datasrc AS
                             SELECT *
                                 FROM (
@@ -217,11 +217,11 @@ class Library:
 
             conn.executescript(f'''
                 WITH
-                    _valid_datasrc_key (
+                    _valid_datasrc_key AS (
                         SELECT name, 'sys' AS db, MAX(last_update_time)
                             FROM sys.datasrc
                             GROUP BY name, db
-                    ),
+                    )
                 CREATE TEMP VIEW datasrc AS
                     SELECT sys.datasrc.*, 'sys' AS db
                         FROM sys.datasrc
