@@ -188,14 +188,9 @@ class Library:
                 if os.path.exists(fullfn):
                     conn.execute("ATTACH DATABASE '%s' AS sys" % (fullfn))
                     conn.execute('''
-                        CREATE TEMP VIEW datasrc AS
-                            SELECT *
-                                FROM (
-                                    SELECT sys.datasrc.*, 'sys' AS db FROM sys.datasrc
-                                    UNION ALL
-                                    SELECT main.datasrc.*, 'main' AS db FROM main.datasrc
-                                )
-                                WHERE (name, db, last_update_time) IN (
+                        CREATE TEMP VIEW datasrc AS (
+                            WITH
+                                _valid_datasrc_key AS (
                                     SELECT name, db, MAX(last_update_time)
                                         FROM (
                                             SELECT sys.datasrc.*, 'sys' AS db FROM sys.datasrc
@@ -204,6 +199,14 @@ class Library:
                                         )
                                         GROUP BY name, db
                                 )
+                            SELECT *
+                                FROM (
+                                    SELECT sys.datasrc.*, 'sys' AS db FROM sys.datasrc
+                                    UNION ALL
+                                    SELECT main.datasrc.*, 'main' AS db FROM main.datasrc
+                                )
+                                WHERE (name, db, last_update_time) IN _valid_datasrc_key
+                        )
                     ''')
                     conn.execute('''
                         CREATE TEMP VIEW element_part AS
@@ -214,14 +217,17 @@ class Library:
                     break
 
             conn.executescript(f'''
-                CREATE TEMP VIEW datasrc AS
-                    SELECT sys.datasrc.*, 'sys' AS db
-                        FROM sys.datasrc
-                        WHERE (name, db, last_update_time) IN (
+                CREATE TEMP VIEW datasrc AS (
+                    WITH
+                        _valid_datasrc_key AS (
                             SELECT name, 'sys' AS db, MAX(last_update_time)
                                 FROM sys.datasrc
                                 GROUP BY name, db
                         )
+                    SELECT sys.datasrc.*, 'sys' AS db
+                        FROM sys.datasrc
+                        WHERE (name, db, last_update_time) IN _valid_datasrc_key
+                )
             ''')
             conn.execute('''
                 CREATE TEMP VIEW element_part AS
