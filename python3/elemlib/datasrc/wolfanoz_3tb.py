@@ -57,6 +57,10 @@ class DataSource(DataSourceBase):
     def supported_dir_types(self):
         return ["system", "user"]
 
+    def get_priority(self, etype):
+        assert etype in self.supported_etypes
+        return 9000
+
     def retrieve_sync_data_last_update_time(self, etype):
         return datetime.min
 
