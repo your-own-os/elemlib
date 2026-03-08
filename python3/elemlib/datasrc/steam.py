@@ -59,6 +59,6 @@ class DataSource(DataSourceBase):
         assert etype in self.supported_etypes
         return 9000
 
-    @property
-    def retrieve_sync_data_last_update_time(self):
-        assert False
+    def retrieve_sync_data_last_update_time(self, etype):
+        assert etype in self.supported_etypes
+        return datetime.now()
