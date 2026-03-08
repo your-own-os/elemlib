@@ -220,11 +220,11 @@ class Library:
                     WITH
                         _valid_datasrc_key AS (
                             SELECT name, 'sys' AS db, MAX(last_update_time)
-                                FROM sys.datasrc
+                                FROM main.datasrc
                                 GROUP BY name, db
                         )
                     SELECT t.*, 'sys' AS db
-                        FROM sys.datasrc AS t
+                        FROM main.datasrc AS t
                         WHERE (name, db, last_update_time) IN _valid_datasrc_key
             ''')
             conn.execute('''
