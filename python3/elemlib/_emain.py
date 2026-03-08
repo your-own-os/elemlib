@@ -257,7 +257,7 @@ class Library:
     def _readLastUpdateTime(conn, schema, dataSrcName):
         c = conn.execute(f"SELECT MAX(last_update_time) FROM {schema}.datasrc WHERE name = ?", (dataSrcName, ))
         row = c.fetchone()
-        if row is not None:
+        if row[0] is not None:
             return datetime.fromtimestamp(row[0])
         else:
             return None
