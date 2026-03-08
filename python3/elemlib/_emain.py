@@ -193,25 +193,25 @@ class Library:
                                 _valid_datasrc_key AS (
                                     SELECT name, db, MAX(last_update_time)
                                         FROM (
-                                            SELECT sys.datasrc.*, 'sys' AS db FROM sys.datasrc
+                                            SELECT t.*, 'sys' AS db FROM sys.datasrc AS t
                                             UNION ALL
-                                            SELECT main.datasrc.*, 'main' AS db FROM main.datasrc
+                                            SELECT t.*, 'main' AS db FROM main.datasrc AS t
                                         )
                                         GROUP BY name, db
                                 )
-                            SELECT t.*
+                            SELECT t2.*
                                 FROM (
-                                    SELECT sys.datasrc.*, 'sys' AS db FROM sys.datasrc
+                                    SELECT t.*, 'sys' AS db FROM sys.datasrc AS t
                                     UNION ALL
-                                    SELECT main.datasrc.*, 'main' AS db FROM main.datasrc
-                                ) t
+                                    SELECT t.*, 'main' AS db FROM main.datasrc AS t
+                                ) t2
                                 WHERE (name, db, last_update_time) IN _valid_datasrc_key
                     ''')
                     conn.execute('''
                         CREATE TEMP VIEW element_part AS
-                            SELECT sys.element_part.*, 'sys' AS db FROM sys.element_part
+                            SELECT t.*, 'sys' AS db FROM sys.element_part AS t
                             UNION ALL
-                            SELECT main.element_part.*, 'main' AS db FROM main.element_part
+                            SELECT t.*, 'main' AS db FROM main.element_part AS t
                     ''')
                     break
 
@@ -223,13 +223,13 @@ class Library:
                                 FROM sys.datasrc
                                 GROUP BY name, db
                         )
-                    SELECT sys.datasrc.*, 'sys' AS db
-                        FROM sys.datasrc
+                    SELECT t.*, 'sys' AS db
+                        FROM sys.datasrc AS t
                         WHERE (name, db, last_update_time) IN _valid_datasrc_key
             ''')
             conn.execute('''
                 CREATE TEMP VIEW element_part AS
-                    SELECT *, 'sys' AS db FROM sys.element_part
+                    SELECT t.*, 'sys' AS db FROM sys.element_part AS t
             ''')
             break
 
