@@ -119,5 +119,5 @@ class Element:
         if pnames is None:
             return self._partDict.values()
         else:
-            assert len(pnames) == len(set(pnames))          # no duplication is allowed
+            assert len(pnames) == len(set(pnames))          # disallow duplication
             return [self._partDict[x] for x in pnames]
