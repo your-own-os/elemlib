@@ -101,19 +101,21 @@ class DataSourceBase(abc.ABC):
     @etypeCheck
     @abc.abstractmethod
     def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn):
+        # always return False if it is not cacheable
         pass
 
     @dirTypeCheck
     @etypeCheck
     @abc.abstractmethod
     def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn):
+        # always return True if it is not cacheable
         pass
 
     @dirTypeCheck
     @etypeCheck
     @abc.abstractmethod
     def get_element_part_cache_path_and_last_update_time(self, dir_type, etype, eindex, pname):
-        # (None, None): means it is not cached
+        # (None, None): means it is not cached or it is not cacheable
         # last_update_time is not cache operation finish time, is batch cache operation start time
         pass
 
@@ -121,6 +123,7 @@ class DataSourceBase(abc.ABC):
     @etypeCheck
     @abc.abstractmethod
     def cache_element_part(self, dir_type, etype, eindex, pname, cache_time):
+        # raise CacheError if it is not cacheable
         pass
 
     @dirTypeCheck
