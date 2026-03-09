@@ -106,7 +106,13 @@ class DataSourceBase(abc.ABC):
     @dirTypeCheck
     @etypeCheck
     @abc.abstractmethod
-    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname):
+    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn):
+        pass
+
+    @dirTypeCheck
+    @etypeCheck
+    @abc.abstractmethod
+    def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn):
         pass
 
     @dirTypeCheck

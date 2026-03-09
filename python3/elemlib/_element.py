@@ -77,6 +77,11 @@ class Element:
         excpDict = {}
 
         for p in self._partNamesToPartList(pnames):
+            if p._dataSrc.is_element_part_cache_newest("system", self._etype, p._eindex, p._pname):
+                continue
+            if not self._library._bSysOrUser:
+                if p._dataSrc.is_element_part_cache_newest("user", self._etype, p._eindex, p._pname):
+                    continue
             try:
                 p._dataSrc.cache_element_part(self._etype, p._eindex, p._pname, dt)
             except BaseException as e:
