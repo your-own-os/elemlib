@@ -16,5 +16,5 @@ with elemlib.Library(system_library_or_user_library=(os.getuid() == 0)) as sysLi
     for etype in a:
         for elem in sysLib.get_elements(etype, "*", "*"):
             print("    - Type: %s, Source: %s, Index: %s..." % (elem.etype, elem.esource, elem.eindex))
-            cachedPartNameList = [x.pname for x in elem.get_parts() if x.get_cahce_local_path() is not None]
+            cachedPartNameList = [x.pname for x in elem.get_parts() if x.get_cache_path() is not None]
             elem.cache(cachedPartNameList)
