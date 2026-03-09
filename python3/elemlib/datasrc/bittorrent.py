@@ -89,22 +89,22 @@ class DataSource(DataSourceBase):
     def test_element_part_url(self, etype, eindex, pname):
         assert False
 
-    def is_element_part_cache_update_needed(self, etype, eindex, pname):
+    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname):
         assert False
 
-    def get_element_part_cache_last_update_time(self, etype, eindex, pname):
+    def get_element_part_cache_last_update_time(self, dir_type, etype, eindex, pname):
         assert False
 
-    def get_element_part_cache_local_path(self, etype, eindex, pname):
+    def get_element_part_cache_local_path(self, dir_type, etype, eindex, pname):
         assert False
 
-    def cache_element_part(self, etype, eindex, pname, cache_time):
+    def cache_element_part(self, dir_type, etype, eindex, pname, cache_time):
         assert False
 
-    def uncache_element_part(self, etype, eindex, pname):
+    def uncache_element_part(self, dir_type, etype, eindex, pname):
         assert False
 
-    def clean(self, etype, all_cache=False):
+    def clean(self, dir_type, etype, all_cache=False):
         if not all_cache:
             # FIXME: how to find redundant files?
             pass
