@@ -75,10 +75,7 @@ class DataSource(DataSourceBase):
     def is_element_part_cache_update_needed(self, etype, eindex, pname):
         return False                        # update through other means
 
-    def get_element_part_cache_last_update_time(self, etype, eindex, pname):
-        return None
-
-    def get_element_part_cache_local_path(self, etype, eindex, pname):
+    def get_element_part_cache_path_and_last_update_time(self, etype, eindex, pname):
         return "/"
 
     def cache_element_part(self, etype, eindex, pname, cache_time):

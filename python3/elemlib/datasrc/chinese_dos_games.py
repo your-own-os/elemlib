@@ -99,31 +99,22 @@ class DataSource(DataSourceBase):
     def test_element_part_url(self, etype, eindex, pname):
         assert False
 
-    def is_element_part_cache_update_needed(self, etype, eindex, pname):
+    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname):
         assert pname in ["main", "thumbernail"]
 
         gameFullfn = os.path.join(self._cacheDir, eindex, eindex + ".zip")
         return not os.path.exists(gameFullfn)
 
-    def get_element_part_cache_last_update_time(self, etype, eindex, pname):
+    def get_element_part_cache_path_and_last_update_time(self, dir_type, etype, eindex, pname):
         assert pname in ["main", "thumbernail"]
 
         gameFullfn = os.path.join(self._cacheDir, eindex, eindex + ".zip")
         if os.path.exists(gameFullfn):
-            return datetime.fromtimestamp(os.getmtime(gameFullfn))
+            return (gameFullfn, datetime.fromtimestamp(os.getmtime(gameFullfn)))
         else:
             return None
 
-    def get_element_part_cache_local_path(self, etype, eindex, pname):
-        assert pname in ["main", "thumbernail"]
-
-        gameFullfn = os.path.join(self._cacheDir, eindex, eindex + ".zip")
-        if os.path.exists(gameFullfn):
-            return gameFullfn
-        else:
-            return None
-
-    def cache_element_part(self, etype, eindex, pname, cache_time):
+    def cache_element_part(self, dir_type, etype, eindex, pname, cache_time):
         assert pname in ["main", "thumbernail"]
 
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
@@ -154,13 +145,13 @@ class DataSource(DataSourceBase):
 
         os.rmdir(tmpDir)
 
-    def uncache_element_part(self, etype, eindex, pname):
+    def uncache_element_part(self, dir_type, etype, eindex, pname):
         assert pname in ["main", "thumbernail"]
 
         gameFullfn = os.path.join(self._cacheDir, eindex + ".7z")
         Util.forceDelete(gameFullfn)
 
-    def clean(self, etype, all_cache=False):
+    def clean(self, dir_type, etype, all_cache=False):
         if not all_cache:
             # FIXME: how to find redundant files?
             pass

@@ -97,23 +97,14 @@ class DataSource(DataSourceBase):
         gameFullfn = os.path.join(self._cacheDir, eindex + ".7z")
         return os.path.exists(gameFullfn)
 
-    def get_element_part_cache_last_update_time(self, etype, eindex, pname):
+    def get_element_part_cache_path_and_last_update_time(self, etype, eindex, pname):
         assert pname == "main"
 
         gameFullfn = os.path.join(self._cacheDir, eindex + ".7z")
         if os.path.exists(gameFullfn):
-            return datetime.fromtimestamp(os.getmtime(gameFullfn))
+            return (gameFullfn, datetime.fromtimestamp(os.getmtime(gameFullfn)))
         else:
-            return None
-
-    def get_element_part_cache_local_path(self, etype, eindex, pname):
-        assert pname == "main"
-
-        gameFullfn = os.path.join(self._cacheDir, eindex + ".7z")
-        if os.path.exists(gameFullfn):
-            return gameFullfn
-        else:
-            return None
+            return (None, None)
 
     def cache_element_part(self, etype, eindex, pname, cache_time):
         assert pname == "main"

@@ -21,6 +21,9 @@
 # THE SOFTWARE.
 
 
+from ._util import Util
+
+
 class ElementPart:
 
     def __init__(self, element, pname, elementIdList):
@@ -38,13 +41,22 @@ class ElementPart:
         return self._pname
 
     def get_url(self):
-        self._dataSrc.get_element_part_url(self._elem._etype, self._eindex, self._pname)
-
-    def get_local_path(self):
-        self._dataSrc.get_element_part_cache_local_path(self._elem._etype, self._eindex, self._pname)
+        return self._dataSrc.get_element_part_url(self._elem._etype, self._eindex, self._pname)
 
     def get_cache_last_update_time(self):
-        self._dataSrc.get_element_part_cache_last_update_time(self._elem._etype, self._eindex, self._pname)
+        _, lastUpdateTime = self._dataSrc.get_element_part_cache_path_and_last_update_time("system", self._elem._etype, self._eindex, self._pname)
+        if not self._elem._library._bSysOrUser:
+            _, lastUpdateTime2 = self._dataSrc.get_element_part_cache_path_and_last_update_time("user", self._elem._etype, self._eindex, self._pname)
+            lastUpdateTime = Util.maxWithNone(lastUpdateTime, lastUpdateTime2)
+        return lastUpdateTime
+
+    def get_cache_path(self):
+        path, lastUpdateTime = self._dataSrc.get_element_part_cache_path_and_last_update_time("system", self._elem._etype, self._eindex, self._pname)
+        if not self._elem._library._bSysOrUser:
+            path2, lastUpdateTime2 = self._dataSrc.get_element_part_cache_path_and_last_update_time("user", self._elem._etype, self._eindex, self._pname)
+            if Util.moreThanWithNone(lastUpdateTime2, lastUpdateTime):
+                path = path2
+        return path
 
     @property
     def _dataSrc(self):
@@ -62,8 +74,8 @@ class ElementPart:
         # data source which do cache takes priority
         for esource, eindex in self._elementIdList:
             dataSrc = self._elem._library._dataSrcDict[esource]
-            ret = dataSrc.get_element_part_cache_last_update_time(self._elem._etype, eindex, self._pname)
-            if ret is not None:
+            ret = dataSrc.get_element_part_cache_path_and_last_update_time(self._elem._etype, eindex, self._pname)
+            if ret != (None, None):
                 self._dataSrcReal = dataSrc
                 self._eindexReal = eindex
                 return

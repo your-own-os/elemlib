@@ -112,16 +112,9 @@ class DataSourceBase(abc.ABC):
     @etypeCheck
     @dirTypeCheck
     @abc.abstractmethod
-    def get_element_part_cache_last_update_time(self, dir_type, etype, eindex, pname):
-        # can return None, means it is not cached
-        # this is not cache operation finish time, is batch cache operation start time
-        pass
-
-    @etypeCheck
-    @dirTypeCheck
-    @abc.abstractmethod
-    def get_element_part_cache_local_path(self, dir_type, etype, eindex, pname):
-        # can return None, means it is not cached
+    def get_element_part_cache_path_and_last_update_time(self, dir_type, etype, eindex, pname):
+        # (None, None): means it is not cached
+        # last_update_time is not cache operation finish time, is batch cache operation start time
         pass
 
     @etypeCheck

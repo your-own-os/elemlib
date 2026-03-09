@@ -34,6 +34,24 @@ import subprocess
 class Util:
 
     @staticmethod
+    def maxWithNone(a, b):
+        if a is None:
+            return b
+        elif b is None:
+            return a
+        else:
+            return max(a, b)
+
+    @staticmethod
+    def moreThanWithNone(a, b):
+        if a is None:
+            return False
+        elif b is None:
+            return True
+        else:
+            return a > b
+
+    @staticmethod
     def sqliteCheckTables(dbConn, sql):
         for item in sqlglot.parse(sql):
             # FIXME
