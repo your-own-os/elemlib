@@ -98,33 +98,33 @@ class DataSourceBase(abc.ABC):
 
     @etypeCheck
     @abc.abstractmethod
-    def is_element_part_cache_update_needed(self, etype, eindex, pname):
+    def is_element_part_cache_update_needed(self, system_or_user, etype, eindex, pname):
         pass
 
     @etypeCheck
     @abc.abstractmethod
-    def get_element_part_cache_last_update_time(self, etype, eindex, pname):
+    def get_element_part_cache_last_update_time(self, system_or_user, etype, eindex, pname):
         # can return None, means it is not cached
         # this is not cache operation finish time, is batch cache operation start time
         pass
 
     @etypeCheck
     @abc.abstractmethod
-    def get_element_part_cache_local_path(self, etype, eindex, pname):
+    def get_element_part_cache_local_path(self, system_or_user, etype, eindex, pname):
         # can return None, means it is not cached
         pass
 
     @etypeCheck
     @abc.abstractmethod
-    def cache_element_part(self, etype, eindex, pname, cache_time):
+    def cache_element_part(self, system_or_user, etype, eindex, pname, cache_time):
         pass
 
     @etypeCheck
     @abc.abstractmethod
-    def uncache_element_part(self, etype, eindex, pname):
+    def uncache_element_part(self, system_or_user, etype, eindex, pname):
         pass
 
     @etypeCheck
     @abc.abstractmethod
-    def clean(self, etype, all_cache=False):
+    def clean(self, system_or_user, etype, all_cache=False):
         pass

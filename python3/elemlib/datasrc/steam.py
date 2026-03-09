@@ -53,7 +53,7 @@ class DataSource(DataSourceBase):
 
     @property
     def supported_dir_types(self):
-        return ["system", "user"]
+        return ["user"]
 
     def get_priority(self, etype):
         return 9000
