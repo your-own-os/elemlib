@@ -23,7 +23,7 @@
 
 import portage
 from datetime import datetime
-from .._handy import ElementMapType1
+from .._handy import ElementMapType1, SyncError
 from .._datasrc import DataSourceBase
 
 
@@ -65,12 +65,20 @@ class DataSource(DataSourceBase):
         return datetime.now()
 
     def update_sync_data(self, etype, db_conn):
+        badPkgList = []
+
         with db_conn:
             db_conn.execute("DELETE FROM main.element_part WHERE esource = ?", (self.name, ))
             for pkg in _idMap.get_eindex_list():
+                if not MyUtil.portageIsPkgInstallable(pkg):
+                    badPkgList.append(pkg)
+                    continue
                 db_conn.execute('''
                     INSERT INTO main.element_part (esource, eindex, pname) VALUES (?, ?, ?)
                 ''', (self.name, pkg, "installed"))
+
+        if len(badPkgList) > 0:
+            raise SyncError({x: Exception("package %s does not exist" % (x)) for x in badPkgList})
 
     def get_element_part_url(self, etype, eindex, pname, db_conn):
         # local only
@@ -107,6 +115,14 @@ class DataSource(DataSourceBase):
 class MyUtil:
 
     @staticmethod
+    def portageIsPkgInstallable(pkgName):
+        """pkgName can be package-name or package-atom"""
+
+        porttree = portage.db[portage.root]["porttree"]
+        cpvList = porttree.dbapi.match(pkgName)
+        return len(cpvList) > 0
+
+    @staticmethod
     def portageIsPkgInstalled(pkgName):
         """pkgName can be package-name or package-atom"""
 
@@ -133,5 +149,5 @@ _idMap = ElementMapType1({
         "freedoom"          : ["games-fps/freedoom"],
         "braid"             : ["games-puzzle/braid-gog", "games-puzzle/braid-hb"],
         "world-of-goo"      : ["games-puzzle/world-of-goo-hb", "games-puzzle/world-of-goo-gog"],
-    }
+    },
 })
