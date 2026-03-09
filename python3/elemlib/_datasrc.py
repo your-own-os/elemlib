@@ -88,26 +88,26 @@ class DataSourceBase(abc.ABC):
 
     @etypeCheck
     @abc.abstractmethod
-    def update_sync_data(self, etype, db_conn):
+    def update_sync_data(self, etype, db_conn_rw):
         pass
 
     @etypeCheck
     @abc.abstractmethod
-    def get_element_part_url(self, etype, eindex, pname, db_conn):
+    def get_element_part_url(self, etype, eindex, pname, db_conn_r):
         # can return None, means it can only be used locally
         pass
 
     @dirTypeCheck
     @etypeCheck
     @abc.abstractmethod
-    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn):
+    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn_r):
         # always return False if it is not cacheable
         pass
 
     @dirTypeCheck
     @etypeCheck
     @abc.abstractmethod
-    def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn):
+    def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn_r):
         # always return True if it is not cacheable
         pass
 

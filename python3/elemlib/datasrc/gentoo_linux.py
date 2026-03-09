@@ -64,31 +64,31 @@ class DataSource(DataSourceBase):
     def retrieve_sync_data_last_update_time(self, etype):
         return datetime.now()
 
-    def update_sync_data(self, etype, db_conn):
+    def update_sync_data(self, etype, db_conn_rw):
         badPkgList = []
 
-        with db_conn:
-            db_conn.execute("DELETE FROM main.element_part WHERE esource = ?", (self.name, ))
+        with db_conn_rw:
+            db_conn_rw.execute("DELETE FROM main.element_part WHERE esource = ?", (self.name, ))
             for pkg in _idMap.get_eindex_list():
                 if not MyUtil.portageIsPkgInstallable(pkg):
                     badPkgList.append(pkg)
                     continue
-                db_conn.execute('''
+                db_conn_rw.execute('''
                     INSERT INTO main.element_part (esource, eindex, pname) VALUES (?, ?, ?)
                 ''', (self.name, pkg, "installed"))
 
         if len(badPkgList) > 0:
             raise SyncError({x: Exception("package %s does not exist" % (x)) for x in badPkgList})
 
-    def get_element_part_url(self, etype, eindex, pname, db_conn):
+    def get_element_part_url(self, etype, eindex, pname, db_conn_r):
         # local only
         return None
 
-    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn):
+    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn_r):
         # no cache, update through other means
         return False
 
-    def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn):
+    def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn_r):
         # no cache, update through other means
         assert True
 

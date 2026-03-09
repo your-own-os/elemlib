@@ -70,17 +70,17 @@ class DataSource(DataSourceBase):
     def retrieve_sync_data_last_update_time(self, etype):
         return datetime.min
 
-    def update_sync_data(self, etype, db_conn):
+    def update_sync_data(self, etype, db_conn_rw):
         url = mrget.target_urls("mirror://librungame-repacks", protocols=["http", "https"], max_count=3)[0]
         with Util.mountHttpDir(url, parentDir=self._datasrc._tmpDir) as mntDir:
-            with db_conn:
-                Handy.dbSyncDataDelete(db_conn, "main", self.name)
+            with db_conn_rw:
+                Handy.dbSyncDataDelete(db_conn_rw, "main", self.name)
                 for fn in os.listdir(mntDir):
-                    db_conn.execute('''
+                    db_conn_rw.execute('''
                         INSERT INTO main.element_part (esource, eindex, pname) VALUES (%s, %s, %s);
                     ''', (self.name, fn, "main", ))
 
-    def get_element_part_url(self, etype, eindex, pname, db_conn):
+    def get_element_part_url(self, etype, eindex, pname, db_conn_r):
         if pname == "main":
             url = os.path.join("mirror://librungame-repacks", eindex, eindex + ".7z")
             url = mrget.target_urls(url, protocols=["http", "https"], max_count=3)[0]
@@ -88,13 +88,13 @@ class DataSource(DataSourceBase):
         else:
             return None
 
-    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn):
+    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn_r):
         assert pname == "main"
 
         gameFullfn = os.path.join(self._cacheDir, eindex + ".7z")
         return os.path.exists(gameFullfn)
 
-    def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn):
+    def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn_r):
         assert False
 
     def get_element_part_cache_path_and_last_update_time(self, etype, eindex, pname):

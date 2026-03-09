@@ -290,6 +290,7 @@ class Library:
             );
             CREATE TABLE datasrc (
                 name TEXT,
+                private_data BLOB,
                 last_update_time INTEGER NOT NULL,      -- as unix epoch, unit: second
                 PRIMARY KEY (name)
             );

@@ -75,27 +75,27 @@ class DataSource(DataSourceBase):
     def retrieve_sync_data_last_update_time(self, etype):
         return datetime.min
 
-    def update_sync_data(self, etype, db_conn):
+    def update_sync_data(self, etype, db_conn_rw):
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
         with Util.mountHttpDir(url, parentDir=self._tmpDir) as mntDir:
-            with db_conn:
-                Handy.dbSyncDataDelete(db_conn, "main", self.name)
+            with db_conn_rw:
+                Handy.dbSyncDataDelete(db_conn_rw, "main", self.name)
                 for fn in os.listdir(mntDir):
-                    db_conn.execute('''
+                    db_conn_rw.execute('''
                         INSERT INTO main.element_part (esource, eindex, pname, private_data) VALUES (?, ?, ?, ?);
                     ''', (self.name, fn, "main", os.path.join(url, fn, fn + ".zip")))
                     # FIXME: thumbnail?
 
-    def get_element_part_url(self, etype, eindex, pname, db_conn):
-        row = db_conn.execute('''
+    def get_element_part_url(self, etype, eindex, pname, db_conn_r):
+        row = db_conn_r.execute('''
                     SELECT private_data FROM temp.element_part WHERE esource=? AND eindex=? AND pname=?;
                 ''', (self.name, eindex, pname)).fetchone()
         return row[0]
 
-    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn):
-        return not self.is_element_part_cache_newest(dir_type, etype, eindex, pname, db_conn)
+    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn_r):
+        return not self.is_element_part_cache_newest(dir_type, etype, eindex, pname, db_conn_r)
         
-    def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn):
+    def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn_r):
         assert pname in self._supportedPartNames()
         return os.path.exists(self._gameFullfn(dir_type, eindex))   # we cache all parts together
 

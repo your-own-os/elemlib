@@ -68,10 +68,10 @@ class DataSource(DataSourceBase):
     def retrieve_sync_data_last_update_time(self, etype):
         return datetime.min
 
-    def update_sync_data(self, etype, db_conn):
+    def update_sync_data(self, etype, db_conn_rw):
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
         with Util.mountHttpDir(url, parentDir=self._datasrc._tmpDir) as mntDir:
-            with db_conn:
+            with db_conn_rw:
                 Handy.dbSyncDataDelete(c, "main", obj.name)
                 for fn in os.listdir(mntDir):
                     jsonData = json.loads(pathlib.Path(os.path.join(mntDir, "game.json")).read_text())
@@ -83,13 +83,13 @@ class DataSource(DataSourceBase):
                         INSERT INTO main.element_part (esource, eindex, pname, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
                     ''' % (esource, eindex, "main", self._datasrc.name))
 
-    def get_element_part_url(self, etype, eindex, pname, db_conn):
+    def get_element_part_url(self, etype, eindex, pname, db_conn_r):
         assert False
 
-    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn):
+    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn_r):
         assert False
 
-    def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn):
+    def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn_r):
         assert False
 
     def get_element_part_cache_path_and_last_update_time(self, dir_type, etype, eindex, pname):

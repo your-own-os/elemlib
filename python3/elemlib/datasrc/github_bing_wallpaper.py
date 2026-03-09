@@ -63,16 +63,16 @@ class DataSource(DataSourceBase):
     def retrieve_sync_data_last_update_time(self, etype):
         return datetime.now()
 
-    def update_sync_data(self, etype, db_conn):
+    def update_sync_data(self, etype, db_conn_rw):
         assert False
 
-    def get_element_part_url(self, etype, eindex, pname, db_conn):
+    def get_element_part_url(self, etype, eindex, pname, db_conn_r):
         assert False
 
-    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn):
+    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn_r):
         assert False
 
-    def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn):
+    def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn_r):
         assert False
 
     def get_element_part_cache_path_and_last_update_time(self, dir_type, etype, eindex, pname):
