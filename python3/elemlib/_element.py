@@ -62,8 +62,12 @@ class Element:
     def is_cache_update_needed(self, pnames=None):
         self._ensurePartDict()
         for p in self._partNamesToPartList(pnames):
-            if p._dataSrc.is_element_part_cache_need_update(self._etype, p._eindex, p._pname):
-                return True
+            if not p._dataSrc.is_element_part_cache_update_needed("system", self._etype, p._eindex, p._pname):
+                continue
+            if not self._library._bSysOrUser:
+                if not p._dataSrc.is_element_part_cache_update_needed("user", self._etype, p._eindex, p._pname):
+                    continue
+            return True
         return False
 
     def cache(self, pnames=None):

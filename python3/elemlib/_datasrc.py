@@ -24,17 +24,17 @@
 import abc
 
 
-def etypeCheck(func):
-    def wrapper(self, etype, *args, **kwargs):
-        assert etype in self.supported_etypes
-        return func(self, etype, *args, **kwargs)
-    return wrapper
-
-
 def dirTypeCheck(func):
     def wrapper(self, dir_type, *args, **kwargs):
         assert dir_type in self.supported_dir_types
         return func(self, dir_type, *args, **kwargs)
+    return wrapper
+
+
+def etypeCheck(func):
+    def wrapper(self, etype, *args, **kwargs):
+        assert etype in self.supported_etypes
+        return func(self, etype, *args, **kwargs)
     return wrapper
 
 
@@ -103,34 +103,34 @@ class DataSourceBase(abc.ABC):
         # return True means test success
         pass
 
-    @etypeCheck
     @dirTypeCheck
+    @etypeCheck
     @abc.abstractmethod
     def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname):
         pass
 
-    @etypeCheck
     @dirTypeCheck
+    @etypeCheck
     @abc.abstractmethod
     def get_element_part_cache_path_and_last_update_time(self, dir_type, etype, eindex, pname):
         # (None, None): means it is not cached
         # last_update_time is not cache operation finish time, is batch cache operation start time
         pass
 
-    @etypeCheck
     @dirTypeCheck
+    @etypeCheck
     @abc.abstractmethod
     def cache_element_part(self, dir_type, etype, eindex, pname, cache_time):
         pass
 
-    @etypeCheck
     @dirTypeCheck
+    @etypeCheck
     @abc.abstractmethod
     def uncache_element_part(self, dir_type, etype, eindex, pname):
         pass
 
-    @etypeCheck
     @dirTypeCheck
+    @etypeCheck
     @abc.abstractmethod
     def clean(self, dir_type, etype, all_cache=False):
         pass
