@@ -29,7 +29,7 @@ import tempfile
 import importlib
 from datetime import datetime
 from ._util import Util
-from ._handy import Handy, DataError
+from ._handy import Handy, DataError, SyncError
 from ._element import Element
 
 
@@ -69,14 +69,22 @@ class Library:
         return False
 
     def sync(self, etype):
-        conn = self._ensureDbConn(etype)
+        conn: Connection | Unknown | None = self._ensureDbConn(etype)
+        excpDict = {}
+
         for dataSrcObj in Handy.dataSrcFilterByType(self._dataSrcDict, etype):
-            dt = dataSrcObj.retrieve_sync_data_last_update_time(etype)
-            with conn:
-                lastUpdateTime = self._readLastUpdateTime(conn, "temp", dataSrcObj.name)
-                if lastUpdateTime is None or dt > lastUpdateTime:
-                    dataSrcObj.update_sync_data(etype, conn)
-                    self._writeLastUpdateTime(conn, dataSrcObj.name, dt)
+            try:
+                dt = dataSrcObj.retrieve_sync_data_last_update_time(etype)
+                with conn:
+                    lastUpdateTime = self._readLastUpdateTime(conn, "temp", dataSrcObj.name)
+                    if lastUpdateTime is None or dt > lastUpdateTime:
+                        dataSrcObj.update_sync_data(etype, conn)
+                        self._writeLastUpdateTime(conn, dataSrcObj.name, dt)
+            except BaseException as e:
+                excpDict[dataSrcObj.name] = e
+
+        if len(excpDict) > 0:
+            raise SyncError(excpDict)
 
     def normalize_element_id(self, etype, esource, eindex):
         return Handy.elemGetMaxPriorityElementId(self._dataSrcDict, etype, esource, eindex)

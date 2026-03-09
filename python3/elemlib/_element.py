@@ -22,6 +22,7 @@
 
 
 from datetime import datetime
+from ._handy import CacheError
 from ._elempart import ElementPart
 
 
@@ -67,9 +68,18 @@ class Element:
 
     def cache(self, pnames=None):
         self._ensurePartDict()
+
         dt = datetime.now()
+        excpDict = {}
+
         for p in self._partNamesToPartList(pnames):
-            p._dataSrc.cache_element_part(self._etype, p._eindex, p._pname, dt)
+            try:
+                p._dataSrc.cache_element_part(self._etype, p._eindex, p._pname, dt)
+            except BaseException as e:
+                excpDict[p._pname] = e
+
+        if len(excpDict) > 0:
+            raise CacheError(excpDict)
 
     def uncache(self):
         self._ensurePartDict()

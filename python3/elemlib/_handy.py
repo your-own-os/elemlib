@@ -34,11 +34,23 @@ class ConfigError(Exception):
 
 
 class SyncError(Exception):
-    pass
+    
+    def __init__(self, excpDict):
+        self._excepDict = excpDict
+    
+    @property
+    def errors(self):
+        return self._excepDict
 
 
 class CacheError(Exception):
-    pass
+    
+    def __init__(self, excpDict):
+        self._excepDict = excpDict
+    
+    @property
+    def errors(self):
+        return self._excepDict
 
 
 class DataError(Exception):
