@@ -93,7 +93,7 @@ class DataSourceBase(abc.ABC):
 
     @etypeCheck
     @abc.abstractmethod
-    def get_element_part_url(self, etype, eindex, pname):
+    def get_element_part_url(self, etype, eindex, pname, db_conn):
         # can return None, means it can only be used locally
         pass
 

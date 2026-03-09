@@ -36,7 +36,6 @@ from .._datasrc import DataSourceBase
 class DataSource(DataSourceBase):
 
     def __init__(self, tmpDir):
-        self._cacheDir = "/var/cache/chinese-dos-games"
         self._tmpDir = tmpDir
 
     @property
@@ -85,42 +84,39 @@ class DataSource(DataSourceBase):
                 Handy.dbSyncDataDelete(db_conn, "main", self.name)
                 for fn in os.listdir(mntDir):
                     db_conn.execute('''
-                        INSERT INTO main.element_part (esource, eindex, pname) VALUES (?, ?, ?);
-                    ''', (self.name, fn, "main", ))
+                        INSERT INTO main.element_part (esource, eindex, pname, private_data) VALUES (?, ?, ?, ?);
+                    ''', (self.name, fn, "main", os.path.join(url, fn, fn + ".zip")))
 
-    def get_element_part_url(self, etype, eindex, pname):
-        if pname == "main":
-            url = os.path.join("mirror://chinese-dos-games", eindex, eindex + ".zip")
-            url = mrget.target_urls(url, protocols=["http", "https"], max_count=3)[0]
-            return url
-        else:
-            return None
+    def get_element_part_url(self, etype, eindex, pname, db_conn):
+        row = db_conn.execute('''
+                    SELECT private_data FROM temp.element_part WHERE esource=? AND eindex=? AND pname=?;
+                ''', (self.name, eindex, pname)).fetchone()
+        return row[0]
 
     def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn):
-        assert pname in ["main", "thumbernail"]
-
-        gameFullfn = os.path.join(self._cacheDir, eindex, eindex + ".zip")
-        return not os.path.exists(gameFullfn)
-
+        return not self.is_element_part_cache_newest(dir_type, etype, eindex, pname, db_conn)
+        
     def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn):
-        assert False
+        assert pname in self._supportedPartNames()
+        return os.path.exists(self._gameFullfn(dir_type, eindex))   # we cache all parts together
 
     def get_element_part_cache_path_and_last_update_time(self, dir_type, etype, eindex, pname):
-        assert pname in ["main", "thumbernail"]
+        assert pname in self._supportedPartNames()
 
-        gameFullfn = os.path.join(self._cacheDir, eindex, eindex + ".zip")
-        if os.path.exists(gameFullfn):
-            return (gameFullfn, datetime.fromtimestamp(os.getmtime(gameFullfn)))
+        fullfn = self._gameFullfn(dir_type, eindex)
+        if os.path.exists(fullfn):
+            return (fullfn, datetime.fromtimestamp(os.path.getmtime(fullfn)))
         else:
-            return None
+            return (None, None)
 
     def cache_element_part(self, dir_type, etype, eindex, pname, cache_time):
-        assert pname in ["main", "thumbernail"]
+        assert pname in self._supportedPartNames()
 
         url = mrget.target_urls("mirror://chinese-dos-games", protocols=["http", "https"], max_count=3)[0]
+        cacheDir = self._cacheDir(dir_type)
 
         # use tmpDir to make sure the update operation is atomic
-        tmpDir = os.path.join(self._cacheDir, ".update")
+        tmpDir = os.path.join(cacheDir, ".update")
         Util.forceMakeEmptyDir(tmpDir)
 
         jsonFile = os.path.join(tmpDir, "game.json")
@@ -134,26 +130,38 @@ class DataSource(DataSourceBase):
         gameFile = os.path.join(tmpDir, eindex + ".zip")
         subprocess.check_call(["wget", "-q", "-O", coverFile, os.path.join(url, os.path.basename(gameFile))])
 
-        dstJsonFile = os.path.join(self._cacheDir, eindex, "game.json")
+        dstJsonFile = os.path.join(cacheDir, eindex, "game.json")
+        dstCoverFile = os.path.join(cacheDir, eindex, jsonData["coverFilename"])
+        dstGameFile = os.path.join(cacheDir, eindex, eindex + ".zip")
         shutil.move(jsonFile, dstJsonFile)
-
-        dstCoverFile = os.path.join(self._cacheDir, eindex, jsonData["coverFilename"])
         shutil.move(coverFile, dstCoverFile)
-
-        dstGameFile = os.path.join(self._cacheDir, eindex, eindex + ".zip")
         shutil.move(gameFile, dstGameFile)
 
+        # don't use finally, tmpDir is kept as is when exception occurs
         os.rmdir(tmpDir)
 
     def uncache_element_part(self, dir_type, etype, eindex, pname):
-        assert pname in ["main", "thumbernail"]
-
-        gameFullfn = os.path.join(self._cacheDir, eindex + ".7z")
-        Util.forceDelete(gameFullfn)
+        if pname == "main":
+            Util.forceDelete(self._gameFullfn(dir_type, eindex))
+        elif pname == "thumbnail":
+            pass
+        else:
+            assert False
 
     def clean(self, dir_type, etype, all_cache=False):
         if not all_cache:
-            # FIXME: how to find redundant files?
-            pass
+            pass            # FIXME: how to find redundant files?
         else:
-            Util.forceDelete(self._cacheDir)
+            Util.forceDelete(self._cacheDir(dir_type))
+
+    def _supportedPartNames(self):
+        return ["main", "thumbernail"]
+
+    def _cacheDir(self, dir_type):
+        if dir_type == "system":
+            return "/var/cache/chinese-dos-games"
+        else:
+            return os.path.expanduser("~/.cache/chinese-dos-games")
+
+    def _gameFullfn(self, dir_type, eindex):
+        return os.path.join(self._cacheDir(dir_type), eindex, eindex + ".zip")
