@@ -66,7 +66,7 @@ class DataSource(DataSourceBase):
     def update_sync_data(self, etype, db_conn):
         pass
 
-    def get_element_part_url(self, etype, eindex, pname):
+    def get_element_part_url(self, etype, eindex, pname, db_conn):
         return None                         # local only
 
     def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn):

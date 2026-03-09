@@ -80,7 +80,7 @@ class DataSource(DataSourceBase):
                         INSERT INTO main.element_part (esource, eindex, pname) VALUES (%s, %s, %s);
                     ''', (self.name, fn, "main", ))
 
-    def get_element_part_url(self, etype, eindex, pname):
+    def get_element_part_url(self, etype, eindex, pname, db_conn):
         if pname == "main":
             url = os.path.join("mirror://librungame-repacks", eindex, eindex + ".7z")
             url = mrget.target_urls(url, protocols=["http", "https"], max_count=3)[0]

@@ -83,7 +83,7 @@ class DataSource(DataSourceBase):
                         INSERT INTO main.element_part (esource, eindex, pname, from_datasrc) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
                     ''' % (esource, eindex, "main", self._datasrc.name))
 
-    def get_element_part_url(self, etype, eindex, pname):
+    def get_element_part_url(self, etype, eindex, pname, db_conn):
         assert False
 
     def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn):

@@ -41,7 +41,7 @@ class ElementPart:
         return self._pname
 
     def get_url(self):
-        return self._dataSrc.get_element_part_url(self._elem._etype, self._eindex, self._pname)
+        return self._dataSrc.get_element_part_url(self._elem._etype, self._eindex, self._pname, self._elem._library._dbConn)
 
     def get_cache_last_update_time(self):
         _, lastUpdateTime = self._dataSrc.get_element_part_cache_path_and_last_update_time("system", self._elem._etype, self._eindex, self._pname)
