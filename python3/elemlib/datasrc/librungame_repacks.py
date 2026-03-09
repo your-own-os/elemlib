@@ -88,14 +88,14 @@ class DataSource(DataSourceBase):
         else:
             return None
 
-    def test_element_part_url(self, etype, eindex, pname):
-        assert False
-
-    def is_element_part_cache_update_needed(self, etype, eindex, pname):
+    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn):
         assert pname == "main"
 
         gameFullfn = os.path.join(self._cacheDir, eindex + ".7z")
         return os.path.exists(gameFullfn)
+
+    def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn):
+        assert False
 
     def get_element_part_cache_path_and_last_update_time(self, etype, eindex, pname):
         assert pname == "main"

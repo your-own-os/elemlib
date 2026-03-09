@@ -97,12 +97,6 @@ class DataSourceBase(abc.ABC):
         # can return None, means it can only be used locally
         pass
 
-    @etypeCheck
-    @abc.abstractmethod
-    def test_element_part_url(self, etype, eindex, pname):
-        # return True means test success
-        pass
-
     @dirTypeCheck
     @etypeCheck
     @abc.abstractmethod

@@ -84,11 +84,11 @@ class DataSource(DataSourceBase):
     def get_element_part_url(self, etype, eindex, pname):
         return None                         # local only
 
-    def test_element_part_url(self, etype, eindex, pname):
-        assert False
-
-    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname):
+    def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn):
         return False                        # update through other means
+
+    def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn):
+        assert False
 
     def get_element_part_cache_path_and_last_update_time(self, dir_type, etype, eindex, pname):
         return "/"
