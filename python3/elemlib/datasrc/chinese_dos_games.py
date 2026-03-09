@@ -60,10 +60,12 @@ class DataSource(DataSourceBase):
         return ["system", "user"]
 
     def get_priority(self, etype):
-        assert etype == "game"
+        assert etype in self.supported_etypes
         return 9000
 
     def map_element(self, etype, esource, eindex):
+        assert etype in self.supported_etypes
+
         if esource == "idgb":
             if eindex == "richman-3":
                 return "大富翁3"
@@ -71,6 +73,8 @@ class DataSource(DataSourceBase):
         return None
 
     def map_element_reverse(self, etype, eindex):
+        assert etype in self.supported_etypes
+
         if eindex == "大富翁3":
             return ["idgb", "richman-3"]
 
