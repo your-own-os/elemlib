@@ -31,7 +31,7 @@ class DataSource(DataSourceBase):
 
     @property
     def name(self):
-        return "osx.photo"
+        return self.__class__.__module__
 
     @property
     def description(self):

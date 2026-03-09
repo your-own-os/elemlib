@@ -38,7 +38,7 @@ class DataSource(DataSourceBase):
 
     @property
     def name(self):
-        return "tdmgame"
+        return self.__class__.__module__
 
     @property
     def description(self):

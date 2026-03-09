@@ -34,7 +34,7 @@ class DataSource(DataSourceBase):
 
     @property
     def name(self):
-        return "gentoo-linux"
+        return self.__class__.__module__
 
     @property
     def description(self):

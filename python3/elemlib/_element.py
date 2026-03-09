@@ -130,5 +130,3 @@ class Element:
         else:
             assert len(pnames) == len(set(pnames))          # disallow duplication
             return [self._partDict[x] for x in pnames]
-
-

@@ -33,7 +33,7 @@ class DataSource(DataSourceBase):
 
     @property
     def name(self):
-        return "github-bing-wallpaper"
+        return self.__class__.__module__
 
     @property
     def description(self):
