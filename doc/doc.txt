@@ -4,7 +4,7 @@ what is element?
 3. low priority data source should know high priority data source (reverse is not true), low priority data source should provide id mappings, so that we can know which elements are same
 4. element must have no dependencies
 5. different data sources can provide the same element part (same element-id + part-name), and they must provide exactly the same experience to user, but can provide different files to application
-6. element should be used through application
+6. user should use element through application
 7. application must understand every element and its parts that it supports, for example which part is neccessary
 8. user must also know each element, understand each element and use each element explicitly
 9. there're millions of elements
