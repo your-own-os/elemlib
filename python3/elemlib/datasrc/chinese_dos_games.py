@@ -94,7 +94,7 @@ class DataSource(DataSourceBase):
 
     def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn_r):
         return not self.is_element_part_cache_newest(dir_type, etype, eindex, pname, db_conn_r)
-        
+
     def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn_r):
         assert pname in self._supportedPartNames()
         return os.path.exists(self._gameFullfn(dir_type, eindex))   # we cache all parts together

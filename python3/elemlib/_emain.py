@@ -69,7 +69,7 @@ class Library:
         return False
 
     def sync(self, etype):
-        conn: Connection | Unknown | None = self._ensureDbConn(etype)
+        conn = self._ensureDbConn(etype)
         excpDict = {}
 
         for dataSrcObj in Handy.dataSrcFilterByType(self._dataSrcDict, etype):
@@ -223,7 +223,7 @@ class Library:
                     ''')
                     break
 
-            conn.executescript(f'''
+            conn.executescript('''
                 CREATE TEMP VIEW datasrc AS
                     WITH
                         _valid_datasrc_key AS (

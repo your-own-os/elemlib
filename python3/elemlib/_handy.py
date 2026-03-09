@@ -34,10 +34,10 @@ class ConfigError(Exception):
 
 
 class SyncError(Exception):
-    
+
     def __init__(self, errors):
         self._excepDict = errors
-    
+
     @property
     def errors(self):
         # dict<data-source-name,exception>
@@ -45,10 +45,10 @@ class SyncError(Exception):
 
 
 class CacheError(Exception):
-    
+
     def __init__(self, errors):
         self._excepDict = errors
-    
+
     @property
     def errors(self):
         # dict<element-part-name,exception>
