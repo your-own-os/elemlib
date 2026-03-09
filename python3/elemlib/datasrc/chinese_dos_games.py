@@ -65,13 +65,11 @@ class DataSource(DataSourceBase):
         if esource == "idgb":
             if eindex == "richman-3":
                 return "大富翁3"
-
         return None
 
     def map_element_reverse(self, etype, eindex):
         if eindex == "大富翁3":
             return ["idgb", "richman-3"]
-
         return []
 
     def retrieve_sync_data_last_update_time(self, etype):
@@ -86,6 +84,7 @@ class DataSource(DataSourceBase):
                     db_conn.execute('''
                         INSERT INTO main.element_part (esource, eindex, pname, private_data) VALUES (?, ?, ?, ?);
                     ''', (self.name, fn, "main", os.path.join(url, fn, fn + ".zip")))
+                    # FIXME: thumbnail?
 
     def get_element_part_url(self, etype, eindex, pname, db_conn):
         row = db_conn.execute('''
@@ -102,7 +101,6 @@ class DataSource(DataSourceBase):
 
     def get_element_part_cache_path_and_last_update_time(self, dir_type, etype, eindex, pname):
         assert pname in self._supportedPartNames()
-
         fullfn = self._gameFullfn(dir_type, eindex)
         if os.path.exists(fullfn):
             return (fullfn, datetime.fromtimestamp(os.path.getmtime(fullfn)))

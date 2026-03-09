@@ -1,0 +1,12 @@
+game:
+
+              igdb
+               |
+      +--------------------+---------------------------+
+      |                    |                           |
+     \|/                  \|/                         \|/
+chinese_dos_games     gentoo_linux             librungame_repacks
+
+
+
+

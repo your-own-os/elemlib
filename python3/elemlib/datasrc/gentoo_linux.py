@@ -65,37 +65,35 @@ class DataSource(DataSourceBase):
         return datetime.now()
 
     def update_sync_data(self, etype, db_conn):
-        pkgSet = set()
-        for v in _idMap.values():
-            for v2 in v.values():
-                for pkg in v2:
-                    pkgSet.add(pkg)
-
         with db_conn:
             db_conn.execute("DELETE FROM main.element_part WHERE esource = ?", (self.name, ))
-            for pkg in pkgSet:
-                if MyUtil.portageIsPkgInstalled(pkg):
-                    db_conn.execute('''
-                        INSERT INTO main.element_part
-                            (esource, eindex, pname)
-                            VALUES (?, ?, ?)
-                    ''', (self.name, pkg, "installed"))
+            for pkg in _idMap.get_eindex_list():
+                db_conn.execute('''
+                    INSERT INTO main.element_part (esource, eindex, pname) VALUES (?, ?, ?)
+                ''', (self.name, pkg, "installed"))
 
     def get_element_part_url(self, etype, eindex, pname, db_conn):
-        return None                         # local only
+        # local only
+        return None
 
     def is_element_part_cache_update_needed(self, dir_type, etype, eindex, pname, db_conn):
-        return False                        # update through other means
+        # no cache, update through other means
+        return False
 
     def is_element_part_cache_newest(self, dir_type, etype, eindex, pname, db_conn):
-        assert False
+        # no cache, update through other means
+        assert True
 
     def get_element_part_cache_path_and_last_update_time(self, dir_type, etype, eindex, pname):
-        return "/"
+        assert pname == "installed"
+        if MyUtil.portageIsPkgInstalled(eindex):
+            return ("/", datetime.min)
+        else:
+            return (None, None)
 
     def cache_element_part(self, dir_type, etype, eindex, pname, cache_time):
-        # do nothing
-        pass
+        # not cacheable, should not be called
+        assert False
 
     def uncache_element_part(self, dir_type, etype, eindex, pname):
         # do nothing

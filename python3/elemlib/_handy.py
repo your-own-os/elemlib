@@ -165,6 +165,14 @@ class ElementMapType1:
                     ret.append((k, k2))
         return ret
 
+    def get_eindex_list(self):
+        retSet = set()
+        for v in self._data.values():
+            for v2 in v.values():
+                for pkg in v2:
+                    retSet.add(pkg)
+        return list(retSet)
+
 
 class ElementMapType2:
 
