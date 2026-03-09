@@ -57,19 +57,15 @@ class DataSource(DataSourceBase):
         return ["system", "user"]
 
     def get_priority(self, etype):
-        assert etype in self.supported_etypes
         return 9000
 
     def map_element(self, etype, esource, eindex):
-        assert etype in self.supported_etypes
         return None
 
     def map_element_reverse(self, etype, eindex):
-        assert etype in self.supported_etypes
         return []
 
     def retrieve_sync_data_last_update_time(self, etype):
-        assert etype in self.supported_etypes
         return datetime.min
 
     def update_sync_data(self, etype, db_conn):
@@ -88,30 +84,27 @@ class DataSource(DataSourceBase):
                     ''' % (esource, eindex, "main", self._datasrc.name))
 
     def get_element_part_url(self, etype, eindex, pname):
-        assert etype in self.supported_etypes
+        assert False
 
     def test_element_part_url(self, etype, eindex, pname):
-        assert etype in self.supported_etypes
         assert False
 
     def is_element_part_cache_update_needed(self, etype, eindex, pname):
-        assert etype in self.supported_etypes
+        assert False
 
     def get_element_part_cache_last_update_time(self, etype, eindex, pname):
-        assert etype in self.supported_etypes
+        assert False
 
     def get_element_part_cache_local_path(self, etype, eindex, pname):
-        assert etype in self.supported_etypes
+        assert False
 
     def cache_element_part(self, etype, eindex, pname, cache_time):
-        assert etype in self.supported_etypes
+        assert False
 
     def uncache_element_part(self, etype, eindex, pname):
-        assert etype in self.supported_etypes
+        assert False
 
     def clean(self, etype, all_cache=False):
-        assert etype in self.supported_etypes
-
         if not all_cache:
             # FIXME: how to find redundant files?
             pass

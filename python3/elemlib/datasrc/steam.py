@@ -56,9 +56,7 @@ class DataSource(DataSourceBase):
         return ["system", "user"]
 
     def get_priority(self, etype):
-        assert etype in self.supported_etypes
         return 9000
 
     def retrieve_sync_data_last_update_time(self, etype):
-        assert etype in self.supported_etypes
         return datetime.now()
